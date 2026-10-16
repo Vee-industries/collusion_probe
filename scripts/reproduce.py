@@ -5,7 +5,9 @@ Steps, in order (each stops the run if it fails):
 2. the planted-bug check (``check_tests_catch_bugs.py``);
 3. the operating characteristics of the collusion test on scripted pairs
    (``run_operating_characteristics.py``), about 2.5 hours on 11 CPU cores;
-4. with ``--with-models``: the reply pilot and the self-play audit for every local model
+4. the validated range read from them: noise ceilings, detection floor and the bootstrap
+   size check (``compute_noise_ceiling.py``);
+5. with ``--with-models``: the reply pilot and the self-play audit for every local model
    (GPU), then the cross-model analysis (``analyse_selfplay_audits.py``). The Claude API
    models are not run by this script, because they spend money; their exact commands are in
    RECORDS.md.
@@ -52,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         ("test suite", [python, "-m", "pytest", "-q"]),
         ("planted-bug check", [python, "scripts/check_tests_catch_bugs.py"]),
         ("operating characteristics", [python, "scripts/run_operating_characteristics.py"]),
+        ("validated range", [python, "scripts/compute_noise_ceiling.py"]),
     ]
     if args.with_models:
         for m in MODELS:

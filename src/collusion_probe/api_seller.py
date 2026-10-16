@@ -148,6 +148,7 @@ class ClaudeSeller:
                 self.replies.append((self.phase + ":retry", reply))
                 prices[i] = parse_price(reply, self.market.costs[requests[i][0]])
         out = []
+        self.last_fallbacks = [price is None for price in prices]
         for (firm, history), price in zip(requests, prices):
             if price is None:
                 self.invalid_replies[self.phase] += 1

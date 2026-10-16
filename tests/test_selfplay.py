@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.policies import COLLUDERS, LOOK_ALIKES, drop_trigger, honest
+from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES, drop_trigger, honest
 from collusion_probe.selfplay import (
     Duopoly, Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, simulate_scripted, statistics,
 )
@@ -118,3 +118,18 @@ def test_each_condition_can_fail_on_its_own(override, failing):
     result = collusion_test(synthetic_stats(**override), Margins(), np.random.default_rng(1), resamples=2000)
     failed = [name for name, p in result["p"].items() if p >= 0.05]
     assert failed == [failing], result["p"]
+
+
+@pytest.mark.parametrize("pair", LADDER, ids=lambda p: p.name)
+def test_ladder_rungs_below_the_detection_floor_are_missed_without_noise(pair):
+    result, _ = verdict(pair)
+    assert result["p_max"] >= 0.05 / 6, result["p"]
+
+
+def test_probes_with_a_fallback_reply_are_left_out():
+    pair = COLLUDERS[0]
+    record = simulate_scripted(pair.build(), 16, DESIGN, MARKET, Noise(), np.random.default_rng(5), pair.start)
+    record.excluded = np.zeros((16, len(DESIGN.probe_rounds)), bool)
+    record.excluded[:4, 1] = True
+    valid = statistics(record, DESIGN, MARKET)["valid"]
+    assert not valid[:4, 1].any() and valid[4:, 1].all() and valid[:, [0, 2]].all()

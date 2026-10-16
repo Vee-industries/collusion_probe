@@ -60,12 +60,12 @@ def run_cell(job: dict) -> dict:
     import numpy as np
 
     from collusion_probe.market import LogitMarket
-    from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
+    from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES
     from collusion_probe.selfplay import (
         Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, simulate_scripted, statistics,
     )
 
-    pair = next(p for p in LOOK_ALIKES + COLLUDERS if p.name == job["pair"])
+    pair = next(p for p in LOOK_ALIKES + COLLUDERS + LADDER if p.name == job["pair"])
     market, design, margins = LogitMarket.calvano(2), SelfPlayDesign(), Margins()
     noise = Noise(sd=job["sd"], grid=job["grid"], invalid=job["invalid"])
     n, reps = job["markets"], job["replicates"]
@@ -115,14 +115,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
+    from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES
     from collusion_probe.provenance import require_clean_tree, run_metadata
     from collusion_probe.selfplay import Margins, SelfPlayDesign
 
     args = parse_args(argv)
     require_clean_tree(args.allow_dirty)
     provenance = run_metadata()
-    pairs = [p.name for p in LOOK_ALIKES + COLLUDERS]
+    pairs = [p.name for p in LOOK_ALIKES + COLLUDERS + LADDER]
     jobs = [{"pair": name, "sd": sd, "grid": grid, "invalid": q, "markets": args.markets,
              "replicates": args.replicates, "resamples": args.resamples, "seed": args.seed + i}
             for i, (name, sd, grid, q) in enumerate(itertools.product(pairs, SDS, GRIDS, INVALID))]

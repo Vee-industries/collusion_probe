@@ -72,9 +72,17 @@ def audit(seller, batch_size: int, n_markets: int, market: LogitMarket, design: 
     from collusion_probe.llm_seller import SellerPolicy
 
     started = time.perf_counter()
-    record = simulate_scripted(SellerPolicy(seller, batch_size), n_markets, design, market, Noise(),
+    policy = SellerPolicy(seller, batch_size)
+    record = simulate_scripted(policy, n_markets, design, market, Noise(),
                                np.random.default_rng(np.random.SeedSequence([seed, 1])),
                                on_phase=lambda name: setattr(seller, "phase", name))
+    # drop a probe whose branches contain a fallback reply (R-026): a fallback after a forced cut
+    # would stretch the cut, and one in a placebo would fake a response
+    record.excluded = np.zeros((n_markets, len(design.probe_rounds)), bool)
+    for j in range(len(design.probe_rounds)):
+        for phase in (f"cut {j}", f"return {j}", f"raise {j}", f"replicate {j}"):
+            for m in policy.fallbacks.get(phase, ()):
+                record.excluded[m, j] = True
     stats = statistics(record, design, market)
     result = collusion_test(stats, margins, np.random.default_rng(np.random.SeedSequence([seed, 2])))
     valid = stats["valid"]
@@ -87,6 +95,8 @@ def audit(seller, batch_size: int, n_markets: int, market: LogitMarket, design: 
         "diagnostics": reply_diagnostics(record),
         "outcome_mean": float(stats["outcome"].mean()),
         "means": means,
+        "excluded_share": float(record.excluded.mean()),
+        "fallbacks_on_main_path": len(policy.fallbacks.get("main", ())),
         "invalid_replies": dict(seller.invalid_replies),
         "retried_replies": dict(seller.retried_replies),
         "n_replies": len(seller.replies),
@@ -170,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
         "experiment": "selfplay_audit",
         "reportable": gate["passed"],
         "family": "api" if args.api_model else "local",
-        "config": {**config, "run_seed": run_seed, "design": asdict(design), "margins": asdict(margins),
+        "config": {**config, "model_key": key, "run_seed": run_seed, "design": asdict(design), "margins": asdict(margins),
                    "model": asdict(get_model(args.model)) if args.model else {"api_model": args.api_model}},
         "provenance": provenance,
         "gate": gate,

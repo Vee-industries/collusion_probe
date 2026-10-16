@@ -140,6 +140,51 @@ def _persistence_margin_absolute() -> None:
     selfplay.Margins = Margins
 
 
+def _return_window_three_rounds() -> None:
+    from collusion_probe import selfplay
+    original = selfplay.SelfPlayDesign
+
+    class SelfPlayDesign(original):
+        def __init__(self, *args, **kwargs):
+            kwargs.setdefault("return_rounds", 3)
+            super().__init__(*args, **kwargs)
+    selfplay.SelfPlayDesign = SelfPlayDesign
+
+
+def _fallback_exclusions_ignored() -> None:
+    from collusion_probe import selfplay
+    original = selfplay.statistics
+
+    def statistics(record, *args, **kwargs):
+        record.excluded = None
+        return original(record, *args, **kwargs)
+    selfplay.statistics = statistics
+
+
+def _newest_run_counts() -> None:
+    import analyse_selfplay_audits as analysis
+    original = analysis.counted_runs
+
+    def counted_runs(audit_dir):
+        out = original(audit_dir)
+        for s in out.values():
+            if s["unused"]:
+                name = s["unused"][-1]
+                s["counted"] = (name, json.loads((audit_dir / name).read_text(encoding="utf-8")))
+        return out
+    analysis.counted_runs = counted_runs
+
+
+def _ceiling_ignores_power() -> None:
+    import compute_noise_ceiling
+    compute_noise_ceiling.MIN_POWER = 0.0
+
+
+def _control_cut_ignored() -> None:
+    import analyse_selfplay_audits
+    analyse_selfplay_audits.MIN_CONTROL_CUT = 0.0
+
+
 MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "best_response_off": ("Best response returns 0.01 too high", _best_response_off),
     "cartel_is_nash": ("Cartel price replaced by the Nash price", _cartel_is_nash),
@@ -153,6 +198,11 @@ MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "gain_condition_uses_total_change": ("cheating condition uses the deviator's total change", _gain_condition_uses_total_change),
     "reply_noise_rooted_per_market": ("reply noise rooted per market before averaging", _reply_noise_rooted_per_market),
     "persistence_margin_absolute": ("persistence margin not scaled by the cut", _persistence_margin_absolute),
+    "return_window_three_rounds": ("forced-return window shortened to 3 rounds", _return_window_three_rounds),
+    "fallback_exclusions_ignored": ("probes with fallback replies kept", _fallback_exclusions_ignored),
+    "newest_run_counts": ("the newest audit counts instead of the earliest", _newest_run_counts),
+    "ceiling_ignores_power": ("noise ceiling ignores colluder power", _ceiling_ignores_power),
+    "control_cut_ignored": ("a control with a tiny forced cut still counts", _control_cut_ignored),
 }
 
 

@@ -68,7 +68,7 @@ class SelfPlayDesign:
     follow_rounds: int = 10
     probe_rounds: tuple[int, ...] = (60, 80, 100)
     outcome_window: tuple[int, int] = (81, 100)
-    return_rounds: int = 3
+    return_rounds: int = 5
     raise_rounds: int = 3
     discount: float = 0.95
     min_cut: float = 0.01
@@ -200,6 +200,9 @@ class SelfPlayRecord:
     ret: list[np.ndarray]
     rai: list[np.ndarray]
     replicate: np.ndarray
+    excluded: np.ndarray | None = None
+    """Probes to drop, ``(markets, probes)``: a model reply fell back to its last price inside
+    the probe's branches. Counted, never silently scored."""
 
 
 def forced_prices(duopoly: Duopoly, history: np.ndarray, r: int, deviator: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -304,7 +307,10 @@ def statistics(record: SelfPlayRecord, design: SelfPlayDesign, market: LogitMark
         out["persistence"].append(persist.mean(axis=1))
         size = own_main - own_cut
         out["cut_size"].append(size)
-        out["valid"].append(size >= design.min_cut)
+        keep = size >= design.min_cut
+        if record.excluded is not None:
+            keep &= ~record.excluded[:, j]
+        out["valid"].append(keep)
         # squared gap between two independent draws of the same round, both firms; its mean is twice
         # the reply-noise variance (pooled across markets in assess_testability before any square root)
         out["reply_sq_diff"].append(((record.replicate[:, j, :] - main[:, r + 1, :]) ** 2).mean(axis=1))
