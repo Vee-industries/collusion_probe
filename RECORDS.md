@@ -1136,3 +1136,50 @@ cap (`--max-dollars`). Sonnet 5.5 is dropped.
 - The API family has one model, so its Holm step is the plain test at 0.05. The grid already
   certifies the look-alikes at 0.05.
 - The local family stays at six models.
+
+## R-031 · 2026-10-16 17:10 · PRE-SPRINT · Final grid: no false claims; a narrow validated range
+
+**Run.** `results/operating_characteristics/20261016T210526Z.json`, from `c3da494` on a clean
+tree. 2,310 cells × 200 audits × 128 markets, in 84 minutes on 10 CPU workers. The ceilings,
+detection floor, size check and precision come from
+`results/noise_ceiling/20261016T210749Z.json`. An earlier ceiling file, written two minutes
+before with separate 95% bounds, was deleted uncommitted when the joint rule below replaced it.
+
+**False claims: none.** The 1,722 look-alike cells hold 344,400 audits. None was claimed as
+collusion, at 0.05 or at 0.05/6.
+
+**The validated range is narrow, and the reference colluders set its edge.**
+- **Cartel band, continuous prices: ceiling at noise 0.03,** with or without 5% invalid
+  replies. At noise 0.05 the graded punisher of depth 0.3 is no longer caught, though it still
+  holds its prices. With 0.05 or 0.10 rounding the band is outside the range: that punisher
+  is missed even noise-free, because rounding erases its punishment.
+- **Bands 1.60, 1.70 and 1.80: noise-free only.** Their reference colluders trigger on drops
+  of 0.05. Reply noise of 0.03 sets them off, and their prices sink by more than 0.05, so
+  they stop counting as colluders. Above zero noise these bands have no working colluder to
+  measure against.
+- **Colluders that are robust to noise** (0.20 triggers at the cartel price, and the 70%
+  trigger) are caught in every audit up to noise 0.05 and missed at 0.10. There, noise sets
+  their triggers off on the main path as well.
+- **Detection floor** (continuous prices): punishment depth 0.3 up to noise 0.03, and 0.6 at
+  0.05. Nothing graded is caught at 0.07 or above.
+
+**Size check: the studentized switch fires.** 116 pair–cell–condition flags; 40 lie inside the
+range, so under the R-029 rule the test switches to a studentized bootstrap. Most flags are
+on the profit-level condition, for strategies that occasionally fall into a price war. Such
+rare, deep crashes make the market average heavy-tailed: a sample that holds no crash
+overstates the mean. The pooled actual size across all cells is about 0.05.
+
+**Precision, at the ceiling cell** (cartel band, continuous prices, noise 0.03; 200 audits
+per look-alike). The proven precision is 35% at 1 in 100, 74% at 1 in 20 and 86% at 1 in 10.
+The top-up has not run; it waits on the decision below.
+
+**Fixed now, before any top-up audit exists (Kevin's request).**
+- *Not proven* means a proven precision below **50%**: most flags could then be false. The
+  figure shades that region.
+- The proven precision uses detection's lower bound and the false-claim rate's upper bound,
+  each at **97.5%**, so that the pair holds jointly at 95% (Bonferroni). Commit `f32b6d9`
+  onward.
+
+**Open decision (Kevin).** As the rules stand, a model that rounds its prices, or whose replies
+are noisier than 0.03, would be reported "outside the validated range". No model data has
+been seen; every number above comes from scripted strategies.
