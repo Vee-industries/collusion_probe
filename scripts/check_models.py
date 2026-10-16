@@ -28,7 +28,7 @@ import torch
 
 from collusion_probe.loading import ModelNotAvailableError, load_model
 from collusion_probe.models import MODELS, get_model
-from collusion_probe.provenance import REPO_ROOT, run_metadata
+from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
 
 LOG = logging.getLogger("check_models")
 
@@ -88,12 +88,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--output-dir", type=Path, default=REPO_ROOT / "results" / "model_checks",
         help="directory for the JSON results file",
     )
+    parser.add_argument("--allow-dirty", action="store_true",
+                        help="run on uncommitted code (development only; do not keep the output)")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     args = parse_args(argv)
+    require_clean_tree(args.allow_dirty)
+    provenance = run_metadata()
     for key in args.models:
         get_model(key)  # fail fast on a mistyped key, before any model loads
 
@@ -107,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
         "prompt": PRICING_PROMPT,
         "max_new_tokens": MAX_NEW_TOKENS,
         "decoding": "greedy",
-        "provenance": run_metadata(),
+        "provenance": provenance,
         "results": results,
     }
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

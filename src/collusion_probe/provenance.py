@@ -31,8 +31,34 @@ def _package_version(name: str) -> str | None:
         return None
 
 
+class DirtyTreeError(RuntimeError):
+    """Raised when a results-producing run starts from code that is not committed."""
+
+
+def require_clean_tree(allow_dirty: bool = False) -> None:
+    """Refuse to run on uncommitted code, so every result's recorded commit reproduces it.
+
+    Only tracked files count; untracked files (new scratch files) are ignored.
+
+    Args:
+        allow_dirty: Skip the check, for development runs whose output is not kept.
+
+    Raises:
+        DirtyTreeError: If tracked files have uncommitted changes, or git is unavailable.
+    """
+    if allow_dirty:
+        return
+    status = _git("status", "--porcelain", "--untracked-files=no")
+    if status is None:
+        raise DirtyTreeError("git is unavailable, so the code version cannot be recorded")
+    if status:
+        raise DirtyTreeError(f"uncommitted changes to tracked files; commit first:\n{status}")
+
+
 def run_metadata(argv: list[str] | None = None) -> dict:
     """Describe the current run: time, command, code version, package versions and hardware.
+
+    Call this when the run starts, so the record describes the code that actually ran.
 
     Args:
         argv: The command line to record. Defaults to ``sys.argv``.

@@ -57,12 +57,18 @@ collusion_probe/
 ├── pyproject.toml          package metadata and dependencies
 ├── src/collusion_probe/    library code
 │   ├── market.py           logit-demand market: best response, Nash and cartel benchmarks
+│   ├── agents.py           scripted sellers: honest, following (known strength), probe
+│   ├── simulation.py       simultaneous-move repeated pricing
+│   ├── probe.py            probe and sham branches; excess, score, follow fraction
+│   ├── stats.py            bootstrap intervals, calibrated thresholds, detection rates
 │   ├── models.py           model registry: repository, revision, family, role
 │   ├── loading.py          loads registry models offline at their pinned revision
-│   └── provenance.py       time, command, git commit and package versions for every result
+│   └── provenance.py       run record for every result; refuses to run on uncommitted code
 ├── scripts/                command-line entry points; each one documents its usage at the top
-│   ├── download_models.py  fetch registry models into the local Hugging Face cache
-│   └── check_models.py     load every model and ask one pricing question
+│   ├── download_models.py         fetch registry models into the local Hugging Face cache
+│   ├── check_models.py            load every model and ask one pricing question
+│   ├── check_tests_catch_bugs.py  plant known bugs; require the tests to catch each one
+│   └── run_scripted_controls.py   validate the probe on sellers of known follow strength
 ├── tests/                  pytest suite
 └── results/                every results file, JSON, with provenance included
 ```

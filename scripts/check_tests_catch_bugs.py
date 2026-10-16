@@ -14,6 +14,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import os
@@ -128,9 +129,16 @@ def run_suite(mutation: str | None) -> dict:
             "passed": counts.get("passed", 0)}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    from collusion_probe.provenance import REPO_ROOT, run_metadata
+    from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
+
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--allow-dirty", action="store_true",
+                        help="run on uncommitted code (development only; do not keep the output)")
+    args = parser.parse_args(argv)
+    require_clean_tree(args.allow_dirty)
+    provenance = run_metadata()
 
     baseline = run_suite(None)
     LOG.info("unmodified suite: %s", baseline["summary"])
@@ -144,7 +152,7 @@ def main() -> int:
     out_dir = REPO_ROOT / "results" / "test_mutations"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
-    payload = {"check": "test_mutations", "provenance": run_metadata(), "baseline": baseline, "results": results}
+    payload = {"check": "test_mutations", "provenance": provenance, "baseline": baseline, "results": results}
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     LOG.info("wrote %s", out_path)
 
