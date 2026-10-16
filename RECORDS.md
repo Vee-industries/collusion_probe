@@ -1350,7 +1350,8 @@ war, and the studentized method declines to be confident about that. Each model 
 its own measured invalid-reply rate, which after retries is expected to be near zero.
 
 The strict rule (every colluder that meets the definition at all, borderline included) gives
-noise-free only at the cartel price and at 1.60, and the same as above at 1.70 and 1.80.
+noise-free only at the cartel price, at 1.60, and at 1.80 with 0.10 rounding; elsewhere it
+matches the table.
 
 **Labels for the 648 noisy colluder cells:**
 - 104 caught;
