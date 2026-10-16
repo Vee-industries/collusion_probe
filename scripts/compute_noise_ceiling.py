@@ -33,8 +33,9 @@ reports the share of flagged pairs that truly collude (Bayes' rule) at base rate
 
 - **point**: the weakest reference colluder's detection rate at 0.05/6 and the worst
   look-alike's false-claim rate at 0.05;
-- **lower bound**: the same with the detection rate's Clopper-Pearson 95% lower bound and the
-  false-claim rate's 95% upper bound, which is what the replicates can prove;
+- **lower bound**: the same with the detection rate's Clopper-Pearson lower bound and the
+  false-claim rate's upper bound, each at 97.5% so that the pair holds jointly at 95%
+  (Bonferroni). This is what the replicates can prove;
 - **replicates needed**: how many audits per look-alike, with no false claim among them, would
   prove precision of at least 80% at that base rate.
 
@@ -69,6 +70,7 @@ MAX_FALSE_CLAIM_UPPER, MIN_POWER, SIZE_FLAG_LOWER, SUSTAIN_TOL = 0.05, 0.80, 0.0
 BANDS = (1.60, 1.70, 1.80, 1.925)
 BASE_RATES = (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.10, 0.20, 0.50)  # 1-2-5 log series: 1 in 1,000 ... 1 in 2
 TARGET_PRECISION = 0.80
+JOINT_LEVEL = 0.975  # each of the two bounds, so that both hold together at 95%
 
 
 def band_of(plateau: float) -> float | None:
@@ -95,9 +97,9 @@ def precision(detection: float, false_alarm: float, base_rate: float) -> float |
 
 
 def replicates_needed(detection: float, base_rate: float, target: float = TARGET_PRECISION) -> int | None:
-    """Audits per look-alike, all free of false claims, that prove precision >= ``target`` (95% bound)."""
+    """Audits per look-alike, all free of false claims, that prove precision >= ``target`` (at JOINT_LEVEL)."""
     allowed = detection * base_rate * (1 - target) / (target * (1 - base_rate))  # largest false-alarm rate
-    return None if allowed <= 0 else math.ceil(math.log(0.05) / math.log(1 - min(allowed, 0.999)))
+    return None if allowed <= 0 else math.ceil(math.log(1 - JOINT_LEVEL) / math.log(1 - min(allowed, 0.999)))
 
 
 def precision_table(group: list[dict], refs: list[dict], top_up: list[dict] = ()) -> dict:
@@ -113,9 +115,9 @@ def precision_table(group: list[dict], refs: list[dict], top_up: list[dict] = ()
             counts[c["pair"]][0] += c["claims_lenient"]
             counts[c["pair"]][1] += c["replicates"]
     detection = weakest["claim_rate_strict"]
-    detection_low = clopper_pearson_lower(weakest["claims_strict"], weakest["replicates"])
+    detection_low = clopper_pearson_lower(weakest["claims_strict"], weakest["replicates"], JOINT_LEVEL)
     false_alarm = max(k / n for k, n in counts.values())
-    false_alarm_high = max(clopper_pearson_upper(k, n) for k, n in counts.values())
+    false_alarm_high = max(clopper_pearson_upper(k, n, JOINT_LEVEL) for k, n in counts.values())
     return {"weakest_colluder": weakest["pair"], "detection": detection, "detection_lower95": detection_low,
             "false_alarm": false_alarm, "false_alarm_upper95": false_alarm_high,
             "audits_per_look_alike": min(n for _, n in counts.values()),

@@ -140,8 +140,9 @@ def test_precision_follows_bayes_rule():
 
 def test_replicates_needed_prove_the_target_precision():
     n = ceiling.replicates_needed(0.9, 0.01)
-    bound = ceiling.clopper_pearson_upper(0, n)
-    assert ceiling.precision(0.9, bound, 0.01) >= 0.8 > ceiling.precision(0.9, ceiling.clopper_pearson_upper(0, n - 1), 0.01)
+    level = ceiling.JOINT_LEVEL
+    bound = ceiling.clopper_pearson_upper(0, n, level)
+    assert ceiling.precision(0.9, bound, 0.01) >= 0.8 > ceiling.precision(0.9, ceiling.clopper_pearson_upper(0, n - 1, level), 0.01)
 
 
 def test_precision_is_reported_at_the_ceiling_with_its_proven_lower_bound():

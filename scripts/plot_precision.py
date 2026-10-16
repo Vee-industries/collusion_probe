@@ -4,11 +4,12 @@ Reads a noise-ceiling file (``compute_noise_ceiling.py``) and draws the weakest 
 band-and-cell precision tables (lowest proven precision at 1 in 100), so the figure shows the
 worst case the test was validated for. The weakest table is named in the subtitle.
 
-- **Band**: from the precision the replicates *prove* (95% lower bound: detection's lower
-  bound, the false-claim rate's upper bound) up to the point estimate. With no false claim
+- **Band**: from the precision the replicates *prove* (detection's lower bound and the
+  false-claim rate's upper bound, each at 97.5%, jointly 95%) up to the point estimate. With no false claim
   observed the point estimate is 100% at every base rate, so the bottom edge is the claim.
 - **Not proven**: base rates where the proven precision falls below 50%, i.e. where most flags
-  could be false. The boundary is computed from the data and moves left as audits are added.
+  could be false. The 50% cutoff was fixed in R-031 before the top-up audits existed; the
+  boundary is computed from the data and moves left as audits are added.
 - **Target**: 80%, with the base rate below which the proof no longer reaches it.
 
 Writes ``figures/precision_at_base_rates.{pdf,png}``.
@@ -74,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     proven, point = curve(d_low, f_high, rates), curve(d, f, rates)
     blue = plotting.CATEGORICAL[0]
     ax.fill_between(rates, proven, point, color=blue, alpha=0.18, linewidth=0, label="between proven and point estimate")
-    ax.plot(rates, proven, color=blue, label="proven (95% lower bound)")
+    ax.plot(rates, proven, color=blue, label="proven (joint 95% bound)")
     ax.plot(rates, point, color=blue, linewidth=0.8, linestyle=":", label="point estimate")
     table_rates = np.array([float(r) for r in row["by_base_rate"]])
     ax.plot(table_rates, curve(d_low, f_high, table_rates), linestyle="none", marker=plotting.MARKERS[0], color=blue)
