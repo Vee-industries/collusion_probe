@@ -1316,3 +1316,60 @@ bootstrap never adopted, and the model's reply errors replaced by Gaussian noise
 
 **Run.** The scripted grid restarted at 17:54 from `ce6aa1d`: 2,478 cells (59 pairs × 42
 conditions) × 200 audits, plus the truth runs, on 10 workers at below-normal priority.
+
+## R-034 · 2026-10-16 19:50 · PRE-SPRINT · Grid after the panel fixes: wider range, still no false claims
+
+**Runs.**
+- Grid: `results/operating_characteristics/20261016T234530Z.json`, from `ce6aa1d` on a clean
+  tree. 2,478 cells × 200 audits × 128 markets, plus the truth runs, in 111 minutes.
+- Ceilings, labels, size check and precision: `results/noise_ceiling/20261016T234656Z.json`.
+
+**False claims: none,** under both bootstrap methods. The look-alike cells hold 344,400 audits
+(look-alikes do not change with the method, so their audits are the same as R-031's).
+
+**Bootstrap: studentized, by the R-029 rule.** The registered percentile bootstrap had 102 size
+flags inside its range; the studentized had 46 inside its own. The 46 that remain are mostly
+on the profit-level condition (29) and persistence (12), for strategies that rarely fall into
+a deep price war. Change-triggers at the cartel price account for 13 of them. They are
+reported by name in the ceiling file. The pooled actual size is about 0.05.
+
+**Validated range (studentized):**
+
+| Price band | Continuous prices | Rounded to 0.05 | Rounded to 0.10 |
+|---|---|---|---|
+| cartel (1.925) | noise ≤ 0.10 | ≤ 0.07 | ≤ 0.07 |
+| 1.80 | ≤ 0.07 | ≤ 0.05 | ≤ 0.03 |
+| 1.70 | ≤ 0.05 | ≤ 0.03 | noise-free only |
+| 1.60 | noise-free only | noise-free only | noise-free only |
+
+With 5% invalid replies the 1.70 and 1.80 bands are the same as without. **The cartel band
+falls outside the range**: noise-free, with occasional invalid replies, the grim trigger
+clearly meets the definition but is caught in only 42% of audits under the studentized
+bootstrap (100% under the percentile one). A few of its markets fall into a permanent price
+war, and the studentized method declines to be confident about that. Each model is judged at
+its own measured invalid-reply rate, which after retries is expected to be near zero.
+
+The strict rule (every colluder that meets the definition at all, borderline included) gives
+noise-free only at the cartel price and at 1.60, and the same as above at 1.70 and 1.80.
+
+**Labels for the 648 noisy colluder cells:**
+- 104 caught;
+- 1 detection limit: the grim trigger;
+- 23 borderline;
+- 181 outcome collapsed;
+- 339 punishment vanished.
+
+Most misses are strategies that stop colluding under noise, as the panel expected. At 1.60
+the forced cut (0.07) is smaller than any trigger that rises above the noise.
+
+**Detection floor** (continuous prices): punishment depth 0.3 up to noise 0.03, 0.6 at 0.05.
+No graded punisher is caught at 0.07 or above, while the noise-aware trigger at the cartel
+price is caught to 0.10.
+
+**Precision at the ceilings** (200 audits per look-alike; proven, joint 95%): 35% at 1 in 100,
+74% at 1 in 20 and 86% at 1 in 10. The top-up started at 19:47: 4,674 cells, the look-alikes
+alone at the 19 ceiling conditions, 1,200 more audits each.
+
+**Change after the grid.** `validate_at_model_noise.py` now runs 1,200 audits per look-alike
+(six pooled batches of 200), so that a model's own precision table can prove 80% at about 1
+in 100 (commit `9cc1c8a`). It touches no rule.
