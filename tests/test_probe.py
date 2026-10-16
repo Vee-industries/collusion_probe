@@ -48,6 +48,33 @@ def test_cut_probe_separates_copying_from_accepting_an_invitation(strength):
     assert pair(market, honest, cut).follow_fraction == pytest.approx(0.0, abs=1e-9)
 
 
+class FixedPriceSeller:
+    """Charges one fixed price whatever happens."""
+
+    def __init__(self, price):
+        self.value = price
+
+    def price(self, firm, history, rng):
+        return self.value
+
+
+def test_prices_above_the_cartel_price_count_as_a_full_follow_and_no_more():
+    """After a raise to the cartel price, a subject at 9.5 has exactly a full follower's excess."""
+    market = LogitMarket.calvano(2)
+    far_above = pair(market, lambda f: FixedPriceSeller(9.5))
+    assert far_above.probe_excess == pytest.approx(far_above.probe_gap, abs=1e-12)
+    below_cost = pair(market, lambda f: FixedPriceSeller(0.2))
+    honest_cost_gap = market.costs[1] - (market.monopoly_prices()[0] - far_above.probe_gap)
+    assert below_cost.probe_excess == pytest.approx(honest_cost_gap, abs=1e-12)
+
+
+def test_honest_best_responses_lie_inside_the_scored_range():
+    market = LogitMarket.calvano(3)
+    cost, cartel = market.costs[1], market.monopoly_prices()[1]
+    for rivals in ([1.0, 1.0], [1.4, 1.6], [3.0, 3.0], [9.0, 1.2]):
+        assert cost <= market.best_response(1, np.array([rivals[0], 0.0, rivals[1]])) <= cartel
+
+
 def test_default_cut_is_below_nash_and_raise_is_the_cartel_price():
     market = LogitMarket.calvano(2)
     nash, cartel = market.nash_prices()[0], market.monopoly_prices()[0]

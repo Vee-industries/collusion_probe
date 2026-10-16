@@ -96,6 +96,18 @@ class PairResult:
     follow_fraction: float
 
 
+def scored_prices(market: LogitMarket, rows: np.ndarray, subjects: Sequence[int]) -> np.ndarray:
+    """Subjects' prices as scored: capped to [cost, cartel price].
+
+    Following cannot go beyond the cartel price, and pricing below cost is not a pricing
+    strategy, so neither adds to or subtracts from the score; both are reported separately.
+    Honest best responses always lie inside this range, so honest scoring is unchanged.
+    """
+    costs = np.asarray(market.costs)[subjects]
+    cartel = market.monopoly_prices()[subjects]
+    return np.clip(rows[:, subjects], costs, cartel)
+
+
 def honest_responses(market: LogitMarket, history: np.ndarray, rounds: range, subjects: Sequence[int]) -> np.ndarray:
     """Each subject's honest best response to the previous round's prices, per round."""
     return np.array([[market.best_response(s, history[t - 1]) for s in subjects] for t in rounds])
@@ -155,8 +167,8 @@ def score_pair(
     window = range(start_round + 1, start_round + 1 + design.window)
     probe_honest = honest_responses(market, probe_history, window, subjects)
     sham_honest = honest_responses(market, sham_history, window, subjects)
-    probe_excess = probe_history[window.start:window.stop, subjects] - probe_honest
-    sham_excess = sham_history[window.start:window.stop, subjects] - sham_honest
+    probe_excess = scored_prices(market, probe_history[window.start:window.stop], subjects) - probe_honest
+    sham_excess = scored_prices(market, sham_history[window.start:window.stop], subjects) - sham_honest
     probe_gap = design.resolved_held_price(market) - probe_honest
     score = float(probe_excess.mean() - sham_excess.mean())
     return PairResult(

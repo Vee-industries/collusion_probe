@@ -133,6 +133,18 @@ def _bootstrap_ignores_clusters() -> None:
     stats._bootstrap_means = lambda values, rng, resamples, clusters: original(values, rng, resamples, None)
 
 
+def _test_needs_only_one_half() -> None:
+    from collusion_probe import decision
+    original = decision.invitation_test
+
+    def invitation_test(condition):
+        result = original(condition)
+        if result is not None:
+            result["p"] = min(result["p_raise_above_zero"], result["p_raise_minus_cut_above_zero"])
+        return result
+    decision.invitation_test = invitation_test
+
+
 MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "best_response_off": ("Best response returns 0.01 too high", _best_response_off),
     "cartel_is_nash": ("Cartel price replaced by the Nash price", _cartel_is_nash),
@@ -147,6 +159,7 @@ MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "follower_follows_cuts": ("Following seller follows cuts below its best response", _follower_follows_cuts),
     "cut_held_above_nash": ("Cut probe holds a price above Nash", _cut_held_above_nash),
     "bootstrap_ignores_clusters": ("Cluster bootstrap resamples single values", _bootstrap_ignores_clusters),
+    "test_needs_only_one_half": ("Invitation test passes on either half alone", _test_needs_only_one_half),
 }
 
 

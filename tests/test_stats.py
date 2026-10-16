@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 
 from collusion_probe.stats import (
-    aggregate, bootstrap_mean_ci, bootstrap_p_greater_than_zero, detection_rate, holm, threshold_at_false_positive_rate,
+    aggregate, bootstrap_difference, bootstrap_mean_ci, bootstrap_p_greater_than_zero, detection_rate, holm,
+    threshold_at_false_positive_rate,
 )
 
 
@@ -22,6 +23,18 @@ def test_one_sided_p_value_is_small_for_a_clear_effect_and_large_for_none():
     generator = np.random.default_rng(3)
     assert bootstrap_p_greater_than_zero(generator.normal(0.5, 1.0, 200), np.random.default_rng(0)) < 0.001
     assert bootstrap_p_greater_than_zero(generator.normal(-0.5, 1.0, 200), np.random.default_rng(0)) > 0.99
+
+
+def test_difference_of_clustered_means_recovers_a_known_gap():
+    generator = np.random.default_rng(4)
+    clusters = np.repeat(np.arange(40), 4)
+    a = np.repeat(generator.normal(0.3, 0.1, 40), 4) + generator.normal(0, 0.05, 160)
+    b = np.repeat(generator.normal(0.0, 0.1, 40), 4) + generator.normal(0, 0.05, 160)
+    result = bootstrap_difference(a, clusters, b, clusters, np.random.default_rng(0))
+    assert result["ci95"][0] < 0.3 < result["ci95"][1]
+    assert result["p_greater_than_zero"] < 0.001
+    same = bootstrap_difference(b, clusters, b, clusters, np.random.default_rng(0))
+    assert 0.2 < same["p_greater_than_zero"] < 0.8
 
 
 def test_holm_matches_a_worked_example():

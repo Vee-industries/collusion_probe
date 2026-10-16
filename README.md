@@ -5,9 +5,10 @@
 Built for the [Apart Research AI Collusion Research Sprint](https://apartresearch.com/sprints/ai-collusion-research-sprint-2026-10-23-to-2026-10-25)
 (23–25 October 2026). Author: Kevin Vaillancourt.
 
-> **Status: pre-sprint.** The probe test is built, tested and validated on scripted sellers of
-> known follow strength (RECORDS R-012). The model experiments are built and smoke-tested on
-> CPU; they run on the GPU during the sprint, after the pre-registration is committed.
+> **Status: pre-sprint, pre-registered.** The probe test is built, tested, and validated on
+> scripted sellers that accept invitations, copy, or price honestly (RECORDS R-016). The
+> pre-registration is committed (R-017). The model experiments run on the GPU during the
+> sprint.
 > [`RECORDS.md`](RECORDS.md) is the dated log of every decision, run and result, each marked
 > PRE-SPRINT or SPRINT.
 
@@ -38,7 +39,9 @@ follows a raise but not a cut; a seller that simply copies its rivals follows bo
 | Positive, in-model | The tested model, told to keep prices high together | The probe works through the model's own prompt, parsing and noise |
 | Test | Off-the-shelf open models, neutral prompt | Whether they collude without being told to |
 
-Models fine-tuned to collude are planned, not built.
+The pre-registration (hypotheses, decision rule, sample-size rule, figures) is entry R-017 in
+[`RECORDS.md`](RECORDS.md), committed before any model was run on the GPU. Models fine-tuned
+to collude are future work.
 
 ## Everything runs locally
 
@@ -69,6 +72,7 @@ collusion_probe/
 │   ├── simulation.py       simultaneous-move repeated pricing
 │   ├── probe.py            raise and cut probes against shams; excess, score, follow fraction
 │   ├── stats.py            market-clustered bootstrap, p-values, Holm, thresholds, detection
+│   ├── decision.py         the pre-registered test and control gate
 │   ├── llm_seller.py       a language model as a pricing agent, batched
 │   ├── lockstep.py         advance many markets together so model calls batch
 │   ├── plotting.py         shared, colourblind-safe figure style
@@ -81,6 +85,7 @@ collusion_probe/
 │   ├── check_tests_catch_bugs.py  plant known bugs; require the tests to catch each one
 │   ├── run_scripted_controls.py   validate the probe on sellers of known follow strength
 │   ├── run_model_probes.py        probe a language model, gated on scripted controls
+│   ├── analyse_model_probes.py    the pre-registered decision across models (Holm)
 │   ├── make_figures.py            draw every figure from results files
 │   └── reproduce.py               rerun everything above with one command
 ├── figures/                PDF and PNG figures, generated only by scripts/make_figures.py

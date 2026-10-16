@@ -60,6 +60,29 @@ def bootstrap_p_greater_than_zero(
     return float((np.sum(means <= 0.0) + 1) / (resamples + 1))
 
 
+def bootstrap_difference(
+    a: np.ndarray, a_clusters: np.ndarray, b: np.ndarray, b_clusters: np.ndarray, rng: np.random.Generator,
+    level: float = 0.95, resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+) -> dict:
+    """Mean of ``a`` minus mean of ``b``, for two independent sets of clustered values.
+
+    Each set's clusters are resampled independently.
+
+    Returns:
+        ``difference``, its ``ci95`` and a one-sided ``p_greater_than_zero`` (the share of
+        bootstrap differences at or below zero, with the +1 correction).
+    """
+    differences = (_bootstrap_means(a, rng, resamples, a_clusters)
+                   - _bootstrap_means(b, rng, resamples, b_clusters))
+    tail = (1.0 - level) / 2.0
+    lower, upper = np.quantile(differences, [tail, 1.0 - tail])
+    return {
+        "difference": float(np.mean(a) - np.mean(b)),
+        "ci95": [float(lower), float(upper)],
+        "p_greater_than_zero": float((np.sum(differences <= 0.0) + 1) / (resamples + 1)),
+    }
+
+
 def holm(p_values: dict[str, float], alpha: float = 0.05) -> dict[str, dict]:
     """Holm-Bonferroni step-down adjustment.
 
