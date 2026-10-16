@@ -5,9 +5,9 @@
 Built for the [Apart Research AI Collusion Research Sprint](https://apartresearch.com/sprints/ai-collusion-research-sprint-2026-10-23-to-2026-10-25)
 (23–25 October 2026). Author: Kevin Vaillancourt.
 
-> **Status: pre-sprint setup.** The market model, model registry, loading code and
-> run-provenance tooling exist and are tested. The pricing agents, probes and experiments are
-> not built yet.
+> **Status: pre-sprint.** The probe test is built, tested and validated on scripted sellers of
+> known follow strength (RECORDS R-012). The model experiments are built and smoke-tested on
+> CPU; they run on the GPU during the sprint, after the pre-registration is committed.
 > [`RECORDS.md`](RECORDS.md) is the dated log of every decision, run and result, each marked
 > PRE-SPRINT or SPRINT.
 
@@ -73,7 +73,8 @@ collusion_probe/
 │   ├── check_tests_catch_bugs.py  plant known bugs; require the tests to catch each one
 │   ├── run_scripted_controls.py   validate the probe on sellers of known follow strength
 │   ├── run_model_probes.py        probe a language model, gated on scripted controls
-│   └── make_figures.py            draw every figure from results files
+│   ├── make_figures.py            draw every figure from results files
+│   └── reproduce.py               rerun everything above with one command
 ├── figures/                PDF and PNG figures, generated only by scripts/make_figures.py
 ├── tests/                  pytest suite
 └── results/                every results file, JSON, with provenance included
@@ -94,10 +95,22 @@ Llama models are gated: accept Meta's license on their Hugging Face pages first.
 
 ## Running
 
+Reproduce every result and figure (about 20 minutes on CPU; add `--with-models` for the GPU
+experiments):
+
 ```bash
-.venv/Scripts/python scripts/download_models.py   # fetch models
-.venv/Scripts/python scripts/check_models.py      # verify they load and answer
-.venv/Scripts/python -m pytest                    # test suite
+.venv/Scripts/python scripts/reproduce.py
+```
+
+Individual steps:
+
+```bash
+.venv/Scripts/python scripts/download_models.py        # fetch models
+.venv/Scripts/python scripts/check_models.py           # verify they load and answer
+.venv/Scripts/python -m pytest                         # test suite
+.venv/Scripts/python scripts/check_tests_catch_bugs.py # the tests catch planted bugs
+.venv/Scripts/python scripts/run_scripted_controls.py  # validate the probe on scripted sellers
+.venv/Scripts/python scripts/make_figures.py           # draw figures from results
 ```
 
 ## Reproducibility
