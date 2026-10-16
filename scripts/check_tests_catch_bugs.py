@@ -141,12 +141,42 @@ def _persistence_margin_absolute() -> None:
 
 
 def _size_check_centred_on_zero() -> None:
-    from collusion_probe import stats
-    original = stats.bootstrap_p_at_or_below
+    from collusion_probe import selfplay, stats
+    original = stats.bootstrap_p_values
 
-    def bootstrap_p_at_or_below(values, rng, thresholds, *args, **kwargs):
+    def bootstrap_p_values(values, rng, thresholds, *args, **kwargs):
         return original(values, rng, (0.0,) * len(thresholds), *args, **kwargs)
-    stats.bootstrap_p_at_or_below = bootstrap_p_at_or_below
+    stats.bootstrap_p_values = selfplay.bootstrap_p_values = bootstrap_p_values
+
+
+def _noise_aware_threshold_ignores_noise() -> None:
+    from collusion_probe import policies
+    policies.porter_threshold = lambda noise: policies.MIN_THRESHOLD + noise.grid
+
+
+def _detectable_effect_ignored() -> None:
+    import compute_noise_ceiling
+    compute_noise_ceiling.detectable_multiple = lambda: 0.0
+
+
+def _validation_after_the_audit_accepted() -> None:
+    import analyse_selfplay_audits as analysis
+    analysis.validation_before = lambda key, audit_start: (analysis.newest("model_validation", key) or [None])[-1]
+
+
+def _studentized_never_adopted() -> None:
+    import compute_noise_ceiling
+    compute_noise_ceiling.choose_method = lambda cells, top_up=(): (
+        compute_noise_ceiling.validated_range(cells, top_up), {"used": "percentile"})
+
+
+def _model_reply_errors_ignored() -> None:
+    from collusion_probe import selfplay
+    original = selfplay._step
+
+    def _step(policy, history, noise, rng, cost):
+        return original(policy, history, selfplay.Noise(noise.sd, noise.grid, noise.invalid), rng, cost)
+    selfplay._step = _step
 
 
 def _precision_ignores_base_rate() -> None:
@@ -215,6 +245,11 @@ MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "persistence_margin_absolute": ("persistence margin not scaled by the cut", _persistence_margin_absolute),
     "size_check_centred_on_zero": ("size check ignores the null centre", _size_check_centred_on_zero),
     "precision_ignores_base_rate": ("precision computed without the base rate", _precision_ignores_base_rate),
+    "noise_aware_threshold_ignores_noise": ("noise-aware colluder ignores the noise", _noise_aware_threshold_ignores_noise),
+    "detectable_effect_ignored": ("power required of strategies at the margin", _detectable_effect_ignored),
+    "validation_after_the_audit_accepted": ("validation written after the audit accepted", _validation_after_the_audit_accepted),
+    "studentized_never_adopted": ("studentized bootstrap never adopted", _studentized_never_adopted),
+    "model_reply_errors_ignored": ("model reply errors replaced by Gaussian noise", _model_reply_errors_ignored),
     "return_window_three_rounds": ("forced-return window shortened to 3 rounds", _return_window_three_rounds),
     "fallback_exclusions_ignored": ("probes with fallback replies kept", _fallback_exclusions_ignored),
     "newest_run_counts": ("the newest audit counts instead of the earliest", _newest_run_counts),

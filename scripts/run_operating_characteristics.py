@@ -14,7 +14,13 @@ rates with exact (Clopper-Pearson) 95% upper bounds; colluders report power by p
 **Size check.** Each condition is also tested on the same data centred on the null boundary
 (shifted by the condition's mean over all of the cell's markets, which a simulation knows).
 The share of audits that reject at 0.05 is the bootstrap's actual size for that pair, noise
-condition and condition; ``compute_noise_ceiling.py`` reads it.
+condition and condition; ``compute_noise_ceiling.py`` reads it. Every count is kept for both
+the percentile and the studentized bootstrap, computed from the same draws.
+
+**Truth runs.** Each colluder and ladder rung also gets a separate run of as many markets as
+all its audits together, on its own seed. It gives each condition's true value, spread and
+the share of markets in which it holds, so ``compute_noise_ceiling.py`` can tell a miss by the
+test from a strategy that stopped colluding under the noise.
 
 **Precision top-up** (``--top-up <noise-ceiling file>``). Proving that most flags are real when
 colluders are rare needs many more audits of the look-alikes than of the colluders: with no
@@ -76,47 +82,77 @@ def run_cell(job: dict) -> dict:
     from collusion_probe.market import LogitMarket
     from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES
     from collusion_probe.selfplay import (
-        Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, per_market_conditions, simulate_scripted,
-        statistics,
+        METHODS, Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, per_market_conditions,
+        simulate_scripted, statistics,
     )
 
     pair = next(p for p in LOOK_ALIKES + COLLUDERS + LADDER if p.name == job["pair"])
     market, design, margins = LogitMarket.calvano(2), SelfPlayDesign(), Margins()
-    noise = Noise(sd=job["sd"], grid=job["grid"], invalid=job["invalid"])
+    noise = Noise(sd=job["sd"], grid=job["grid"], invalid=job["invalid"], residuals=tuple(job.get("residuals", ())))
     n, reps = job["markets"], job["replicates"]
-    record = simulate_scripted(pair.build(), n * reps, design, market, noise,
+    record = simulate_scripted(pair.make(noise), n * reps, design, market, noise,
                                np.random.default_rng(np.random.SeedSequence([job["seed"], 0])), pair.start)
     stats = statistics(record, design, market)
     boot = np.random.default_rng(np.random.SeedSequence([job["seed"], 1]))
     # the null boundary for the size check; the tiny allowance keeps constant (noise-free) values from
     # rejecting on a rounding difference
     centre = {name: float(v.mean()) + 1e-9 if v.size else 0.0 for name, v in per_market_conditions(stats, margins).items()}
-    claims_strict = claims_lenient = testable = 0
-    passes, size_rejections = {}, {}
+    counts = {m: {"claims_strict": 0, "claims_lenient": 0, "passes": {}, "size": {}} for m in METHODS}
+    testable = 0
     for i in range(reps):
         part = {k: v[i * n:(i + 1) * n] for k, v in stats.items()}
         result = collusion_test(part, margins, boot, resamples=job["resamples"], centre=centre)
-        claims_strict += result["p_max"] < ALPHA / MODELS_IN_FAMILY
-        claims_lenient += result["p_max"] < ALPHA
         testable += assess_testability(part)["testable"]
-        for name, p in result["p"].items():
-            passes[name] = passes.get(name, 0) + (p < ALPHA / MODELS_IN_FAMILY)
-            size_rejections[name] = size_rejections.get(name, 0) + (result["p_centred"][name] < ALPHA)
+        for m, r in result["by_method"].items():
+            c = counts[m]
+            c["claims_strict"] += r["p_max"] < ALPHA / MODELS_IN_FAMILY
+            c["claims_lenient"] += r["p_max"] < ALPHA
+            for name, p in r["p"].items():
+                c["passes"][name] = c["passes"].get(name, 0) + (p < ALPHA / MODELS_IN_FAMILY)
+                c["size"][name] = c["size"].get(name, 0) + (r["p_centred"][name] < ALPHA)
+    by_method = {m: {"claim_rate_strict": c["claims_strict"] / reps, "claim_rate_lenient": c["claims_lenient"] / reps,
+                     "claims_strict": c["claims_strict"], "claims_lenient": c["claims_lenient"],
+                     "lenient_upper95": clopper_pearson_upper(c["claims_lenient"], reps),
+                     "condition_pass_rate": {k: v / reps for k, v in c["passes"].items()},
+                     "size_rejections_at_0.05": c["size"]}
+                 for m, c in counts.items()}
     valid = stats["valid"]
     mean = lambda k: float(stats[k][valid].mean()) if valid.any() else None
-    return {
-        **job, "colluder": pair.colluder,
-        "claim_rate_strict": claims_strict / reps, "claim_rate_lenient": claims_lenient / reps,
-        "claims_strict": claims_strict, "claims_lenient": claims_lenient,
-        "lenient_upper95": clopper_pearson_upper(claims_lenient, reps),
+    robust = assess_testability(stats)
+    cell = {
+        **{k: v for k, v in job.items() if k != "residuals"}, "colluder": pair.colluder,
+        **by_method["percentile"], "by_method": by_method,
         "testable_rate": testable / reps,
-        "condition_pass_rate": {k: v / reps for k, v in passes.items()},
-        "size_rejections_at_0.05": size_rejections,
         "mean": {"outcome": float(stats["outcome"].mean()), "plateau": mean("plateau"), "cut_size": mean("cut_size"),
                  "punishment": mean("punishment"), "specificity": mean("specificity"), "persistence": mean("persistence"),
                  "rival_change": mean("rival_change"), "gain": mean("gain"), "valid_share": float(valid.mean()),
-                 "reply_noise": float(np.sqrt(stats["reply_sq_diff"].mean() / 2))},
+                 "reply_noise": robust["reply_noise"], "exact_repeat_share": robust["exact_repeat_share"],
+                 "median_abs_gap": robust["median_abs_gap"]},
     }
+    if pair.colluder:
+        cell["truth"] = truth(pair, noise, n * reps, design, market, margins, job["seed"])
+    return cell
+
+
+def truth(pair, noise, n_markets: int, design, market, margins, seed: int) -> dict:
+    """A colluder's true behaviour under ``noise``, from a separate run of ``n_markets`` markets.
+
+    For each condition: the mean of its per-market value (its margin already subtracted, so
+    positive means the condition holds), the per-market standard deviation, the 95% interval of
+    the mean, and the share of markets in which the condition holds on its own.
+    """
+    import numpy as np
+
+    from collusion_probe.selfplay import per_market_conditions, simulate_scripted, statistics
+    record = simulate_scripted(pair.make(noise), n_markets, design, market, noise,
+                               np.random.default_rng(np.random.SeedSequence([seed, 2])), pair.start)
+    out = {}
+    for name, v in per_market_conditions(statistics(record, design, market), margins).items():
+        mean, sd = (float(v.mean()), float(v.std(ddof=1))) if v.size > 1 else (None, None)
+        half = 1.96 * sd / np.sqrt(v.size) if v.size > 1 else None
+        out[name] = {"mean": mean, "sd": sd, "ci95": [mean - half, mean + half] if half is not None else None,
+                     "share_of_markets_holding": float((v > 0).mean()) if v.size else None, "markets": int(v.size)}
+    return out
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

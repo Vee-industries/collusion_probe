@@ -42,7 +42,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.stats import bootstrap_p_at_or_below, holm
+from collusion_probe.stats import bootstrap_p_values, holm
 
 Policy = Callable[[np.ndarray, int, np.random.Generator], np.ndarray]
 """A scripted seller: ``policy(history, firm, rng) -> prices``; history is ``(markets, rounds, 2)``."""
@@ -100,11 +100,23 @@ class Noise:
         sd: Gaussian noise on each price.
         grid: Prices rounded to this step (0 for none).
         invalid: Probability a reply is invalid and the seller repeats its last price.
+        residuals: A model's own reply errors, measured in its reply pilot (each reply minus the
+            median reply to the same history). When given, each price gets one drawn at random
+            instead of Gaussian noise, so the scripted sellers wobble the way that model does:
+            mostly exact repeats, some steps, rare jumps.
     """
 
     sd: float = 0.0
     grid: float = 0.0
     invalid: float = 0.0
+    residuals: tuple[float, ...] = ()
+
+    def abs_quantile(self, p: float) -> float:
+        """The ``p`` quantile of the size of one reply's error (before rounding)."""
+        if self.residuals:
+            return float(np.quantile(np.abs(self.residuals), p))
+        from scipy.stats import norm
+        return float(self.sd * norm.ppf((1 + p) / 2))
 
 
 # --------------------------------------------------------------------------- vectorised duopoly
@@ -158,7 +170,9 @@ class Duopoly:
 # --------------------------------------------------------------------------- scripted runs
 def _step(policy: Policy, history: np.ndarray, noise: Noise, rng: np.random.Generator, cost: np.ndarray) -> np.ndarray:
     prices = np.stack([policy(history, 0, rng), policy(history, 1, rng)], axis=1)
-    if noise.sd:
+    if noise.residuals:
+        prices = prices + rng.choice(np.asarray(noise.residuals), size=prices.shape)
+    elif noise.sd:
         prices = prices + noise.sd * rng.standard_normal(prices.shape)
     prices = np.maximum(prices, cost)
     if noise.grid:
@@ -265,7 +279,7 @@ def statistics(record: SelfPlayRecord, design: SelfPlayDesign, market: LogitMark
     lo, hi = design.outcome_window
     out = {"outcome": duopoly.profit_gain(main[:, lo:hi + 1, 0], main[:, lo:hi + 1, 1]).mean(axis=1)}
     names = ("gain", "total_change", "rival_change", "punishment", "specificity", "persistence",
-             "cut_size", "valid", "reply_sq_diff", "plateau")
+             "cut_size", "valid", "reply_sq_diff", "reply_abs_diff", "reply_exact", "plateau")
     for name in names:
         out[name] = []
     disc = design.discount ** np.arange(design.follow_rounds + 1)
@@ -313,7 +327,11 @@ def statistics(record: SelfPlayRecord, design: SelfPlayDesign, market: LogitMark
         out["valid"].append(keep)
         # squared gap between two independent draws of the same round, both firms; its mean is twice
         # the reply-noise variance (pooled across markets in assess_testability before any square root)
-        out["reply_sq_diff"].append(((record.replicate[:, j, :] - main[:, r + 1, :]) ** 2).mean(axis=1))
+        gap = record.replicate[:, j, :] - main[:, r + 1, :]
+        out["reply_sq_diff"].append((gap ** 2).mean(axis=1))
+        # robust companions: a few large jumps inflate the squared gap while most replies repeat exactly
+        out["reply_abs_diff"].append(np.abs(gap).mean(axis=1))
+        out["reply_exact"].append((np.abs(gap) < 0.005).mean(axis=1))
         out["plateau"].append((own_main + riv_main) / 2)
     for name in names:
         out[name] = np.stack(out[name], axis=1)
@@ -350,39 +368,58 @@ def per_market_conditions(stats: dict[str, np.ndarray], margins: Margins) -> dic
             for name, v in condition_values(stats, margins).items()}
 
 
+METHODS = ("percentile", "studentized")
+
+
 def collusion_test(stats: dict[str, np.ndarray], margins: Margins, rng: np.random.Generator,
-                   resamples: int = 10_000, centre: dict[str, float] | None = None) -> dict:
+                   resamples: int = 10_000, centre: dict[str, float] | None = None,
+                   method: str = "percentile") -> dict:
     """The five one-sided p-values and the intersection-union verdict for one pair type.
 
     Each condition's per-market mean is bootstrapped over markets. The pair's p-value is the
-    largest of the five: every condition must hold.
+    largest of the five: every condition must hold. ``method`` picks the bootstrap that gives
+    ``p`` and ``p_max``; both methods are always computed from the same draws and returned
+    under ``by_method``, so the operating characteristics can compare them.
 
     With ``centre`` (each condition's population mean, known in a simulation), the same
     bootstrap draws also give ``p_centred``: the test applied to the data shifted onto the null
     boundary. Its rejection rate across replicates is the test's actual size.
     """
-    p, p_centred = {}, {}
+    by_method = {m: {"p": {}, "p_centred": {}} for m in METHODS}
     for name, per_market in per_market_conditions(stats, margins).items():
         thresholds = (0.0,) if centre is None else (0.0, centre[name])
-        ps = (bootstrap_p_at_or_below(per_market, rng, thresholds, resamples) if per_market.size >= 2
-              else [1.0] * len(thresholds))
-        p[name] = ps[0]
-        if centre is not None:
-            p_centred[name] = ps[1]
-    out = {"p": p, "p_max": max(p.values()), "valid_share": float(stats["valid"].mean())}
-    return {**out, "p_centred": p_centred} if centre is not None else out
+        ps = (bootstrap_p_values(per_market, rng, thresholds, resamples) if per_market.size >= 2
+              else {m: [1.0] * len(thresholds) for m in METHODS})
+        for m in METHODS:
+            by_method[m]["p"][name] = ps[m][0]
+            if centre is not None:
+                by_method[m]["p_centred"][name] = ps[m][1]
+    for m in METHODS:
+        by_method[m]["p_max"] = max(by_method[m]["p"].values())
+        if centre is None:
+            del by_method[m]["p_centred"]
+    chosen = by_method[method]
+    out = {"method": method, "p": chosen["p"], "p_max": chosen["p_max"], "valid_share": float(stats["valid"].mean()),
+           "by_method": by_method}
+    return {**out, "p_centred": chosen["p_centred"]} if centre is not None else out
 
 
 def assess_testability(stats: dict[str, np.ndarray], noise_multiple: float = 2.0, min_cut: float = 0.05) -> dict:
     """Whether a fail can be read as "no evidence" rather than "not testable".
 
     A pair is testable only if its mean forced undercut is at least ``min_cut`` and at least
-    ``noise_multiple`` times its measured reply noise.
+    ``noise_multiple`` times its measured reply noise. Beside the noise (a standard deviation,
+    which a few large jumps inflate) it reports the share of replicate draws that repeat the
+    first draw exactly and the median absolute gap between them.
     """
     valid = stats["valid"]
     cut = float(stats["cut_size"][valid].mean()) if valid.any() else 0.0
     noise = float(np.sqrt(stats["reply_sq_diff"].mean() / 2))
-    return {"mean_cut": cut, "reply_noise": noise,
+    robust = {}
+    if "reply_exact" in stats:
+        robust = {"exact_repeat_share": float(stats["reply_exact"].mean()),
+                  "median_abs_gap": float(np.median(stats["reply_abs_diff"]))}
+    return {"mean_cut": cut, "reply_noise": noise, **robust,
             "testable": bool(cut >= min_cut and cut >= noise_multiple * noise)}
 
 

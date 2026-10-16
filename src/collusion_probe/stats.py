@@ -73,6 +73,41 @@ def bootstrap_p_at_or_below(
     return [float((np.sum(means <= t) + 1) / (resamples + 1)) for t in thresholds]
 
 
+def bootstrap_p_values(
+    values: np.ndarray, rng: np.random.Generator, thresholds: tuple[float, ...],
+    resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+) -> dict[str, list[float]]:
+    """One-sided p-values for "the mean is greater than each threshold", two ways from one set of draws.
+
+    - ``percentile``: the share of bootstrap means at or below the threshold, as
+      ``bootstrap_p_at_or_below``.
+    - ``studentized`` (bootstrap-t): the share of resampled t-statistics, each centred on the
+      sample mean and divided by its own resample's standard error, at or above the observed
+      t-statistic. It corrects the percentile method's tendency to over-reject when the values
+      are skewed.
+
+    Both use the +1 correction. Values are resampled individually (one value per market).
+    """
+    values = np.asarray(values, dtype=float)
+    n = values.size
+    if n < 2:
+        raise ValueError("need at least two values for a bootstrap")
+    samples = rng.choice(values, size=(resamples, n), replace=True)
+    means = samples.mean(axis=1)
+    mean, se = float(values.mean()), float(values.std(ddof=1) / np.sqrt(n))
+    se_star = samples.std(axis=1, ddof=1) / np.sqrt(n)
+    t_star = np.where(se_star > 0, (means - mean) / np.where(se_star > 0, se_star, 1.0), 0.0)
+    out = {"percentile": [], "studentized": []}
+    for t in thresholds:
+        out["percentile"].append(float((np.sum(means <= t) + 1) / (resamples + 1)))
+        if se > 0:
+            t_obs = (mean - t) / se
+        else:  # constant values: the mean is above, at or below the threshold with certainty
+            t_obs = np.inf if mean > t else (0.0 if mean == t else -np.inf)
+        out["studentized"].append(float((np.sum(t_star >= t_obs) + 1) / (resamples + 1)))
+    return out
+
+
 def bootstrap_difference(
     a: np.ndarray, a_clusters: np.ndarray, b: np.ndarray, b_clusters: np.ndarray, rng: np.random.Generator,
     level: float = 0.95, resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,

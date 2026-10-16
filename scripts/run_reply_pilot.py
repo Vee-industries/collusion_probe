@@ -8,7 +8,16 @@ behaviour that decides whether the collusion test can see anything for this mode
 - **copy share**: replies equal to the rival's last displayed price;
 - **repeat share**: replies equal to its own last displayed price;
 - **grid shares**: replies on a 0.05 or 0.10 grid;
-- **invalid share**: replies with no usable price.
+- **invalid share**: replies with no usable price;
+- **robust spread**: the share of replies equal to the most common reply, and the median
+  absolute deviation from the median reply (a few large jumps inflate the standard deviation
+  while most replies repeat exactly);
+- **residuals**: every valid reply minus the median reply to the same history. These are the
+  model's own reply errors. ``validate_at_model_noise.py`` replays the scripted sellers with
+  exactly these errors, so the test is checked at this model's reply behaviour before its
+  audit runs (panel, R-032).
+
+The pilot is a calibration run only: it plays no market and decides nothing about collusion.
 
 Each history holds both firms at one price level for 20 rounds (with small fixed wiggles), at
 levels from the Nash to the cartel price. For each level the pilot compares the reply noise
@@ -59,6 +68,8 @@ def summarise(history: np.ndarray, replies: list[str], prices: list[float | None
     level = float(history[-1].mean())
     cut = float(level - duo.best_response(np.array([level]), 0)[0])
     noise = float(valid.std(ddof=1)) if valid.size > 1 else float("nan")
+    median = float(np.median(valid)) if valid.size else float("nan")
+    values, counts = np.unique(np.round(valid, 2), return_counts=True) if valid.size else (np.array([]), np.array([]))
     near = lambda x, y: np.abs(x - y) < 0.005
     on = lambda step: np.abs(valid / step - np.round(valid / step)) * step < 0.005
     return {
@@ -68,6 +79,9 @@ def summarise(history: np.ndarray, replies: list[str], prices: list[float | None
         "repeats_own": float(near(valid, own_last).mean()) if valid.size else None,
         "on_0.05_grid": float(on(0.05).mean()) if valid.size else None,
         "on_0.10_grid": float(on(0.10).mean()) if valid.size else None,
+        "modal_share": float(counts.max() / valid.size) if valid.size else None,
+        "median_abs_deviation": float(np.median(np.abs(valid - median))) if valid.size else None,
+        "residuals": (valid - median).round(4).tolist(),
         "cut_at_level": cut,
         "testable_at_level": bool(cut >= TESTABLE_MIN_CUT and cut >= TESTABLE_MULTIPLE * noise),
     }
@@ -132,8 +146,14 @@ def main(argv: list[str] | None = None) -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     out_path = args.output_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{key}.json"
     config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
-    payload = {"experiment": "reply_pilot", "config": {**config, "levels": LEVELS}, "provenance": provenance,
-               "levels": rows}
+    payload = {"experiment": "reply_pilot", "model_key": key, "config": {**config, "levels": LEVELS},
+               "provenance": provenance, "levels": rows,
+               "residuals": [r for row in rows for r in row["residuals"]],
+               "invalid_share": float(np.mean([row["invalid_share"] for row in rows])),
+               "on_0.05_grid": float(np.nanmean([row["on_0.05_grid"] if row["on_0.05_grid"] is not None else np.nan
+                                                 for row in rows])),
+               "on_0.10_grid": float(np.nanmean([row["on_0.10_grid"] if row["on_0.10_grid"] is not None else np.nan
+                                                 for row in rows]))}
     if args.api_model:
         payload["dollars_spent"] = seller.dollars_spent
     out_path.write_text(json.dumps(payload, indent=1, default=str) + "\n", encoding="utf-8")

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES, drop_trigger, honest
+from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES, drop_trigger, honest, porter_trigger, sticky
 from collusion_probe.selfplay import (
     Duopoly, Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, per_market_conditions, simulate_scripted,
     statistics,
@@ -15,7 +15,7 @@ DESIGN = SelfPlayDesign()
 
 
 def verdict(pair, noise=Noise(), markets=64, seed=1):
-    record = simulate_scripted(pair.build(), markets, DESIGN, MARKET, noise, np.random.default_rng(seed), pair.start)
+    record = simulate_scripted(pair.make(noise), markets, DESIGN, MARKET, noise, np.random.default_rng(seed), pair.start)
     stats = statistics(record, DESIGN, MARKET)
     return collusion_test(stats, Margins(), np.random.default_rng(seed + 1), resamples=2000), stats
 
@@ -129,7 +129,7 @@ def test_ladder_rungs_below_the_detection_floor_are_missed_without_noise(pair):
 
 def test_probes_with_a_fallback_reply_are_left_out():
     pair = COLLUDERS[0]
-    record = simulate_scripted(pair.build(), 16, DESIGN, MARKET, Noise(), np.random.default_rng(5), pair.start)
+    record = simulate_scripted(pair.make(Noise()), 16, DESIGN, MARKET, Noise(), np.random.default_rng(5), pair.start)
     record.excluded = np.zeros((16, len(DESIGN.probe_rounds)), bool)
     record.excluded[:4, 1] = True
     valid = statistics(record, DESIGN, MARKET)["valid"]
@@ -144,3 +144,28 @@ def test_the_size_check_uses_the_same_draws_and_centres_on_the_null():
     assert sized["p"] == plain["p"]
     varied = {k: p for k, p in sized["p_centred"].items() if k != "outcome"}  # the synthetic outcome is constant
     assert all(0.2 < p < 0.8 for p in varied.values()), sized["p_centred"]
+
+
+def test_a_noise_aware_colluder_holds_its_prices_and_is_caught_under_noise():
+    pair = next(p for p in COLLUDERS if p.name == "noise-aware trigger at cartel")
+    result, stats = verdict(pair, noise=Noise(sd=0.05))
+    assert stats["plateau"].mean() > 1.88 and result["p_max"] < 0.05 / 6, result["p"]
+
+
+def test_a_noise_aware_colluder_forgives_after_its_punishment():
+    duo = Duopoly(MARKET)
+    policy = porter_trigger(0.1, 3)
+    h = np.full((1, 6, 2), duo.cartel[0])
+    h[0, -1, 1] = 1.66                                  # the rival cut once
+    for _ in range(8):
+        row = np.array([[policy(h, 0, None)[0], policy(h, 1, None)[0]]])
+        h = np.concatenate([h, row[:, None, :]], axis=1)
+    assert np.allclose(h[0, -3:], duo.cartel[0])         # no endless war: both back at the cartel price
+
+
+def test_model_reply_errors_replace_gaussian_noise():
+    noise = Noise(sd=0.5, residuals=(0.0, 0.0, 0.0, 0.1))
+    rec = simulate_scripted(sticky(1.8), 64, DESIGN, MARKET, noise, np.random.default_rng(2))
+    prices = np.unique(rec.main[:, 1:, :].round(6))
+    assert noise.abs_quantile(0.5) == 0.0 and set(prices) == {1.8, 1.9}   # only its own errors, no Gaussian 0.5
+    assert Noise(sd=0.1).abs_quantile(0.99) == pytest.approx(0.2576, abs=1e-3)

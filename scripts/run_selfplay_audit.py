@@ -54,7 +54,7 @@ def run_gate(market: LogitMarket, design: SelfPlayDesign, margins: Margins, seed
     """Every scripted pair, noise-free: each must receive its known verdict."""
     rows, passed = [], True
     for i, pair in enumerate(LOOK_ALIKES + COLLUDERS):
-        record = simulate_scripted(pair.build(), GATE_MARKETS, design, market, Noise(),
+        record = simulate_scripted(pair.make(Noise()), GATE_MARKETS, design, market, Noise(),
                                    np.random.default_rng(np.random.SeedSequence([seed, 7, i])), pair.start)
         result = collusion_test(statistics(record, design, market), margins,
                                 np.random.default_rng(np.random.SeedSequence([seed, 8, i])), resamples=2000)

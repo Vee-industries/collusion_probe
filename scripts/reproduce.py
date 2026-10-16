@@ -4,13 +4,14 @@ Steps, in order (each stops the run if it fails):
 1. the test suite;
 2. the planted-bug check (``check_tests_catch_bugs.py``);
 3. the operating characteristics of the collusion test on scripted pairs
-   (``run_operating_characteristics.py``), about 2.5 hours on 11 CPU cores;
-4. the validated range read from them: noise ceilings, detection floor and the bootstrap
+   (``run_operating_characteristics.py``), about 2 hours on 10 CPU cores;
+4. the validated range read from them: noise ceilings, miss labels, precision and the bootstrap
    size check (``compute_noise_ceiling.py``);
-5. with ``--with-models``: the reply pilot and the self-play audit for every local model
-   (GPU), then the cross-model analysis (``analyse_selfplay_audits.py``). The Claude API
-   models are not run by this script, because they spend money; their exact commands are in
-   RECORDS.md.
+5. with ``--with-models``, for every local model in turn: the reply pilot (GPU), the test
+   checked at that model's own reply errors (``validate_at_model_noise.py``, CPU), then the
+   self-play audit (GPU), a fresh run; then the cross-model analysis
+   (``analyse_selfplay_audits.py``). The Claude API model is not run by this script, because
+   it spends money; its exact commands are in RECORDS.md.
 
 Every step runs from the committed code, so each new results file records the commit that
 produced it. Seeds are fixed in each script's defaults, so on the same software the scripted
@@ -59,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.with_models:
         for m in MODELS:
             steps.append((f"reply pilot: {m.key}", [python, "scripts/run_reply_pilot.py", "--model", m.key]))
+            steps.append((f"validation at its reply behaviour: {m.key}",
+                          [python, "scripts/validate_at_model_noise.py", "--model", m.key]))
             steps.append((f"self-play audit: {m.key}", [python, "scripts/run_selfplay_audit.py", "--model", m.key]))
         steps.append(("cross-model analysis", [python, "scripts/analyse_selfplay_audits.py"]))
     try:

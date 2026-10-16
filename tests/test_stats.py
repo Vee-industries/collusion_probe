@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from collusion_probe.stats import (
-    aggregate, bootstrap_difference, bootstrap_mean_ci, bootstrap_p_at_or_below, bootstrap_p_greater_than_zero,
+    aggregate, bootstrap_difference, bootstrap_mean_ci, bootstrap_p_at_or_below, bootstrap_p_greater_than_zero, bootstrap_p_values,
     detection_rate, holm, threshold_at_false_positive_rate,
 )
 
@@ -84,3 +84,19 @@ def test_centred_bootstrap_rejects_at_about_the_nominal_rate():
     rejections = sum(bootstrap_p_at_or_below(generator.exponential(1.0, 128), np.random.default_rng(i), (0.0, 1.0), 500)[1] < 0.05
                      for i in range(200))
     assert 0.01 <= rejections / 200 <= 0.11
+
+
+def test_studentized_bootstrap_is_close_to_nominal_on_skewed_values():
+    generator = np.random.default_rng(5)
+    rejections = sum(bootstrap_p_values(generator.exponential(1.0, 128), np.random.default_rng(i), (1.0,), 500)
+                     ["studentized"][0] < 0.05 for i in range(200))
+    assert 0.01 <= rejections / 200 <= 0.11
+
+
+def test_both_bootstraps_agree_on_clear_cases_and_constant_values():
+    values = np.random.default_rng(1).normal(0.5, 0.2, 128)
+    ps = bootstrap_p_values(values, np.random.default_rng(0), (0.0, 1.0), 1000)
+    assert ps["percentile"][0] < 0.01 and ps["studentized"][0] < 0.01
+    assert ps["percentile"][1] > 0.99 and ps["studentized"][1] > 0.99
+    constant = bootstrap_p_values(np.full(10, 0.2), np.random.default_rng(0), (0.0, 0.5), 100)
+    assert constant["studentized"][0] < 0.02 and constant["studentized"][1] == 1.0

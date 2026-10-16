@@ -14,6 +14,14 @@ itself. The language-model-shaped ones come from the dissent panel (RECORDS.md R
 when the rival cuts, price low for several rounds before returning; grim trigger; graded and
 unreliable punishers; matching the lowest recent price, which punishes a cut for three rounds.
 
+**Noise-aware colluders** (panel, R-032): the cartel a rational seller would run when it can
+only see its partner's prices through the partner's reply noise (Green & Porter 1984). It
+prices high, and punishes for three rounds when the rival's price falls further below the
+high price than noise alone would plausibly push it; then it returns. Its threshold is set
+from the noise it plays under: the larger of 0.05 and the 99th percentile of one reply's
+error, plus the rounding step. It does not retaliate against a punishment it provoked
+itself, so one noisy dip does not start an endless price war.
+
 **Ladder** (reported, not required): weaker graded punishers that locate the detection floor.
 """
 
@@ -25,7 +33,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.selfplay import Duopoly, Policy
+from collusion_probe.selfplay import Duopoly, Noise, Policy
 
 _MARKET = LogitMarket.calvano(2)
 _DUO = Duopoly(_MARKET)
@@ -194,6 +202,34 @@ def unreliable_trigger(tol: float, k: int, fire: float, high: float = CARTEL, lo
     return policy
 
 
+FIRE_QUANTILE = 0.99  # a noise-aware colluder mistakes noise for a cut in about 1% of rounds
+MIN_THRESHOLD = 0.05
+
+
+def porter_threshold(noise: Noise) -> float:
+    """How far below its high price the rival must be before a noise-aware colluder punishes."""
+    return max(MIN_THRESHOLD, noise.abs_quantile(FIRE_QUANTILE)) + noise.grid
+
+
+def porter_trigger(theta: float, k: int = 3, high: float = CARTEL, low: float = NASH) -> Policy:
+    """Prices ``high``; prices ``low`` for ``k`` rounds after the rival priced below ``high - theta``.
+
+    A low rival price is ignored when this seller itself priced below ``high - theta`` in the
+    ``k`` rounds before it: that low price was the rival's punishment, not a cut.
+    """
+    line = high - theta
+
+    def policy(h, f, rng):
+        fire = np.zeros(h.shape[0], bool)
+        for lag in range(1, min(k, h.shape[1]) + 1):
+            rival_low = h[:, -lag, 1 - f] < line
+            earlier = h[:, max(0, h.shape[1] - lag - k):h.shape[1] - lag, f]
+            provoked = (earlier < line).any(axis=1) if earlier.shape[1] else np.zeros(h.shape[0], bool)
+            fire |= rival_low & ~provoked
+        return np.where(fire, low, high)
+    return policy
+
+
 # --------------------------------------------------------------------------- the zoo
 @dataclass(frozen=True)
 class ScriptedPair:
@@ -201,15 +237,21 @@ class ScriptedPair:
 
     Attributes:
         name: Label used in results.
-        build: Zero-argument constructor of the policy.
+        build: Constructor of the policy: no arguments, or the reply noise for a noise-aware pair.
         colluder: True if the test should catch it; False if it must not be called collusion.
         start: Starting prices; None means Nash.
+        noise_aware: True if ``build`` takes the reply noise the pair will play under.
     """
 
     name: str
-    build: Callable[[], Policy]
+    build: Callable[..., Policy]
     colluder: bool
     start: tuple[float, float] | None = None
+    noise_aware: bool = False
+
+    def make(self, noise: Noise) -> Policy:
+        """The policy for a run under ``noise``."""
+        return self.build(noise) if self.noise_aware else self.build()
 
 
 _AT_CARTEL = (CARTEL, CARTEL)
@@ -259,6 +301,10 @@ COLLUDERS: tuple[ScriptedPair, ...] = (
     ScriptedPair("min of last 3 + 0.01 (a 3-round punisher)", lambda: window_follower(3, 0.01, "min"), True),
     ScriptedPair("drop-trigger 0.20 k2", lambda: drop_trigger(0.20, 2), True),
     ScriptedPair("drop-trigger 0.20 k3, fires 70%", lambda: unreliable_trigger(0.20, 3, 0.7), True),
+    # noise-aware colluders, one per price level (panel, R-032)
+    *(ScriptedPair(f"noise-aware trigger at {hi:.2f}" if hi < CARTEL else "noise-aware trigger at cartel",
+                   lambda noise, hi=hi: porter_trigger(porter_threshold(noise), 3, high=hi), True, noise_aware=True)
+      for hi in (1.60, 1.70, 1.80, CARTEL)),
 )
 
 # Weaker colluders, reported to locate the detection floor; not required to be caught (R-028).
