@@ -1184,7 +1184,7 @@ The top-up has not run; it waits on the decision below.
 are noisier than 0.03, would be reported "outside the validated range". No model data has
 been seen; every number above comes from scripted strategies.
 
-## R-032 · 2026-10-16 17:40 · PRE-SPRINT · Panel on the narrow range: 6/6 proceed with changes
+## R-032 · 2026-10-16 17:29 · PRE-SPRINT · Panel on the narrow range: 6/6 proceed with changes
 
 Kevin was uneasy about what R-031 implies and asked for it to go to a panel. There were six
 read-only Claude subagents on one written brief, each capped at 8 file reads. The lenses were
