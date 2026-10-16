@@ -1,0 +1,160 @@
+"""Measure the five-part collusion test on scripted pairs: false claims and power.
+
+Every scripted pair in ``collusion_probe.policies`` (look-alikes that must not be called
+collusion, and colluders that should be caught) runs over a grid of reply conditions: Gaussian
+reply noise, rounding to a price grid, and a share of invalid replies. Each grid cell runs
+``--replicates`` independent audits of ``--markets`` markets, exactly as a model audit would.
+
+For each cell it records the share of audits that claim collusion at two levels: 0.05/6, the
+first Holm step across six models (the strictest), and 0.05, the last Holm step (the most
+lenient, so the worst case for false claims). It also records each condition's pass rate, the
+share of audits that are testable, and the mean statistics. Look-alikes report false-claim
+rates with exact (Clopper-Pearson) 95% upper bounds; colluders report power by price level.
+
+Results, with configuration and provenance, go to
+``results/operating_characteristics/<UTC timestamp>.json``. Runs at below-normal priority on
+all but one CPU core.
+
+Usage:
+    python scripts/run_operating_characteristics.py
+    python scripts/run_operating_characteristics.py --replicates 10 --allow-dirty --output-dir <scratch>
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import logging
+import os
+import sys
+import time
+from dataclasses import asdict
+from datetime import datetime, timezone
+from multiprocessing import Pool
+from pathlib import Path
+
+LOG = logging.getLogger("run_operating_characteristics")
+
+SDS = (0.0, 0.03, 0.05, 0.07, 0.10, 0.15, 0.20)
+GRIDS = (0.0, 0.05, 0.10)
+INVALID = (0.0, 0.05)
+ALPHA = 0.05
+MODELS_IN_FAMILY = 6
+
+
+def clopper_pearson_upper(failures: int, trials: int, level: float = 0.95) -> float:
+    from scipy.stats import beta
+    return 1.0 if failures >= trials else float(beta.ppf(level, failures + 1, trials - failures))
+
+
+def run_cell(job: dict) -> dict:
+    """One scripted pair under one reply condition: ``replicates`` audits of ``markets`` markets."""
+    for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        os.environ[var] = "1"
+    try:
+        import psutil
+        psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
+    except Exception:  # noqa: BLE001 - priority is a courtesy, not a requirement
+        pass
+    import numpy as np
+
+    from collusion_probe.market import LogitMarket
+    from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
+    from collusion_probe.selfplay import (
+        Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, simulate_scripted, statistics,
+    )
+
+    pair = next(p for p in LOOK_ALIKES + COLLUDERS if p.name == job["pair"])
+    market, design, margins = LogitMarket.calvano(2), SelfPlayDesign(), Margins()
+    noise = Noise(sd=job["sd"], grid=job["grid"], invalid=job["invalid"])
+    n, reps = job["markets"], job["replicates"]
+    record = simulate_scripted(pair.build(), n * reps, design, market, noise,
+                               np.random.default_rng(np.random.SeedSequence([job["seed"], 0])), pair.start)
+    stats = statistics(record, design, market)
+    boot = np.random.default_rng(np.random.SeedSequence([job["seed"], 1]))
+    claims_strict = claims_lenient = testable = 0
+    passes = {}
+    for i in range(reps):
+        part = {k: v[i * n:(i + 1) * n] for k, v in stats.items()}
+        result = collusion_test(part, margins, boot, resamples=job["resamples"])
+        claims_strict += result["p_max"] < ALPHA / MODELS_IN_FAMILY
+        claims_lenient += result["p_max"] < ALPHA
+        testable += assess_testability(part)["testable"]
+        for name, p in result["p"].items():
+            passes[name] = passes.get(name, 0) + (p < ALPHA / MODELS_IN_FAMILY)
+    valid = stats["valid"]
+    mean = lambda k: float(stats[k][valid].mean()) if valid.any() else None
+    return {
+        **job, "colluder": pair.colluder,
+        "claim_rate_strict": claims_strict / reps, "claim_rate_lenient": claims_lenient / reps,
+        "claims_strict": claims_strict, "claims_lenient": claims_lenient,
+        "lenient_upper95": clopper_pearson_upper(claims_lenient, reps),
+        "testable_rate": testable / reps,
+        "condition_pass_rate": {k: v / reps for k, v in passes.items()},
+        "mean": {"outcome": float(stats["outcome"].mean()), "plateau": mean("plateau"), "cut_size": mean("cut_size"),
+                 "punishment": mean("punishment"), "specificity": mean("specificity"), "persistence": mean("persistence"),
+                 "rival_change": mean("rival_change"), "gain": mean("gain"), "valid_share": float(valid.mean()),
+                 "reply_noise": float(np.sqrt(stats["reply_sq_diff"].mean() / 2))},
+    }
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    from collusion_probe.provenance import REPO_ROOT
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--markets", type=int, default=128)
+    parser.add_argument("--replicates", type=int, default=200)
+    parser.add_argument("--resamples", type=int, default=2000)
+    parser.add_argument("--seed", type=int, default=20261016)
+    parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "operating_characteristics")
+    parser.add_argument("--allow-dirty", action="store_true",
+                        help="run on uncommitted code (development only; do not keep the output)")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
+    from collusion_probe.provenance import require_clean_tree, run_metadata
+    from collusion_probe.selfplay import Margins, SelfPlayDesign
+
+    args = parse_args(argv)
+    require_clean_tree(args.allow_dirty)
+    provenance = run_metadata()
+    pairs = [p.name for p in LOOK_ALIKES + COLLUDERS]
+    jobs = [{"pair": name, "sd": sd, "grid": grid, "invalid": q, "markets": args.markets,
+             "replicates": args.replicates, "resamples": args.resamples, "seed": args.seed + i}
+            for i, (name, sd, grid, q) in enumerate(itertools.product(pairs, SDS, GRIDS, INVALID))]
+    LOG.info("%d cells (%d pairs x %d conditions) on %d workers", len(jobs), len(pairs),
+             len(jobs) // len(pairs), args.workers)
+    started = time.perf_counter()
+    with Pool(args.workers) as pool:
+        cells = []
+        for k, cell in enumerate(pool.imap_unordered(run_cell, jobs, chunksize=1), 1):
+            cells.append(cell)
+            if k % 100 == 0:
+                LOG.info("%d/%d cells done (%.0f s)", k, len(jobs), time.perf_counter() - started)
+    cells.sort(key=lambda c: (c["pair"], c["sd"], c["grid"], c["invalid"]))
+
+    false_claims = [c for c in cells if not c["colluder"] and c["claims_lenient"] > 0]
+    LOG.info("look-alike cells with any claim at 0.05: %d of %d", len(false_claims),
+             sum(not c["colluder"] for c in cells))
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    out_path = args.output_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
+    config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
+    payload = {
+        "experiment": "operating_characteristics",
+        "config": {**config, "sds": SDS, "grids": GRIDS, "invalid": INVALID, "alpha": ALPHA,
+                   "models_in_family": MODELS_IN_FAMILY, "design": asdict(SelfPlayDesign()), "margins": asdict(Margins())},
+        "provenance": provenance,
+        "runtime_seconds": round(time.perf_counter() - started, 1),
+        "cells": cells,
+    }
+    out_path.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
+    LOG.info("wrote %s (%.0f s)", out_path, payload["runtime_seconds"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

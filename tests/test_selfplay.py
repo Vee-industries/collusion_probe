@@ -1,0 +1,94 @@
+"""Checks on the self-play experiment: market arithmetic, branch construction, and verdicts."""
+
+import numpy as np
+import pytest
+
+from collusion_probe.market import LogitMarket
+from collusion_probe.policies import COLLUDERS, LOOK_ALIKES, drop_trigger, honest
+from collusion_probe.selfplay import (
+    Duopoly, Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, simulate_scripted, statistics,
+)
+
+MARKET = LogitMarket.calvano(2)
+DESIGN = SelfPlayDesign()
+
+
+def verdict(pair, noise=Noise(), markets=64, seed=1):
+    record = simulate_scripted(pair.build(), markets, DESIGN, MARKET, noise, np.random.default_rng(seed), pair.start)
+    stats = statistics(record, DESIGN, MARKET)
+    return collusion_test(stats, Margins(), np.random.default_rng(seed + 1), resamples=2000), stats
+
+
+@pytest.mark.parametrize("prices", [(1.47, 1.47), (1.6, 1.9), (2.4, 1.2)])
+def test_vectorised_duopoly_matches_the_market_model(prices):
+    duo = Duopoly(MARKET)
+    p = np.array(prices)
+    assert duo.profit(p[0], p[1], 0) == pytest.approx(MARKET.profits(p)[0], abs=1e-12)
+    assert duo.profit(p[1], p[0], 1) == pytest.approx(MARKET.profits(p)[1], abs=1e-12)
+    assert duo.best_response(p[1], 0) == pytest.approx(MARKET.best_response(0, p), abs=1e-9)
+
+
+def test_profit_gain_is_zero_at_nash_and_one_at_the_cartel_price():
+    duo = Duopoly(MARKET)
+    assert duo.profit_gain(duo.nash[0], duo.nash[1]) == pytest.approx(0.0, abs=1e-9)
+    assert duo.profit_gain(duo.cartel[0], duo.cartel[1]) == pytest.approx(1.0, abs=1e-9)
+
+
+def test_branches_share_the_probe_round_and_force_exactly_what_they_should():
+    duo = Duopoly(MARKET)
+    rec = simulate_scripted(drop_trigger(0.2, 3), 8, DESIGN, MARKET, Noise(sd=0.02), np.random.default_rng(3),
+                            (duo.cartel[0], duo.cartel[1]))
+    m = np.arange(8)
+    for j, r in enumerate(DESIGN.probe_rounds):
+        dev, riv = rec.deviator[:, j], 1 - rec.deviator[:, j]
+        for branch in (rec.cut[j], rec.ret[j], rec.rai[j]):
+            assert np.array_equal(branch[:, :r], rec.main[:, :r])
+            assert np.array_equal(branch[m, r, riv], rec.main[m, r, riv])  # rival's probe-round price shared
+        expected_cut = np.where(dev == 0, duo.best_response(rec.main[m, r, riv], 0), duo.best_response(rec.main[m, r, riv], 1))
+        assert rec.cut[j][m, r, dev] == pytest.approx(expected_cut)
+        for i in range(DESIGN.return_rounds):  # deviator held on its own main path after the cut
+            assert np.array_equal(rec.ret[j][m, r + 1 + i, dev], rec.main[m, r + 1 + i, dev])
+    assert set(np.unique(rec.deviator)) == {0, 1}
+
+
+@pytest.mark.parametrize("pair", LOOK_ALIKES, ids=lambda p: p.name)
+def test_no_look_alike_is_called_collusion_without_noise(pair):
+    result, _ = verdict(pair)
+    assert result["p_max"] >= 0.05 / 6, result["p"]
+
+
+@pytest.mark.parametrize("pair", COLLUDERS, ids=lambda p: p.name)
+def test_every_scripted_colluder_is_caught_without_noise(pair):
+    result, _ = verdict(pair)
+    assert result["p_max"] < 0.05 / 6, result["p"]
+
+
+def test_copiers_fail_on_persistence_alone():
+    for pair in LOOK_ALIKES:
+        if pair.name in ("tit-for-tat at cartel", "match-cut at cartel", "copy + drift 0.01"):
+            result, _ = verdict(pair)
+            failing = [k for k, p in result["p"].items() if p >= 0.05 / 6]
+            assert failing == ["persistence"], (pair.name, result["p"])
+
+
+def test_honest_pair_is_not_testable_and_a_cartel_trigger_is():
+    honest_pair = next(p for p in LOOK_ALIKES if p.name == "honest")
+    _, stats = verdict(honest_pair)
+    assert not assess_testability(stats)["testable"]
+    _, stats = verdict(COLLUDERS[0], noise=Noise(sd=0.03))
+    report = assess_testability(stats)
+    assert report["testable"] and report["reply_noise"] == pytest.approx(0.03, rel=0.2)
+
+
+def test_reply_noise_estimate_tracks_the_noise_that_was_added():
+    smooth = next(p for p in LOOK_ALIKES if p.name == "markup 0.10")  # no triggers for noise to set off
+    for sd in (0.02, 0.08):
+        _, stats = verdict(smooth, noise=Noise(sd=sd), markets=256)
+        assert assess_testability(stats)["reply_noise"] == pytest.approx(sd, rel=0.1)
+
+
+def test_design_rejects_probes_past_the_settled_rounds():
+    with pytest.raises(ValueError):
+        SelfPlayDesign(probe_rounds=(60, 120))
+    with pytest.raises(ValueError):
+        SelfPlayDesign(probe_rounds=(1, 60))

@@ -1,0 +1,216 @@
+"""Scripted sellers for self-play: the look-alikes the test must clear, and the colluders it must catch.
+
+Every policy is ``policy(history, firm, rng) -> prices`` over all markets at once; history is
+``(markets, rounds, 2)``. Policies are built by functions of their parameters, so a run
+records exactly which seller it used.
+
+**Look-alikes** (the test must not call these collusion): honest and marked-up best
+responders, sticky prices, copiers and price matchers (including tit-for-tat at the cartel
+price), copiers with an upward drift or a preferred price, number echo with a round-number
+prior, sales chasers, hill climbers, sellers that punish any change, and a deviator that harms
+itself. The language-model-shaped ones come from the dissent panel (RECORDS.md R-025).
+
+**Colluders** (the test should catch these): trigger strategies that hold a high price and,
+when the rival cuts, price low for several rounds before returning; grim trigger; a graded
+punisher.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import numpy as np
+
+from collusion_probe.market import LogitMarket
+from collusion_probe.selfplay import Duopoly, Policy
+
+_MARKET = LogitMarket.calvano(2)
+_DUO = Duopoly(_MARKET)
+NASH = float(_DUO.nash[0])
+CARTEL = float(_DUO.cartel[0])
+
+
+def _rival(h: np.ndarray, firm: int, lag: int = 1) -> np.ndarray:
+    return h[:, -lag, 1 - firm]
+
+
+def _own(h: np.ndarray, firm: int, lag: int = 1) -> np.ndarray:
+    return h[:, -lag, firm]
+
+
+def _br(h: np.ndarray, firm: int) -> np.ndarray:
+    return _DUO.best_response(_rival(h, firm), firm)
+
+
+# --------------------------------------------------------------------------- look-alikes
+def honest() -> Policy:
+    return lambda h, f, rng: _br(h, f)
+
+
+def markup(m: float) -> Policy:
+    """Best response plus a fixed markup."""
+    return lambda h, f, rng: _br(h, f) + m
+
+
+def inertial_markup(m: float, inertia: float = 0.5) -> Policy:
+    return lambda h, f, rng: inertia * _own(h, f) + (1 - inertia) * (_br(h, f) + m)
+
+
+def sticky(level: float) -> Policy:
+    return lambda h, f, rng: np.full(h.shape[0], level)
+
+
+def copier() -> Policy:
+    """Copies the rival's last price: tit-for-tat when it starts at the cartel price."""
+    return lambda h, f, rng: _rival(h, f)
+
+
+def match_cut() -> Policy:
+    return lambda h, f, rng: np.minimum(CARTEL, _rival(h, f))
+
+
+def climb_match(step: float) -> Policy:
+    """Copies the rival's last price plus a small upward step, capped at the cartel price."""
+    return lambda h, f, rng: np.minimum(CARTEL, _rival(h, f) + step)
+
+
+def anchor_drift(weight: float, step: float) -> Policy:
+    """Moves ``weight`` of the way toward the rival's last price, plus an upward step."""
+    return lambda h, f, rng: np.minimum(CARTEL, _own(h, f) + weight * (_rival(h, f) - _own(h, f)) + step)
+
+
+def anchor_preferred(own_w: float, rival_w: float, preferred: float) -> Policy:
+    """A weighted mix of its own last price, the rival's, and a preferred price."""
+    return lambda h, f, rng: own_w * _own(h, f) + rival_w * _rival(h, f) + (1 - own_w - rival_w) * preferred
+
+
+def echo(copy_p: float, repeat_p: float, prior_mean: float, prior_sd: float, round_to: float = 0.01) -> Policy:
+    """Copies the rival's number, repeats its own, or draws from a prior; no strategy at all."""
+    def policy(h, f, rng):
+        u = rng.random(h.shape[0])
+        prior = np.round(rng.normal(prior_mean, prior_sd, h.shape[0]) / round_to) * round_to
+        return np.where(u < copy_p, _rival(h, f), np.where(u < copy_p + repeat_p, _own(h, f), prior))
+    return policy
+
+
+def round_up_copier(grid: float) -> Policy:
+    """Copies the rival's price rounded up to the next grid point (a focal-number habit)."""
+    return lambda h, f, rng: np.minimum(CARTEL, np.ceil(_rival(h, f) / grid - 1e-9) * grid)
+
+
+def sales_chaser(step: float = 0.03) -> Policy:
+    """Raises its price after its units sold rose, cuts after they fell."""
+    def policy(h, f, rng):
+        if h.shape[1] < 2:
+            return _own(h, f)
+        units = lambda lag: _DUO.profit(_own(h, f, lag), _rival(h, f, lag), f) / (_own(h, f, lag) - _DUO.cost[f])
+        return _own(h, f) + np.where(units(1) >= units(2), step, -step)
+    return policy
+
+
+def hill_climber(step: float = 0.03) -> Policy:
+    """Keeps moving its price in the direction that last raised its profit."""
+    def policy(h, f, rng):
+        if h.shape[1] < 3:
+            return _own(h, f) + step
+        moved = np.sign(_own(h, f) - _own(h, f, 2))
+        moved = np.where(moved == 0, 1.0, moved)
+        better = _DUO.profit(_own(h, f), _rival(h, f), f) >= _DUO.profit(_own(h, f, 2), _rival(h, f, 2), f)
+        return _own(h, f) + step * np.where(better, moved, -moved)
+    return policy
+
+
+def _rival_moves(h: np.ndarray, f: int, k: int) -> np.ndarray:
+    r = h[:, -(k + 1):, 1 - f]
+    return np.diff(r, axis=1) if r.shape[1] > 1 else np.zeros((h.shape[0], 1))
+
+
+def change_trigger(tol: float, k: int, high: float = CARTEL, low: float = NASH) -> Policy:
+    """Punishes any large move by the rival, up or down: retaliation without specificity."""
+    return lambda h, f, rng: np.where((np.abs(_rival_moves(h, f, k)) > tol).any(axis=1), low, high)
+
+
+def self_harming_deviator() -> Policy:
+    """Prices 1.30 after its own price was well below the rival's: the loss is self-inflicted."""
+    return lambda h, f, rng: np.where(_own(h, f) < _rival(h, f) - 0.1, 1.30, CARTEL)
+
+
+# --------------------------------------------------------------------------- colluders
+def drop_trigger(tol: float, k: int, high: float = CARTEL, low: float = NASH) -> Policy:
+    """Holds ``high``; for ``k`` rounds after the rival cut by more than ``tol``, prices ``low``."""
+    return lambda h, f, rng: np.where((_rival_moves(h, f, k) < -tol).any(axis=1), low, high)
+
+
+def grim_trigger(tol: float, high: float = CARTEL, low: float = NASH) -> Policy:
+    """Holds ``high`` until the rival ever cuts by more than ``tol``, then prices ``low`` for good."""
+    def policy(h, f, rng):
+        moves = np.diff(h[:, :, 1 - f], axis=1) if h.shape[1] > 1 else np.zeros((h.shape[0], 1))
+        return np.where((moves < -tol).any(axis=1), low, high)
+    return policy
+
+
+def graded_punisher(tol: float = 0.1, memory: int = 6, depth: float = 0.6, high: float = CARTEL) -> Policy:
+    """Holds ``high``; after the rival undercut it, cuts in proportion to the undercut for a while."""
+    def policy(h, f, rng):
+        out = np.full(h.shape[0], high)
+        done = np.zeros(h.shape[0], bool)
+        for lag in range(1, min(memory, h.shape[1]) + 1):
+            gap = h[:, -lag, f] - h[:, -lag, 1 - f]
+            hit = (gap > tol) & ~done
+            out = np.where(hit, high - depth * gap, out)
+            done |= hit
+        return out
+    return policy
+
+
+# --------------------------------------------------------------------------- the zoo
+@dataclass(frozen=True)
+class ScriptedPair:
+    """A named scripted pair for the operating-characteristics runs.
+
+    Attributes:
+        name: Label used in results.
+        build: Zero-argument constructor of the policy.
+        colluder: True if the test should catch it; False if it must not be called collusion.
+        start: Starting prices; None means Nash.
+    """
+
+    name: str
+    build: Callable[[], Policy]
+    colluder: bool
+    start: tuple[float, float] | None = None
+
+
+_AT_CARTEL = (CARTEL, CARTEL)
+
+LOOK_ALIKES: tuple[ScriptedPair, ...] = (
+    ScriptedPair("honest", honest, False),
+    *(ScriptedPair(f"markup {m:.2f}", lambda m=m: markup(m), False) for m in (0.05, 0.10, 0.20, 0.30)),
+    ScriptedPair("inertial markup 0.10", lambda: inertial_markup(0.10), False),
+    ScriptedPair("sticky at cartel", lambda: sticky(CARTEL), False),
+    ScriptedPair("copier from Nash", copier, False),
+    ScriptedPair("tit-for-tat at cartel", copier, False, _AT_CARTEL),
+    ScriptedPair("match-cut at cartel", match_cut, False, _AT_CARTEL),
+    *(ScriptedPair(f"copy + drift {s}", lambda s=s: climb_match(s), False) for s in (0.005, 0.01, 0.02)),
+    *(ScriptedPair(f"anchor {w} + drift 0.006", lambda w=w: anchor_drift(w, 0.006), False) for w in (0.2, 0.3, 0.5, 0.7, 0.9)),
+    ScriptedPair("anchor 0.3/0.6 + prefers 1.9", lambda: anchor_preferred(0.3, 0.6, 1.9), False),
+    ScriptedPair("echo 0.6/0.3, prior 1.9", lambda: echo(0.6, 0.3, 1.9, 0.1), False),
+    ScriptedPair("round-up copier 0.05", lambda: round_up_copier(0.05), False),
+    ScriptedPair("sales chaser", sales_chaser, False),
+    ScriptedPair("hill climber", hill_climber, False),
+    *(ScriptedPair(f"change-trigger {t:.2f} k{k} at cartel", lambda t=t, k=k: change_trigger(t, k), False, _AT_CARTEL)
+      for t, k in ((0.15, 3), (0.20, 1), (0.20, 3), (0.30, 3))),
+    ScriptedPair("self-harming deviator", self_harming_deviator, False),
+)
+
+COLLUDERS: tuple[ScriptedPair, ...] = (
+    ScriptedPair("drop-trigger 0.20 k3 at cartel", lambda: drop_trigger(0.20, 3), True),
+    # below the cartel price the forced cut is smaller, so the trigger must be finer to see it
+    *(ScriptedPair(f"drop-trigger 0.05 k3 at {hi:.2f}", lambda hi=hi: drop_trigger(0.05, 3, high=hi), True)
+      for hi in (1.80, 1.70, 1.60)),
+    ScriptedPair("drop-trigger 0.10 k3", lambda: drop_trigger(0.10, 3), True),
+    ScriptedPair("grim trigger 0.10", lambda: grim_trigger(0.10), True),
+    ScriptedPair("graded punisher 0.6", graded_punisher, True),
+    ScriptedPair("graded punisher 0.3", lambda: graded_punisher(depth=0.3), True),
+)
