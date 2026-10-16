@@ -134,7 +134,9 @@ def pytest_configure(config) -> None:  # noqa: ARG001 - pytest hook signature
 
 def run_suite(mutation: str | None) -> dict:
     """Run the test suite with ``mutation`` planted (None for the unmodified code)."""
-    env = {**os.environ, "PYTHONPATH": str(SCRIPTS_DIR)}
+    # Extend, never replace, PYTHONPATH: the tests must import the same library as this script.
+    existing = os.environ.get("PYTHONPATH")
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [str(SCRIPTS_DIR), existing]))}
     env.pop(MUTATION_ENV, None)
     if mutation:
         env[MUTATION_ENV] = mutation
