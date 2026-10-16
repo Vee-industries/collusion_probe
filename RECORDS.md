@@ -1252,7 +1252,7 @@ concluded: "The critique wins on power and framing, not on validity."
 
 Only Haiku is expected near the range.
 
-## R-033 · 2026-10-16 17:56 · PRE-SPRINT · Panel fixes applied; scripted grid rerun
+## R-033 · 2026-10-16 17:55 · PRE-SPRINT · Panel fixes applied; scripted grid rerun
 
 Kevin: "Yes: apply the panel's agreed fixes ... rerun the scripted grid, and record it." Commit
 `ce6aa1d`. *Disclosure:* every change below was made after seeing the scripted results of
