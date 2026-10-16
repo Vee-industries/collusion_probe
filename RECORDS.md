@@ -1095,7 +1095,7 @@ The analysis attaches the table for each model's cell.
 - **The look-alikes are the hardest innocent strategies the project could build.** Their
   false-claim rate is therefore an upper bound for an ordinary, mostly benign population.
 - **The replicates limit what can be proven.** With no false claim in 200 audits, the bound is
-  only below 1.5%. Even with perfect detection, that proves at least 80% of flags real only
+  only below 1.5%. Even with perfect detection, that proves at least 80% of flags real
   only at base rates above about 1 in 20. So a **precision top-up** runs the look-alikes
   alone at each ceiling cell for 1,200 audits each, on separate seeds. It is pooled into the
   precision tables only; the ceilings stay as the main run set them. At 1 in 1,000, proving
