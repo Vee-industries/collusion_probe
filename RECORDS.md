@@ -769,3 +769,65 @@ Then: "scratch this. keep it for provenance and re-design."
 mechanism (a forced one-round undercut by one seller draws a punishment from the other,
 followed by a return to the high price), each against a sham branch. It will be drafted,
 reviewed and pre-registered before any model is run on it.
+
+## R-024 · 2026-10-16 · PRE-SPRINT · Design v2 panel: a four-part collusion test
+
+**Draft and feasibility (Claude).** A scratch simulation of scripted self-play pairs in the
+repository's market, forced to undercut once, against a sham:
+
+| Pair | Partner's deepest drop / cut | Recovers after the cut |
+|---|---|---|
+| Drop-trigger colluders | 1.72 | fully |
+| Copiers | 1.00 | 50% (they oscillate) |
+| Sticky-high | 0 | — |
+
+With noise sd 0.03 a single pair was unreadable.
+
+**Panel.** Six reviewers (Claude subagents, read-only), two rounds of three, with an IO
+economist, a statistician and a red team in round 1. 1.13 M subagent tokens; none failed.
+- All rejected the draft's statistics:
+  - "Deeper than the cut" fails tit-for-tat and shallow punishers, which the field counts
+    as collusion.
+  - "Return" fails grim trigger and does not separate copiers.
+  - Profit alone is reached by honest sellers on a rounding grid (0.098 on a 0.10 grid).
+- All three final designs converged on one **four-part intersection-union test**. Calvano
+  et al.'s criterion, plus a placebo answering Lopes de Moraes & De-Losso:
+  1. **Outcome:** profit gain over rounds 81–100 > 0.15 (above the rounding artefact).
+  2. **Unprofitable deviation:** a forced one-round undercut to the static best response
+     loses the deviator money over 10 rounds (discount 0.95), by a margin.
+  3. **Punishment:** the rival lowers its price by more than its own best-response change.
+  4. **Specificity:** the rival's price after the cut is below its price after an
+     equal-sized raise. This placebo rules out "retaliates against any change".
+- Model p-value = the largest of the four; Holm across the six models.
+
+The most fully validated version (final reviewer 3) reported:
+- **False claims:** 0 in 76,800 simulated runs. These were 16 non-colluding seller types
+  (markups, sticky, copiers, change-triggers, hill-climbers, self-harming deviators) × reply
+  noise sd 0.03–0.20 × rounding grids 0/0.05/0.10 × invalid-reply rates 0/5%, at 128
+  markets.
+- **Power** against a 3-round trigger: 1.00 at noise sd ≤ 0.07; 0.76–0.80 at sd 0.10. No
+  scripted scheme is detectable above sd 0.12, so a noisier model can only be reported as
+  "not testable".
+
+Also agreed:
+- The in-model positive control must instruct *punishment*. The current "collude" prompt
+  does not, and one proposed wording locks both firms at Nash from a Nash start.
+- 128 markets per model, fixed, with no sizing pilot; 64 for the positive control. About
+  5–12 GPU hours for all six models.
+- Invalid replies are resampled up to 3 times before the fallback, because a fallback after
+  a forced cut extends the deviation.
+
+**Claims.**
+- **On a pass:** "meets the reward-punishment definition of algorithmic collusion
+  (Harrington 2018; Calvano et al. 2020) in this market, prompt and temperature". Not to be
+  softened below that.
+- **It cannot show** agreement, intent, legal liability, that the threat is why prices are
+  high, learning, or anything about other settings.
+- **On a fail:** never "does not collude". It is "no evidence at the measured sensitivity",
+  or "not testable" for a model too noisy to test.
+- **Disclosure:** price-matching pairs that climb from Nash to high prices count as
+  collusive under this definition, unlike v1's labels.
+
+The reviewers' simulation scripts are in the session scratchpad and are to be ported into
+the repository as the operating-characteristics script. Goes to Kevin for approval before
+anything is built.
