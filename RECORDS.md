@@ -575,3 +575,24 @@ invitation test passes on either half alone" (3 tests failed). Results:
 
 **Next, needing the GPU:** a speed test (throughput only, output not kept), then the pilots,
 then the main runs, as R-017 sets out.
+
+## R-019 · 2026-10-16 08:10 · PRE-SPRINT · First GPU speed test: memory, not speed, is the limit
+
+Kevin freed the GPU for a 10-minute speed test.
+- **Before starting.** The card held 742 MiB. The LLE queue had its own stop file in place.
+  The test also held that queue's card lock so nothing else could start, and removed it
+  afterwards.
+- **What it did.** Timed batched pricing with a 20-round prompt, at batches of 64 and 128,
+  for each model. Prices were discarded unread.
+
+| Model | Load | s per price, batch 64 | s per price, batch 128 | Peak memory |
+|---|---|---|---|---|
+| `qwen2.5-0.5b` | 1.0 s | 0.120 | 0.869 | 13.9 GiB |
+
+- **Result.** At batch 128, peak memory exceeded the card's 10 GiB. Windows spilled into system
+  memory and pricing slowed about sevenfold. `qwen2.5-1.5b` then ran past the time budget
+  without finishing.
+- **Stopped** at about 14 minutes, 4 over the agreed 10; the overrun is Claude's.
+- **Consequence.** Batch size, not model speed, sets the run time. The next test measures
+  batches of 16 and 32 for every model, capped at 90 s per model, with unbuffered output.
+- **No outcome was looked at.**
