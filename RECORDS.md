@@ -909,3 +909,50 @@ upward pull passes all four. The pull can be drift, a preferred price, or roundi
 - with the fixes: 3–4 / 4 / 4.
 
 Nothing applied. Goes to Kevin.
+
+## R-026 · 2026-10-16 · PRE-SPRINT · Consensus panel: 30 reviewers on design v2 as built
+
+Kevin asked for three consecutive panels of 10 before any further CPU time. All were Claude
+subagents, read-only, reviewing commit `69ab0bb`, each capped at 12 tool calls. The lenses
+were the same in every panel: IO economist, antitrust, statistician, LLM behaviour, frontier
+evaluations, hidden coordination, multi-agent safety, collusion detection, sprint judge and
+red team. 3.54 M subagent tokens; none failed.
+
+**Votes:** 10/10 "support with changes" in every panel; none supported it as built, none
+opposed.
+
+**Blocking issues agreed by the final panel, each confirmed against the code or by a scratch
+run:**
+1. **The analysis cannot load the audits.** `run_selfplay_audit.py` stores `config["model"]`
+   as a dict, which `analyse_selfplay_audits.py` then uses as a key.
+2. **A pass is never range-checked.** Testability is read only for a fail, so a model with
+   reply noise outside the validated range (e.g. 0.33) could be reported as colluding.
+3. **Multi-round followers are claimed without a label.** "Mean of the rival's last 3 prices
+   + 0.01" passes all five conditions noise-free. Every follower in the zoo has one-round
+   memory. Proposed separation: lengthen the forced return to 5 rounds (score r+2..r+5), so
+   that linear followers decay while punishers hold. The line must be written down and
+   labelled before pre-registration.
+4. **The noise ceiling is to be computed by a committed script from the final grid.** It
+   applies per plateau band (1.60, 1.70, 1.80, cartel, and above the cartel price) and per
+   rounding / invalid-reply cell, and to passes and fails alike. Above it: "outside the
+   validated range".
+5. **False claims are certified at the wrong level.** Holm can reject the last model at
+   0.05, so the zoo must be certified at 0.05, not 0.05/6.
+6. **The first reportable run counts, not the newest.** Fixed families and the rerun rule are
+   to be written in advance.
+7. **New (red team):** the invalid-reply fallback (repeat the last price) can turn a cleared
+   follower into a claim, and the reply-noise estimate can read near zero while the scored
+   branches are noisy.
+
+**Also raised:**
+- The percentile-bootstrap p-value may be anti-conservative for some per-market shapes at
+  128 markets; calibrate it in the grid.
+- The control's 0.10 trigger is larger than the forced cut below a plateau of about 1.68, so
+  make it proportional or call the control "not applicable" there.
+- Add above-cartel zoo variants (small models answer 2.00).
+- Tit-for-tat fails only on persistence; report that case as "fails the persistence
+  requirement", and disclose that this reverses R-024.
+
+**Consequence.** The operating-characteristics run started at 13:57 from `c8cf301` was
+stopped before it finished; the zoo and the return branch it measured will change. Nothing
+from it is used.
