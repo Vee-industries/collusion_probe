@@ -247,3 +247,16 @@ def test_a_pilot_gives_the_models_own_reply_errors():
     pilot = {"residuals": [0.0] * 8 + [0.05, -0.05], "on_0.05_grid": 0.95, "on_0.10_grid": 0.5, "invalid_share": 0.02}
     noise = validate.reply_noise(pilot)
     assert noise["grid"] == 0.05 and noise["invalid"] == 0.02 and noise["exact_share"] == 0.8 and noise["median_abs"] == 0.0
+
+
+def test_look_alike_batches_pool_into_one_tighter_bound():
+    import validate_at_model_noise as validate
+    batch = with_methods({**oc_cell("look-alike", 0.05, False, claims=1), "testable_rate": 1.0,
+                          "condition_pass_rate": {"punishment": 0.0}}, 10)
+    for m in batch["by_method"].values():
+        m["condition_pass_rate"] = {"punishment": 0.0}
+    pooled = validate.pool_batches([{**batch, "batch": b} for b in range(6)])
+    stud = pooled["by_method"]["studentized"]
+    assert pooled["replicates"] == 1200 and stud["claims_lenient"] == 6
+    assert stud["lenient_upper95"] == pytest.approx(ceiling.clopper_pearson_upper(6, 1200))
+    assert stud["size_rejections_at_0.05"]["punishment"] == 60

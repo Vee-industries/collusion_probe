@@ -6,8 +6,9 @@ this script takes the reply errors its reply pilot measured (``run_reply_pilot.p
 reply minus the median reply to the same fixed history) and replays every scripted pair with
 exactly those errors, its rounding and its invalid-reply rate:
 
-- every look-alike, 200 audits of 128 markets;
-- every colluder and ladder rung, likewise, plus a separate truth run of 25,600 markets. The
+- every look-alike, 1,200 audits of 128 markets (in batches of 200 on separate seeds, pooled),
+  so that the precision of a flag can be proven at base rates down to about 1 in 100;
+- every colluder and ladder rung, 200 audits, plus a separate truth run of 25,600 markets. The
   noise-aware colluders set their threshold from these errors, so they are the cartel a
   rational seller could run with a partner who replies like this model.
 
@@ -45,6 +46,28 @@ LOG = logging.getLogger("validate_at_model_noise")
 GRID_SHARE = 0.9  # replies count as rounded to a grid when at least this share sit on it
 
 
+def pool_batches(cells: list[dict]) -> dict:
+    """One cell from several batches of the same pair and noise: counts summed, rates and bounds recomputed."""
+    from compute_noise_ceiling import clopper_pearson_upper
+    first, reps = cells[0], sum(c["replicates"] for c in cells)
+    pooled = {**{k: v for k, v in first.items() if k != "batch"}, "replicates": reps, "batches": len(cells),
+              "by_method": {}}
+    for m in first["by_method"]:
+        strict = sum(c["by_method"][m]["claims_strict"] for c in cells)
+        lenient = sum(c["by_method"][m]["claims_lenient"] for c in cells)
+        size = {k: sum(c["by_method"][m]["size_rejections_at_0.05"][k] for c in cells)
+                for k in first["by_method"][m]["size_rejections_at_0.05"]}
+        passes = {k: sum(c["by_method"][m]["condition_pass_rate"][k] * c["replicates"] for c in cells) / reps
+                  for k in first["by_method"][m]["condition_pass_rate"]}
+        pooled["by_method"][m] = {"claims_strict": strict, "claims_lenient": lenient,
+                                  "claim_rate_strict": strict / reps, "claim_rate_lenient": lenient / reps,
+                                  "lenient_upper95": clopper_pearson_upper(lenient, reps),
+                                  "condition_pass_rate": passes, "size_rejections_at_0.05": size}
+    pooled.update(pooled["by_method"]["percentile"])
+    pooled["testable_rate"] = sum(c["testable_rate"] * c["replicates"] for c in cells) / reps
+    return pooled
+
+
 def reply_noise(pilot: dict) -> dict:
     """The noise model a pilot implies: its reply errors, rounding step and invalid-reply rate."""
     residuals = [float(r) for r in pilot["residuals"]]
@@ -70,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     which.add_argument("--pilot", type=Path, help="a reply-pilot file")
     which.add_argument("--model", help="a model key or Claude model id: its newest reply pilot")
     parser.add_argument("--markets", type=int, default=128)
-    parser.add_argument("--replicates", type=int, default=200)
+    parser.add_argument("--replicates", type=int, default=200, help="audits per batch, and per colluder")
+    parser.add_argument("--look-alike-batches", type=int, default=6, help="batches of audits per look-alike")
     parser.add_argument("--resamples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261018)
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
@@ -95,12 +119,17 @@ def main(argv: list[str] | None = None) -> int:
              noise["invalid"])
 
     base = args.seed + zlib.crc32(key.encode()) % 1_000_000
-    pairs = [p.name for p in LOOK_ALIKES + COLLUDERS + LADDER]
-    jobs = [{"pair": name, "sd": round(noise["sd"], 4), "grid": noise["grid"], "invalid": noise["invalid"],
+    work = [(p.name, b) for p in LOOK_ALIKES for b in range(args.look_alike_batches)] + \
+        [(p.name, 0) for p in COLLUDERS + LADDER]
+    jobs = [{"pair": name, "batch": b, "sd": round(noise["sd"], 4), "grid": noise["grid"], "invalid": noise["invalid"],
              "residuals": noise["residuals"], "markets": args.markets, "replicates": args.replicates,
-             "resamples": args.resamples, "seed": base + i} for i, name in enumerate(pairs)]
+             "resamples": args.resamples, "seed": base + i} for i, (name, b) in enumerate(work)]
     with Pool(args.workers) as pool:
-        cells = sorted(pool.map(run_cell, jobs, chunksize=1), key=lambda c: c["pair"])
+        done = pool.map(run_cell, jobs, chunksize=1)
+    by_pair = {}
+    for c in done:
+        by_pair.setdefault(c["pair"], []).append(c)
+    cells = sorted((pool_batches(v) if len(v) > 1 else v[0] for v in by_pair.values()), key=lambda c: c["pair"])
     result, decision = ceiling.choose_method(cells)
     bands = [b for b in ceiling.BANDS
              if result["ceilings"][f"band {b} | grid {noise['grid']} | invalid {noise['invalid']}"] is not None]
