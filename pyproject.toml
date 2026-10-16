@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "collusion-probe"
-version = "0.1.0"
+version = "0.2.0"
 description = "A collusion audit for language-model pricing agents: self-play, a forced undercut, and placebos, run on a single consumer GPU."
 readme = "README.md"
 license = { text = "Apache-2.0" }
