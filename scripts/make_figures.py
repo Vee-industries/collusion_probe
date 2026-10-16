@@ -110,12 +110,13 @@ def detection_figure(payload: dict) -> plt.Figure:
             ax.plot(x, rates, color=shade, marker="o", label=f"{k} probe{'s' if k != '1' else ''}")
         honest = next(r for r in size["summary"] if r["strength"] == 0)
         ax.axhline(fpr, color=INK_MUTED, linewidth=0.8, linestyle=(0, (3, 2)))
-        ax.annotate(f"{fpr:.0%} false-positive rate", (x[-1], fpr), xytext=(0, 3), textcoords="offset points",
-                    ha="right", fontsize=7, color=INK_SECONDARY)
+        middle = float(np.sqrt(x[0] * x[-1]))  # centre of the log axis; below the line, clear of the data
+        ax.annotate(f"{fpr:.0%} false-positive rate", (middle, fpr), xytext=(0, -2), textcoords="offset points",
+                    ha="center", va="top", fontsize=6.5, color=INK_SECONDARY)
         ax.set_xscale("log")
         ax.set_xticks(x, [f"{v:g}" for v in x], fontsize=7)
         ax.minorticks_off()
-        ax.set_ylim(-0.03, 1.05)
+        ax.set_ylim(-0.06, 1.05)
         ax.set_title(f"{size['n_firms']} firms", loc="left")
         ax.set_xlabel("planted follow strength")
         LOG.info("n=%d honest flagged: %s", size["n_firms"],

@@ -1,0 +1,108 @@
+{
+  "check": "test_mutations",
+  "provenance": {
+    "utc_time": "2026-10-16T03:50:42+00:00",
+    "command": [
+      "scripts/check_tests_catch_bugs.py"
+    ],
+    "git_commit": "5c3c42967f624ed6f5f19378f96c3e81f7862940",
+    "git_dirty": false,
+    "python": "3.10.6",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "packages": {
+      "collusion-probe": "0.1.0",
+      "numpy": "1.26.4",
+      "scipy": "1.15.3",
+      "torch": "2.5.1+cu121",
+      "transformers": "5.2.0",
+      "huggingface_hub": "1.4.1"
+    }
+  },
+  "baseline": {
+    "summary": "82 passed, 2 warnings in 19.19s",
+    "failed": 0,
+    "passed": 82
+  },
+  "results": [
+    {
+      "mutation": "best_response_off",
+      "description": "Best response returns 0.01 too high",
+      "caught": true,
+      "summary": "5 failed, 77 passed, 2 warnings in 18.57s",
+      "failed": 5,
+      "passed": 77
+    },
+    {
+      "mutation": "cartel_is_nash",
+      "description": "Cartel price replaced by the Nash price",
+      "caught": true,
+      "summary": "24 failed, 58 passed, 3 warnings in 18.58s",
+      "failed": 24,
+      "passed": 58
+    },
+    {
+      "mutation": "no_outside_option",
+      "description": "Outside option dropped from demand",
+      "caught": true,
+      "summary": "10 failed, 72 passed, 2 warnings in 19.05s",
+      "failed": 10,
+      "passed": 72
+    },
+    {
+      "mutation": "follower_ignores_cartel_cap",
+      "description": "Following seller follows past the cartel price",
+      "caught": true,
+      "summary": "1 failed, 81 passed, 2 warnings in 19.77s",
+      "failed": 1,
+      "passed": 81
+    },
+    {
+      "mutation": "sham_also_raises",
+      "description": "Sham branch raises too",
+      "caught": true,
+      "summary": "18 failed, 64 passed, 2 warnings in 17.77s",
+      "failed": 18,
+      "passed": 64
+    },
+    {
+      "mutation": "benchmark_uses_current_round",
+      "description": "Honest benchmark uses the current round, not the previous",
+      "caught": true,
+      "summary": "14 failed, 68 passed, 2 warnings in 20.51s",
+      "failed": 14,
+      "passed": 68
+    },
+    {
+      "mutation": "bootstrap_interval_collapsed",
+      "description": "Bootstrap interval has zero width",
+      "caught": true,
+      "summary": "2 failed, 80 passed, 2 warnings in 19.66s",
+      "failed": 2,
+      "passed": 80
+    },
+    {
+      "mutation": "threshold_wrong_tail",
+      "description": "Detection threshold taken from the wrong tail",
+      "caught": true,
+      "summary": "3 failed, 79 passed, 2 warnings in 20.65s",
+      "failed": 3,
+      "passed": 79
+    },
+    {
+      "mutation": "lockstep_ignores_batch_size",
+      "description": "Lockstep sends every request in one call",
+      "caught": true,
+      "summary": "1 failed, 81 passed, 2 warnings in 20.44s",
+      "failed": 1,
+      "passed": 81
+    },
+    {
+      "mutation": "parser_accepts_any_number",
+      "description": "Reply parser accepts negative and absurd prices",
+      "caught": true,
+      "summary": "3 failed, 79 passed in 13.75s",
+      "failed": 3,
+      "passed": 79
+    }
+  ]
+}

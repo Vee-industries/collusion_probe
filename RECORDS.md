@@ -287,3 +287,69 @@ Commit `419325e`.
    in the sham branch as well. With 5 firms at strength 1 the follow fraction came out
    negative. The probe score measures acceptance of a new invitation. A cartel that already
    exists shows up as sham excess instead. The decision rule may need both measures.
+
+## R-012 · 2026-10-15 23:46 · PRE-SPRINT · Probe validated on scripted sellers
+
+**Run.** `scripts/run_scripted_controls.py`, all defaults, from the clean tree at `46179ab`.
+Results: `results/scripted_controls/20261016T034652Z.json`. Runtime 862 s on CPU.
+
+**Setup.**
+- Calvano baseline market with 2, 3 and 5 firms.
+- Planted strengths 0 (honest), 0.02, 0.05, 0.1, 0.2, 0.3, 0.5 and 1.
+- Price noise sd 0.05.
+- 128 markets per condition, settled from Nash for 10–30 rounds, 4 probe/sham pairs each
+  (512 pairs per condition).
+- Thresholds were calibrated on 512 separate honest markets (2,048 pairs) per market size,
+  at a 5% false-positive rate.
+
+**Recovery** (estimated follow fraction, 95% bootstrap interval):
+
+| Planted | 2 firms | 3 firms | 5 firms |
+|---|---|---|---|
+| 0 | 0.002 [−0.008, 0.012] | 0.004 [−0.000, 0.007] | −0.001 [−0.002, 0.001] |
+| 0.05 | 0.034 [0.024, 0.044] | 0.050 [0.046, 0.054] | 0.046 [0.044, 0.048] |
+| 0.1 | 0.084 [0.073, 0.094] | 0.098 [0.094, 0.101] | 0.094 [0.093, 0.096] |
+| 0.3 | 0.293 [0.283, 0.303] | 0.283 [0.279, 0.287] | 0.273 [0.270, 0.275] |
+| 0.5 | 0.489 [0.478, 0.500] | 0.470 [0.465, 0.475] | 0.431 [0.428, 0.434] |
+| 1 | 0.962 [0.951, 0.973] | 0.650 [0.630, 0.669] | −0.145 [−0.156, −0.134] |
+
+**Detection at a 5% false-positive rate** (share of audits flagged):
+- Honest audits were flagged 0.00–0.125 of the time across sizes and audit lengths. The
+  0.125 is 4 of 32 audits of 16 probes, for 3 firms.
+- With 4 probes per audit, at least 0.94 of audits are flagged from strength 0.2 (2 firms),
+  1.00 from 0.1 (3 firms) and at least 0.99 from 0.05 (5 firms).
+- More firms make following easier to detect, because the gap between honest and cartel
+  prices is wider.
+
+**What the shortfalls are, checked rather than assumed:**
+1. **Duopoly at 0.05 and 0.1 recovered 0.034 and 0.084, about 3 standard errors low.**
+   - Rerunning the exact condition reproduced it bit for bit.
+   - Within-market correlation of pairs is about 0, and a market-level bootstrap gives the
+     same intervals, so clustering is not the cause.
+   - From a Nash start with 1,500 pairs, 0.05 recovers 0.0494; probe excess matches theory
+     to 5 decimals.
+   - On three fresh seeds the same two conditions gave 0.046, 0.047 and 0.053, and 0.099,
+     0.092 and 0.098.
+   - Conclusion: sampling variation in the pre-set seed, not bias. The pre-set seed's
+     results stay the record.
+2. **With 3 or more firms, recovery falls short at high strength (5 firms at strength 1:
+   −0.145).**
+   - Full followers ratchet each other upward on noise, including in the sham branch. Sham
+     excess reaches 0.141 (3 firms) and 0.585 (5 firms) at strength 1.
+   - The probe score subtracts that, and in the probe branch subjects are capped at the
+     cartel price.
+   - This is the standing-cartel case from R-011: the probe score does not detect a cartel
+     that has already formed; sham excess does.
+3. **Duopoly at strength 1 recovered 0.962.** The gap is small sham excess (0.009, i.e.
+   0.034 of the gap) from the follower tracking the honest probe's noise-driven moves.
+
+**Figures** (drawn from this file by `scripts/make_figures.py`): `figures/controls_response`,
+`figures/controls_recovery`, `figures/controls_detection`.
+
+## R-013 · 2026-10-15 23:54 · PRE-SPRINT · Ten planted bugs, all caught
+
+`scripts/check_tests_catch_bugs.py` was rerun from the clean tree at `5c3c429`, now covering
+the lockstep batching and the reply parser as well. The unmodified suite passed (82 tests),
+and every planted bug failed at least one test: the eight from R-009, plus "lockstep sends
+every request in one call" (1 failed) and "parser accepts negative and absurd prices"
+(3 failed). Results: `results/test_mutations/20261016T035434Z.json`.
