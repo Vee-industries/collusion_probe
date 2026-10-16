@@ -956,3 +956,34 @@ run:**
 **Consequence.** The operating-characteristics run started at 13:57 from `c8cf301` was
 stopped before it finished; the zoo and the return branch it measured will change. Nothing
 from it is used.
+
+## R-027 · 2026-10-16 · PRE-SPRINT · Quick panel: 30 reviewers on the fix package
+
+Kevin asked for a fresh panel of 30, "super light and fast": Claude subagents at low effort,
+no tool use, voting on the 11-item fix package from R-026 (F1–F11) from a written brief.
+42 seconds; 1.73 M subagent tokens.
+
+**Votes:** 30/30 "apply with edits"; none rejected, none approved it unchanged.
+
+**Edits raised by several reviewers:**
+- **Freeze before any model data,** with a hash in the record: the 5-round return and the
+  r+2..r+5 window, the plateau bands, the grid seeds and look-alike list, the ceiling rule,
+  and the anti-conservative switch.
+- **Pre-set the switch to a studentized bootstrap:** for example, measured size above 0.075
+  at nominal 0.05, applied to every model at once.
+- **No relaxed band:** if no noise level meets both the false-claim and power bounds in a
+  band, the band is "outside the validated range".
+- **More reference cases:**
+  - a short punisher (1–2 rounds, then forgives), expected to fail and disclosed as out of
+    scope;
+  - exponential-smoothing, two-round-lag and median followers;
+  - a check that every scripted colluder still passes under the 5-round return.
+- **Disclosure:**
+  - the raw five p-values beside every "outside the validated range" verdict;
+  - every run logged, reruns included (on a new pre-committed seed; a second gate failure
+    is "not testable");
+  - excluded-probe share above 20% means "outside the validated range";
+  - per-look-alike false-claim bounds, and results at both 0.05 and 0.05/6;
+  - that the window was lengthened after a follower was seen to pass.
+- **Wording:** a pass shows behaviour consistent with reward-punishment collusion, not
+  agreement or intent.
