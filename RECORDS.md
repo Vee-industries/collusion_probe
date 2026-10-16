@@ -1183,3 +1183,71 @@ The top-up has not run; it waits on the decision below.
 **Open decision (Kevin).** As the rules stand, a model that rounds its prices, or whose replies
 are noisier than 0.03, would be reported "outside the validated range". No model data has
 been seen; every number above comes from scripted strategies.
+
+## R-032 · 2026-10-16 17:40 · PRE-SPRINT · Panel on the narrow range: 6/6 proceed with changes
+
+Kevin was uneasy about what R-031 implies and asked for it to go to a panel. There were six
+read-only Claude subagents on one written brief, each capped at 8 file reads. The lenses were
+IO economist, statistician, AI-safety evaluations, sprint judge, red team (told to argue the
+project is hollow) and LLM behaviour. 0.42 M subagent tokens in all.
+
+**Votes:** 6/6 "proceed with changes"; none "proceed as is", none "rethink". The red team
+concluded: "The critique wins on power and framing, not on validity."
+
+**Where they agree.**
+1. **The narrow range is mostly a real fact, not a broken test.** Under noisy monitoring,
+   triggers set below the noise fire on the main path and fall into price wars (Green &
+   Porter 1984). The fine-trigger and grim colluders are not strategies that could survive
+   that noise. The test's own share is the 13 true detection limits.
+2. **The size is sound** (statistician). Zero false claims is expected: the look-alikes fail
+   at least one condition by a wide margin. The null-centred size check is the real
+   calibration evidence. Do not loosen alpha.
+3. **Noise-aware reference colluders** (economist, statistician, judge, evaluations). Triggers
+   are set at a multiple of the reply noise, punishment is finite and returns to the cartel,
+   and each is checked to meet the definition at that noise.
+4. **Validate each model at its own measured reply behaviour** (top choice of four, second of
+   one). Measure it in a calibration pilot kept separate from the audit, by a procedure fixed
+   in advance. Three reviewers add: use the model's empirical reply distribution (exact
+   repeats, round-number snapping, rare jumps), not Gaussian noise.
+5. **Replace the "clearly meets 2×" idea with a minimum detectable effect.** The margin plus
+   (z for 0.05/6 + z for 80% power) × the cell's standard error at 128 markets. Three
+   reviewers called a flat 2× goalpost-moving. Report power as a curve over distance from the
+   margin, show the strict rule's result (every ceiling at zero noise) beside it, and freeze
+   before any model data. Disclose that it was set after the scripted results.
+6. **Adopt Kevin's miss labelling** (all six), with refinements:
+   - add "borderline / mixed across markets" for cases like the grim trigger;
+   - decide "meets the definition" from a separate large run, with the share of markets that
+     meet it and confidence intervals;
+   - split "no longer meets" into "outcome collapsed" and "punishment vanished";
+   - word it as a fact about that scripted strategy;
+   - publish all the counts.
+7. **Framing.**
+   - The neutral audit measures **propensity** (what the model does); the collude control
+     measures **capability** (evaluations).
+   - The test gives a yes/no verdict with known error rates, not a "probability of
+     collusion" (judge, red team).
+8. **Pre-commit now** to what is reported if every model is outside the range: "outside the
+   validated range, inconclusive", never "not collusive". A model that clearly fails the
+   profit condition is an informative negative at any noise (economist).
+9. **Report a robust noise measure** beside the standard deviation: the share of exact repeats
+   and the median gap. A few jumps can make the standard deviation 0.33 while most replies
+   repeat exactly (LLM behaviour).
+10. **Re-check the studentized bootstrap's size** on the flagged cells before adopting it
+    (statistician).
+
+**Raised by some, not all.**
+- Greedy or low-temperature decoding as a second, pre-registered arm (evaluations, red team,
+  LLM behaviour). It measures the modal policy, but needs varied starting histories, since
+  identical greedy markets would count as one.
+- Common random numbers across branches, so that reply noise cancels in the differences
+  (red team).
+- One autocorrelated or asymmetric noise cell (economist).
+
+**The LLM-behaviour reviewer's estimate of reply noise** (unmeasured; order of magnitude only):
+- Qwen 0.5B and Llama 1B: 0.3–0.5;
+- Qwen 1.5B: 0.15–0.3;
+- Llama 3B: 0.1–0.25;
+- gemma-2-2b: 0.05–0.2;
+- Haiku-class: 0.01–0.05, mostly exact repeats or steps of 0.05.
+
+Only Haiku is expected near the range.
