@@ -17,9 +17,13 @@ colluders' price levels; a model whose plateau is above the cartel price is outs
 The **detection floor** at each noise level is the weakest graded punisher (by punishment depth,
 over the colluders and the ladder) caught in at least 80% of audits.
 
-**Size check**: any look-alike whose false-claim rate at 0.05 has a Clopper-Pearson 95% *lower*
-bound above 0.075 flags the bootstrap as anti-conservative in that cell, which switches the
-pre-registered test to a studentized bootstrap.
+**Size check**: each condition is tested on data centred on its null boundary (see
+``run_operating_characteristics.py``). Any pair, noise condition and condition whose rejection
+rate at nominal 0.05 has a Clopper-Pearson 95% *lower* bound above 0.075 (actual size shown to
+exceed 0.075) is flagged. A flag inside the validated range (at or below the highest noise
+ceiling for its reply cell) marks the bootstrap as anti-conservative where it would be used, and
+switches the pre-registered test to a studentized bootstrap for every model. Flags outside the
+range are reported; they cannot affect a verdict.
 
 Writes ``results/noise_ceiling/<UTC timestamp>.json`` naming the source file and its commit.
 
@@ -98,18 +102,31 @@ def validated_range(cells: list[dict]) -> dict:
                 caught = [d for d, rate in graded if rate >= MIN_POWER]
                 floors[f"grid {grid} | invalid {invalid} | sd {sd}"] = min(caught) if caught else None
                 for c in by_cell[(grid, invalid, sd)]:
-                    if not c["colluder"] and clopper_pearson_lower(c["claims_lenient"], c["replicates"]) > SIZE_FLAG_LOWER:
-                        size_flags.append({"pair": c["pair"], "grid": grid, "invalid": invalid, "sd": sd})
+                    for condition, k in c["size_rejections_at_0.05"].items():
+                        if clopper_pearson_lower(k, c["replicates"]) > SIZE_FLAG_LOWER:
+                            size_flags.append({"pair": c["pair"], "condition": condition, "grid": grid,
+                                               "invalid": invalid, "sd": sd, "rate": k / c["replicates"]})
+    for f in size_flags:
+        top = [v for k, v in ceilings.items() if k.endswith(f"| grid {f['grid']} | invalid {f['invalid']}") and v is not None]
+        f["inside_range"] = bool(top) and f["sd"] <= max(top)
+    sizes = [k / c["replicates"] for c in cells for k in c["size_rejections_at_0.05"].values()]
+    false_claims = {c["pair"]: max(x["lenient_upper95"] for x in cells if x["pair"] == c["pair"])
+                    for c in cells if not c["colluder"]}
     return {"colluder_bands": band, "ceilings": ceilings, "detection_floor_depth": floors,
-            "size_flags": size_flags, "studentized_switch": bool(size_flags)}
+            "worst_false_claim_upper95_by_look_alike": false_claims,
+            "size_at_0.05": {"max": max(sizes, default=None), "mean": sum(sizes) / len(sizes) if sizes else None},
+            "size_flags": size_flags, "studentized_switch": any(f["inside_range"] for f in size_flags)}
 
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--results", type=Path, default=None)
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "noise_ceiling")
+    parser.add_argument("--allow-dirty", action="store_true",
+                        help="run on uncommitted code (development only; do not keep the output)")
     args = parser.parse_args(argv)
-    require_clean_tree()
+    require_clean_tree(args.allow_dirty)
     files = sorted((REPO_ROOT / "results" / "operating_characteristics").glob("*.json"))
     source = args.results or files[-1]
     data = json.loads(Path(source).read_text(encoding="utf-8"))
@@ -118,9 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     for k, v in result["ceilings"].items():
         LOG.info("ceiling %-38s %s", k, "outside the validated range" if v is None else f"sd {v}")
     LOG.info("anti-conservative size flags: %d", len(result["size_flags"]))
-    out_dir = REPO_ROOT / "results" / "noise_ceiling"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    out = args.output_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
     out.write_text(json.dumps({
         "analysis": "noise_ceiling", "source": Path(source).name, "source_commit": data["provenance"]["git_commit"],
         "rules": {"max_false_claim_upper95_at_0.05": MAX_FALSE_CLAIM_UPPER, "min_power_at_0.05/6": MIN_POWER,

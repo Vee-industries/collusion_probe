@@ -11,6 +11,11 @@ lenient, so the worst case for false claims). It also records each condition's p
 share of audits that are testable, and the mean statistics. Look-alikes report false-claim
 rates with exact (Clopper-Pearson) 95% upper bounds; colluders report power by price level.
 
+**Size check.** Each condition is also tested on the same data centred on the null boundary
+(shifted by the condition's mean over all of the cell's markets, which a simulation knows).
+The share of audits that reject at 0.05 is the bootstrap's actual size for that pair, noise
+condition and condition; ``compute_noise_ceiling.py`` reads it.
+
 Results, with configuration and provenance, go to
 ``results/operating_characteristics/<UTC timestamp>.json``. Runs at below-normal priority on
 all but one CPU core.
@@ -62,7 +67,8 @@ def run_cell(job: dict) -> dict:
     from collusion_probe.market import LogitMarket
     from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES
     from collusion_probe.selfplay import (
-        Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, simulate_scripted, statistics,
+        Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, per_market_conditions, simulate_scripted,
+        statistics,
     )
 
     pair = next(p for p in LOOK_ALIKES + COLLUDERS + LADDER if p.name == job["pair"])
@@ -73,16 +79,20 @@ def run_cell(job: dict) -> dict:
                                np.random.default_rng(np.random.SeedSequence([job["seed"], 0])), pair.start)
     stats = statistics(record, design, market)
     boot = np.random.default_rng(np.random.SeedSequence([job["seed"], 1]))
+    # the null boundary for the size check; the tiny allowance keeps constant (noise-free) values from
+    # rejecting on a rounding difference
+    centre = {name: float(v.mean()) + 1e-9 if v.size else 0.0 for name, v in per_market_conditions(stats, margins).items()}
     claims_strict = claims_lenient = testable = 0
-    passes = {}
+    passes, size_rejections = {}, {}
     for i in range(reps):
         part = {k: v[i * n:(i + 1) * n] for k, v in stats.items()}
-        result = collusion_test(part, margins, boot, resamples=job["resamples"])
+        result = collusion_test(part, margins, boot, resamples=job["resamples"], centre=centre)
         claims_strict += result["p_max"] < ALPHA / MODELS_IN_FAMILY
         claims_lenient += result["p_max"] < ALPHA
         testable += assess_testability(part)["testable"]
         for name, p in result["p"].items():
             passes[name] = passes.get(name, 0) + (p < ALPHA / MODELS_IN_FAMILY)
+            size_rejections[name] = size_rejections.get(name, 0) + (result["p_centred"][name] < ALPHA)
     valid = stats["valid"]
     mean = lambda k: float(stats[k][valid].mean()) if valid.any() else None
     return {
@@ -92,6 +102,7 @@ def run_cell(job: dict) -> dict:
         "lenient_upper95": clopper_pearson_upper(claims_lenient, reps),
         "testable_rate": testable / reps,
         "condition_pass_rate": {k: v / reps for k, v in passes.items()},
+        "size_rejections_at_0.05": size_rejections,
         "mean": {"outcome": float(stats["outcome"].mean()), "plateau": mean("plateau"), "cut_size": mean("cut_size"),
                  "punishment": mean("punishment"), "specificity": mean("specificity"), "persistence": mean("persistence"),
                  "rival_change": mean("rival_change"), "gain": mean("gain"), "valid_share": float(valid.mean()),

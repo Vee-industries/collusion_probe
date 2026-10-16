@@ -6,7 +6,8 @@ import pytest
 from collusion_probe.market import LogitMarket
 from collusion_probe.policies import COLLUDERS, LADDER, LOOK_ALIKES, drop_trigger, honest
 from collusion_probe.selfplay import (
-    Duopoly, Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, simulate_scripted, statistics,
+    Duopoly, Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, per_market_conditions, simulate_scripted,
+    statistics,
 )
 
 MARKET = LogitMarket.calvano(2)
@@ -133,3 +134,13 @@ def test_probes_with_a_fallback_reply_are_left_out():
     record.excluded[:4, 1] = True
     valid = statistics(record, DESIGN, MARKET)["valid"]
     assert not valid[:4, 1].any() and valid[4:, 1].all() and valid[:, [0, 2]].all()
+
+
+def test_the_size_check_uses_the_same_draws_and_centres_on_the_null():
+    stats = synthetic_stats()
+    plain = collusion_test(stats, Margins(), np.random.default_rng(4), resamples=2000)
+    centre = {k: float(v.mean()) for k, v in per_market_conditions(stats, Margins()).items()}
+    sized = collusion_test(stats, Margins(), np.random.default_rng(4), resamples=2000, centre=centre)
+    assert sized["p"] == plain["p"]
+    varied = {k: p for k, p in sized["p_centred"].items() if k != "outcome"}  # the synthetic outcome is constant
+    assert all(0.2 < p < 0.8 for p in varied.values()), sized["p_centred"]

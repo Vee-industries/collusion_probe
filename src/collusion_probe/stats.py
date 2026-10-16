@@ -56,8 +56,21 @@ def bootstrap_p_greater_than_zero(
     The share of bootstrap means at or below zero, with the usual +1 correction so the
     p-value is never exactly zero.
     """
+    return bootstrap_p_at_or_below(values, rng, (0.0,), resamples, clusters)[0]
+
+
+def bootstrap_p_at_or_below(
+    values: np.ndarray, rng: np.random.Generator, thresholds: tuple[float, ...],
+    resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES, clusters: np.ndarray | None = None,
+) -> list[float]:
+    """For each threshold, the share of bootstrap means at or below it (+1 corrected), from one set of draws.
+
+    With threshold 0 this is the one-sided p-value for "the mean is greater than zero". With
+    the population mean as the threshold it is the same test applied to data centred on the
+    null, which is how the operating characteristics measure the test's actual size.
+    """
     means = _bootstrap_means(values, rng, resamples, clusters)
-    return float((np.sum(means <= 0.0) + 1) / (resamples + 1))
+    return [float((np.sum(means <= t) + 1) / (resamples + 1)) for t in thresholds]
 
 
 def bootstrap_difference(

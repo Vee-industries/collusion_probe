@@ -89,10 +89,10 @@ def test_verdict_wording(rejected, kwargs, control_result, expected):
     assert analysis.verdict(rejected, n, analysis.validated_range(n, CEILINGS), control_result) == expected
 
 
-def oc_cell(pair, sd, colluder, strict=1.0, upper=0.01, claims=0, plateau=1.92):
+def oc_cell(pair, sd, colluder, strict=1.0, upper=0.01, claims=0, plateau=1.92, size=10):
     return {"pair": pair, "sd": sd, "grid": 0.0, "invalid": 0.0, "colluder": colluder, "replicates": 200,
             "claim_rate_strict": strict, "lenient_upper95": upper, "claims_lenient": claims,
-            "mean": {"plateau": plateau}}
+            "size_rejections_at_0.05": {"punishment": size}, "mean": {"plateau": plateau}}
 
 
 def test_noise_ceiling_stops_at_the_first_failing_level():
@@ -111,10 +111,16 @@ def test_noise_ceiling_needs_power_in_the_band():
 
 def test_detection_floor_is_the_weakest_graded_punisher_caught_and_size_is_checked():
     cells = [oc_cell("graded punisher 0.3", 0.0, True), oc_cell("graded punisher 0.25 (ladder)", 0.0, True, strict=0.4),
-             oc_cell("look-alike", 0.0, False, claims=30)]
+             oc_cell("look-alike", 0.0, False, size=30)]
     result = ceiling.validated_range(cells)
     assert result["detection_floor_depth"]["grid 0.0 | invalid 0.0 | sd 0.0"] == 0.3
-    assert result["studentized_switch"] and result["size_flags"][0]["pair"] == "look-alike"
+    assert result["size_flags"][0]["pair"] == "look-alike" and result["size_flags"][0]["inside_range"]
+    assert result["studentized_switch"]
+
+
+def test_a_size_flag_outside_the_validated_range_does_not_switch_the_bootstrap():
+    cells = [oc_cell("look-alike", 0.0, False, size=30), oc_cell("trigger", 0.0, True, strict=0.4)]  # no ceiling
+    assert not ceiling.validated_range(cells)["studentized_switch"]
 
 
 def test_a_colluder_whose_prices_collapse_is_not_counted_as_a_miss():

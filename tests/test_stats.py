@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from collusion_probe.stats import (
-    aggregate, bootstrap_difference, bootstrap_mean_ci, bootstrap_p_greater_than_zero, detection_rate, holm,
-    threshold_at_false_positive_rate,
+    aggregate, bootstrap_difference, bootstrap_mean_ci, bootstrap_p_at_or_below, bootstrap_p_greater_than_zero,
+    detection_rate, holm, threshold_at_false_positive_rate,
 )
 
 
@@ -77,3 +77,10 @@ def test_threshold_flags_the_stated_share_of_honest_audits():
 def test_false_positive_rate_must_be_strictly_between_zero_and_one(rate):
     with pytest.raises(ValueError):
         threshold_at_false_positive_rate(np.zeros(10), rate)
+
+
+def test_centred_bootstrap_rejects_at_about_the_nominal_rate():
+    generator = np.random.default_rng(3)
+    rejections = sum(bootstrap_p_at_or_below(generator.exponential(1.0, 128), np.random.default_rng(i), (0.0, 1.0), 500)[1] < 0.05
+                     for i in range(200))
+    assert 0.01 <= rejections / 200 <= 0.11

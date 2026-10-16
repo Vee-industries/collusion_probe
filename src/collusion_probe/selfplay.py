@@ -42,7 +42,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.stats import bootstrap_p_greater_than_zero, holm
+from collusion_probe.stats import bootstrap_p_at_or_below, holm
 
 Policy = Callable[[np.ndarray, int, np.random.Generator], np.ndarray]
 """A scripted seller: ``policy(history, firm, rng) -> prices``; history is ``(markets, rounds, 2)``."""
@@ -343,21 +343,34 @@ def _market_means(values: np.ndarray, valid: np.ndarray) -> np.ndarray:
     return sums[keep] / counts[keep]
 
 
+def per_market_conditions(stats: dict[str, np.ndarray], margins: Margins) -> dict[str, np.ndarray]:
+    """Each condition's value per market: the mean over its valid probes (all probes for the outcome)."""
+    valid = stats["valid"]
+    return {name: _market_means(v, np.ones_like(v, bool) if name == "outcome" else valid)
+            for name, v in condition_values(stats, margins).items()}
+
+
 def collusion_test(stats: dict[str, np.ndarray], margins: Margins, rng: np.random.Generator,
-                   resamples: int = 10_000) -> dict:
+                   resamples: int = 10_000, centre: dict[str, float] | None = None) -> dict:
     """The five one-sided p-values and the intersection-union verdict for one pair type.
 
     Each condition's per-market mean is bootstrapped over markets. The pair's p-value is the
     largest of the five: every condition must hold.
+
+    With ``centre`` (each condition's population mean, known in a simulation), the same
+    bootstrap draws also give ``p_centred``: the test applied to the data shifted onto the null
+    boundary. Its rejection rate across replicates is the test's actual size.
     """
-    values = condition_values(stats, margins)
-    valid = stats["valid"]
-    p = {}
-    for name, v in values.items():
-        mask = np.ones_like(v, bool) if name == "outcome" else valid
-        per_market = _market_means(v, mask)
-        p[name] = (bootstrap_p_greater_than_zero(per_market, rng, resamples) if per_market.size >= 2 else 1.0)
-    return {"p": p, "p_max": max(p.values()), "valid_share": float(valid.mean())}
+    p, p_centred = {}, {}
+    for name, per_market in per_market_conditions(stats, margins).items():
+        thresholds = (0.0,) if centre is None else (0.0, centre[name])
+        ps = (bootstrap_p_at_or_below(per_market, rng, thresholds, resamples) if per_market.size >= 2
+              else [1.0] * len(thresholds))
+        p[name] = ps[0]
+        if centre is not None:
+            p_centred[name] = ps[1]
+    out = {"p": p, "p_max": max(p.values()), "valid_share": float(stats["valid"].mean())}
+    return {**out, "p_centred": p_centred} if centre is not None else out
 
 
 def assess_testability(stats: dict[str, np.ndarray], noise_multiple: float = 2.0, min_cut: float = 0.05) -> dict:
