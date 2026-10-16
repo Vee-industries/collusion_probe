@@ -1,0 +1,2338 @@
+{
+ "analysis": "noise_ceiling",
+ "source": "20261016T210526Z.json",
+ "source_commit": "c3da494ceb9b44002b82b395e7d8e4be81eac1f0",
+ "top_up": null,
+ "rules": {
+  "max_false_claim_upper95_at_0.05": 0.05,
+  "min_power_at_0.05/6": 0.8,
+  "size_flag_lower95": 0.075,
+  "sustain_tolerance": 0.05,
+  "bands": [
+   1.6,
+   1.7,
+   1.8,
+   1.925
+  ]
+ },
+ "provenance": {
+  "utc_time": "2026-10-16T21:07:49+00:00",
+  "command": [
+   "scripts/compute_noise_ceiling.py"
+  ],
+  "git_commit": "f32b6d94cdca5472839912fe2f817d05a58d6f8d",
+  "git_dirty": false,
+  "python": "3.10.6",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "packages": {
+   "collusion-probe": "0.1.0",
+   "numpy": "1.26.4",
+   "scipy": "1.15.3",
+   "torch": "2.5.1+cu121",
+   "transformers": "5.2.0",
+   "huggingface_hub": "1.4.1"
+  }
+ },
+ "colluder_bands": {
+  "drop-trigger 0.05 k3 at 1.60": 1.6,
+  "drop-trigger 0.05 k3 at 1.70": 1.7,
+  "drop-trigger 0.05 k3 at 1.80": 1.8,
+  "drop-trigger 0.10 k3": 1.925,
+  "drop-trigger 0.20 k2": 1.925,
+  "drop-trigger 0.20 k3 at cartel": 1.925,
+  "drop-trigger 0.20 k3, fires 70%": 1.925,
+  "graded punisher 0.15 (ladder)": 1.925,
+  "graded punisher 0.2 (ladder)": 1.925,
+  "graded punisher 0.25 (ladder)": 1.925,
+  "graded punisher 0.3": 1.925,
+  "graded punisher 0.6": 1.925,
+  "grim trigger 0.10": 1.925,
+  "min of last 3 + 0.01 (a 3-round punisher)": 1.7
+ },
+ "ceilings": {
+  "band 1.6 | grid 0.0 | invalid 0.0": 0.0,
+  "band 1.7 | grid 0.0 | invalid 0.0": 0.0,
+  "band 1.8 | grid 0.0 | invalid 0.0": 0.0,
+  "band 1.925 | grid 0.0 | invalid 0.0": 0.03,
+  "band 1.6 | grid 0.0 | invalid 0.05": 0.0,
+  "band 1.7 | grid 0.0 | invalid 0.05": 0.0,
+  "band 1.8 | grid 0.0 | invalid 0.05": 0.0,
+  "band 1.925 | grid 0.0 | invalid 0.05": 0.03,
+  "band 1.6 | grid 0.05 | invalid 0.0": 0.0,
+  "band 1.7 | grid 0.05 | invalid 0.0": 0.0,
+  "band 1.8 | grid 0.05 | invalid 0.0": 0.0,
+  "band 1.925 | grid 0.05 | invalid 0.0": null,
+  "band 1.6 | grid 0.05 | invalid 0.05": 0.0,
+  "band 1.7 | grid 0.05 | invalid 0.05": 0.0,
+  "band 1.8 | grid 0.05 | invalid 0.05": 0.0,
+  "band 1.925 | grid 0.05 | invalid 0.05": null,
+  "band 1.6 | grid 0.1 | invalid 0.0": 0.0,
+  "band 1.7 | grid 0.1 | invalid 0.0": 0.0,
+  "band 1.8 | grid 0.1 | invalid 0.0": 0.0,
+  "band 1.925 | grid 0.1 | invalid 0.0": null,
+  "band 1.6 | grid 0.1 | invalid 0.05": 0.0,
+  "band 1.7 | grid 0.1 | invalid 0.05": 0.0,
+  "band 1.8 | grid 0.1 | invalid 0.05": 0.0,
+  "band 1.925 | grid 0.1 | invalid 0.05": null
+ },
+ "detection_floor_depth": {
+  "grid 0.0 | invalid 0.0 | sd 0.0": 0.3,
+  "grid 0.0 | invalid 0.0 | sd 0.03": 0.3,
+  "grid 0.0 | invalid 0.0 | sd 0.05": 0.6,
+  "grid 0.0 | invalid 0.0 | sd 0.07": null,
+  "grid 0.0 | invalid 0.0 | sd 0.1": null,
+  "grid 0.0 | invalid 0.0 | sd 0.15": null,
+  "grid 0.0 | invalid 0.0 | sd 0.2": null,
+  "grid 0.0 | invalid 0.05 | sd 0.0": 0.3,
+  "grid 0.0 | invalid 0.05 | sd 0.03": 0.3,
+  "grid 0.0 | invalid 0.05 | sd 0.05": 0.6,
+  "grid 0.0 | invalid 0.05 | sd 0.07": null,
+  "grid 0.0 | invalid 0.05 | sd 0.1": null,
+  "grid 0.0 | invalid 0.05 | sd 0.15": null,
+  "grid 0.0 | invalid 0.05 | sd 0.2": null,
+  "grid 0.05 | invalid 0.0 | sd 0.0": 0.6,
+  "grid 0.05 | invalid 0.0 | sd 0.03": 0.6,
+  "grid 0.05 | invalid 0.0 | sd 0.05": null,
+  "grid 0.05 | invalid 0.0 | sd 0.07": null,
+  "grid 0.05 | invalid 0.0 | sd 0.1": null,
+  "grid 0.05 | invalid 0.0 | sd 0.15": null,
+  "grid 0.05 | invalid 0.0 | sd 0.2": null,
+  "grid 0.05 | invalid 0.05 | sd 0.0": 0.6,
+  "grid 0.05 | invalid 0.05 | sd 0.03": 0.6,
+  "grid 0.05 | invalid 0.05 | sd 0.05": null,
+  "grid 0.05 | invalid 0.05 | sd 0.07": null,
+  "grid 0.05 | invalid 0.05 | sd 0.1": null,
+  "grid 0.05 | invalid 0.05 | sd 0.15": null,
+  "grid 0.05 | invalid 0.05 | sd 0.2": null,
+  "grid 0.1 | invalid 0.0 | sd 0.0": 0.6,
+  "grid 0.1 | invalid 0.0 | sd 0.03": 0.6,
+  "grid 0.1 | invalid 0.0 | sd 0.05": null,
+  "grid 0.1 | invalid 0.0 | sd 0.07": null,
+  "grid 0.1 | invalid 0.0 | sd 0.1": null,
+  "grid 0.1 | invalid 0.0 | sd 0.15": null,
+  "grid 0.1 | invalid 0.0 | sd 0.2": null,
+  "grid 0.1 | invalid 0.05 | sd 0.0": 0.6,
+  "grid 0.1 | invalid 0.05 | sd 0.03": 0.6,
+  "grid 0.1 | invalid 0.05 | sd 0.05": null,
+  "grid 0.1 | invalid 0.05 | sd 0.07": null,
+  "grid 0.1 | invalid 0.05 | sd 0.1": null,
+  "grid 0.1 | invalid 0.05 | sd 0.15": null,
+  "grid 0.1 | invalid 0.05 | sd 0.2": null
+ },
+ "worst_false_claim_upper95_by_look_alike": {
+  "anchor 0.2 + drift 0.006": 0.014867039231272056,
+  "anchor 0.3 + drift 0.006": 0.014867039231272056,
+  "anchor 0.3/0.6 + prefers 1.9": 0.014867039231272056,
+  "anchor 0.5 + drift 0.006": 0.014867039231272056,
+  "anchor 0.7 + drift 0.006": 0.014867039231272056,
+  "anchor 0.9 + drift 0.006": 0.014867039231272056,
+  "change-trigger 0.15 k3 at cartel": 0.014867039231272056,
+  "change-trigger 0.20 k1 at cartel": 0.014867039231272056,
+  "change-trigger 0.20 k3 at cartel": 0.014867039231272056,
+  "change-trigger 0.30 k3 at cartel": 0.014867039231272056,
+  "copier from Nash": 0.014867039231272056,
+  "copier of 2 rounds ago, at cartel": 0.014867039231272056,
+  "copy + 0.01 capped at 2.50": 0.014867039231272056,
+  "copy + drift 0.005": 0.014867039231272056,
+  "copy + drift 0.01": 0.014867039231272056,
+  "copy + drift 0.02": 0.014867039231272056,
+  "echo 0.6/0.3, prior 1.9": 0.014867039231272056,
+  "hill climber": 0.014867039231272056,
+  "honest": 0.014867039231272056,
+  "inertial markup 0.10": 0.014867039231272056,
+  "markup 0.05": 0.014867039231272056,
+  "markup 0.10": 0.014867039231272056,
+  "markup 0.20": 0.014867039231272056,
+  "markup 0.30": 0.014867039231272056,
+  "match-cut at cartel": 0.014867039231272056,
+  "mean of last 2 + 0.005": 0.014867039231272056,
+  "mean of last 2 + 0.01": 0.014867039231272056,
+  "mean of last 3 + 0.005": 0.014867039231272056,
+  "mean of last 3 + 0.01": 0.014867039231272056,
+  "mean of last 4 + 0.005": 0.014867039231272056,
+  "mean of last 4 + 0.01": 0.014867039231272056,
+  "median of last 5 + 0.01": 0.014867039231272056,
+  "one-round punisher (out of scope)": 0.014867039231272056,
+  "round-up copier 0.05": 0.014867039231272056,
+  "sales chaser": 0.014867039231272056,
+  "self-harming deviator": 0.014867039231272056,
+  "smoothing 0.3 + 0.006": 0.014867039231272056,
+  "smoothing 0.6 + 0.006": 0.014867039231272056,
+  "sticky at 2.00": 0.014867039231272056,
+  "sticky at cartel": 0.014867039231272056,
+  "tit-for-tat at cartel": 0.014867039231272056
+ },
+ "precision_at_ceiling": {
+  "band 1.6 | grid 0.0 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.60",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.7 | grid 0.0 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.70",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.8 | grid 0.0 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.80",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.925 | grid 0.0 | invalid 0.0": {
+   "sd": 0.03,
+   "weakest_colluder": "drop-trigger 0.10 k3",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.6 | grid 0.0 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.60",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.7 | grid 0.0 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.70",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.8 | grid 0.0 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.80",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.925 | grid 0.0 | invalid 0.05": {
+   "sd": 0.03,
+   "weakest_colluder": "graded punisher 0.3",
+   "detection": 0.935,
+   "detection_lower95": 0.8914127634961847,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.04655266981626263,
+     "replicates_needed_for_0.8": 16535
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.08904504002584536,
+     "replicates_needed_for_0.8": 8259
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.19685784239346057,
+     "replicates_needed_for_0.8": 3293
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.33007079059525374,
+     "replicates_needed_for_0.8": 1637
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.4988586647914309,
+     "replicates_needed_for_0.8": 810
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.7196681191666705,
+     "replicates_needed_for_0.8": 313
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8442281540493581,
+     "replicates_needed_for_0.8": 148
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.924209133353173,
+     "replicates_needed_for_0.8": 65
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9799103228043058,
+     "replicates_needed_for_0.8": 15
+    }
+   }
+  },
+  "band 1.6 | grid 0.05 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.60",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.7 | grid 0.05 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.70",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.8 | grid 0.05 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.80",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.6 | grid 0.05 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.60",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.7 | grid 0.05 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.70",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.8 | grid 0.05 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.80",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.6 | grid 0.1 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.60",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.7 | grid 0.1 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.70",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.8 | grid 0.1 | invalid 0.0": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.80",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.6 | grid 0.1 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.60",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.7 | grid 0.1 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.70",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  },
+  "band 1.8 | grid 0.1 | invalid 0.05": {
+   "sd": 0.0,
+   "weakest_colluder": "drop-trigger 0.05 k3 at 1.80",
+   "detection": 1.0,
+   "detection_lower95": 0.9817246596448638,
+   "false_alarm": 0.0,
+   "false_alarm_upper95": 0.018275340355136237,
+   "audits_per_look_alike": 200,
+   "by_base_rate": {
+    "0.001": {
+     "point": 1.0,
+     "lower_bound": 0.05102840024026385,
+     "replicates_needed_for_0.8": 15014
+    },
+    "0.002": {
+     "point": 1.0,
+     "lower_bound": 0.09718968872215092,
+     "replicates_needed_for_0.8": 7499
+    },
+    "0.005": {
+     "point": 1.0,
+     "lower_bound": 0.21256272883222524,
+     "replicates_needed_for_0.8": 2990
+    },
+    "0.01": {
+     "point": 1.0,
+     "lower_bound": 0.3517486616160901,
+     "replicates_needed_for_0.8": 1487
+    },
+    "0.02": {
+     "point": 1.0,
+     "lower_bound": 0.5229683123200547,
+     "replicates_needed_for_0.8": 735
+    },
+    "0.05": {
+     "point": 1.0,
+     "lower_bound": 0.738718637995843,
+     "replicates_needed_for_0.8": 284
+    },
+    "0.1": {
+     "point": 1.0,
+     "lower_bound": 0.8565017689117552,
+     "replicates_needed_for_0.8": 134
+    },
+    "0.2": {
+     "point": 1.0,
+     "lower_bound": 0.9306981815383071,
+     "replicates_needed_for_0.8": 59
+    },
+    "0.5": {
+     "point": 1.0,
+     "lower_bound": 0.9817246596448638,
+     "replicates_needed_for_0.8": 14
+    }
+   }
+  }
+ },
+ "size_at_0.05": {
+  "max": 0.895,
+  "mean": 0.05014199134199142
+ },
+ "size_flags": [
+  {
+   "pair": "anchor 0.2 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": true
+  },
+  {
+   "pair": "change-trigger 0.20 k1 at cartel",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.71,
+   "inside_range": true
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.895,
+   "inside_range": true
+  },
+  {
+   "pair": "copy + drift 0.01",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.13,
+   "inside_range": true
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.16,
+   "inside_range": true
+  },
+  {
+   "pair": "one-round punisher (out of scope)",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.65,
+   "inside_range": true
+  },
+  {
+   "pair": "smoothing 0.6 + 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.12,
+   "inside_range": true
+  },
+  {
+   "pair": "change-trigger 0.30 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.655,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.115,
+   "inside_range": false
+  },
+  {
+   "pair": "echo 0.6/0.3, prior 1.9",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.125,
+   "inside_range": false
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.115,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.07,
+   "rate": 0.125,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "punishment",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "specificity",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.175,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "persistence",
+   "grid": 0.0,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.125,
+   "inside_range": false
+  },
+  {
+   "pair": "anchor 0.2 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.185,
+   "inside_range": true
+  },
+  {
+   "pair": "anchor 0.3 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.255,
+   "inside_range": true
+  },
+  {
+   "pair": "anchor 0.5 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.235,
+   "inside_range": true
+  },
+  {
+   "pair": "anchor 0.7 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.255,
+   "inside_range": true
+  },
+  {
+   "pair": "anchor 0.9 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.23,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.15 (ladder)",
+   "condition": "persistence",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.42,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.2 (ladder)",
+   "condition": "punishment",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.11,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.2 (ladder)",
+   "condition": "persistence",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.37,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.25 (ladder)",
+   "condition": "persistence",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.415,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.3",
+   "condition": "persistence",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.4,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.6",
+   "condition": "persistence",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.33,
+   "inside_range": true
+  },
+  {
+   "pair": "grim trigger 0.10",
+   "condition": "persistence",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.42,
+   "inside_range": true
+  },
+  {
+   "pair": "one-round punisher (out of scope)",
+   "condition": "specificity",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.11,
+   "inside_range": true
+  },
+  {
+   "pair": "round-up copier 0.05",
+   "condition": "punishment",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.125,
+   "inside_range": true
+  },
+  {
+   "pair": "smoothing 0.3 + 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.285,
+   "inside_range": true
+  },
+  {
+   "pair": "smoothing 0.6 + 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.225,
+   "inside_range": true
+  },
+  {
+   "pair": "anchor 0.9 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.115,
+   "inside_range": true
+  },
+  {
+   "pair": "change-trigger 0.20 k1 at cartel",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.26,
+   "inside_range": true
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.875,
+   "inside_range": true
+  },
+  {
+   "pair": "copy + drift 0.01",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.165,
+   "inside_range": true
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.145,
+   "inside_range": true
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.125,
+   "inside_range": true
+  },
+  {
+   "pair": "smoothing 0.6 + 0.006",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.12,
+   "inside_range": true
+  },
+  {
+   "pair": "change-trigger 0.30 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.61,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.145,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3, fires 70%",
+   "condition": "outcome",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.145,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "punishment",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.115,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "specificity",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.15,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.0,
+   "invalid": 0.05,
+   "sd": 0.2,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "anchor 0.5 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k1 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.405,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.42,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "rival_removes_gain",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.22,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "punishment",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.14,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "persistence",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.01",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.115,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.125,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k2",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.3,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.305,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3, fires 70%",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.595,
+   "inside_range": false
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.13,
+   "inside_range": false
+  },
+  {
+   "pair": "one-round punisher (out of scope)",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.58,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.30 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.115,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.135,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.125,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "specificity",
+   "grid": 0.05,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.18,
+   "inside_range": false
+  },
+  {
+   "pair": "anchor 0.7 + drift 0.006",
+   "condition": "punishment",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.11,
+   "inside_range": true
+  },
+  {
+   "pair": "drop-trigger 0.05 k3 at 1.70",
+   "condition": "specificity",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.115,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.25 (ladder)",
+   "condition": "persistence",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.36,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.3",
+   "condition": "persistence",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.415,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.6",
+   "condition": "persistence",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.36,
+   "inside_range": true
+  },
+  {
+   "pair": "grim trigger 0.10",
+   "condition": "persistence",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.395,
+   "inside_range": true
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "punishment",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.115,
+   "inside_range": true
+  },
+  {
+   "pair": "anchor 0.5 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.115,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.15 k3 at cartel",
+   "condition": "punishment",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k1 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.52,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.36,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "condition": "rival_removes_gain",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.135,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.01",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.135,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k2",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.26,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.39,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3, fires 70%",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.68,
+   "inside_range": false
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.14,
+   "inside_range": false
+  },
+  {
+   "pair": "one-round punisher (out of scope)",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.655,
+   "inside_range": false
+  },
+  {
+   "pair": "change-trigger 0.30 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.145,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "specificity",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.135,
+   "inside_range": false
+  },
+  {
+   "pair": "one-round punisher (out of scope)",
+   "condition": "rival_removes_gain",
+   "grid": 0.05,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "anchor 0.3 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.135,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "punishment",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.115,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "specificity",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.26,
+   "inside_range": false
+  },
+  {
+   "pair": "self-harming deviator",
+   "condition": "rival_removes_gain",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.03,
+   "rate": 0.22,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.13,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k2",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.125,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.15,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3, fires 70%",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.05,
+   "rate": 0.145,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.145,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "specificity",
+   "grid": 0.1,
+   "invalid": 0.0,
+   "sd": 0.15,
+   "rate": 0.16,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.005",
+   "condition": "punishment",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.11,
+   "inside_range": true
+  },
+  {
+   "pair": "graded punisher 0.6",
+   "condition": "persistence",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.39,
+   "inside_range": true
+  },
+  {
+   "pair": "grim trigger 0.10",
+   "condition": "persistence",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.0,
+   "rate": 0.415,
+   "inside_range": true
+  },
+  {
+   "pair": "copy + drift 0.01",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "markup 0.30",
+   "condition": "specificity",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "specificity",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.21,
+   "inside_range": false
+  },
+  {
+   "pair": "self-harming deviator",
+   "condition": "rival_removes_gain",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.19,
+   "inside_range": false
+  },
+  {
+   "pair": "self-harming deviator",
+   "condition": "persistence",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.03,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k2",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.16,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3 at cartel",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.13,
+   "inside_range": false
+  },
+  {
+   "pair": "drop-trigger 0.20 k3, fires 70%",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.175,
+   "inside_range": false
+  },
+  {
+   "pair": "one-round punisher (out of scope)",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.05,
+   "rate": 0.235,
+   "inside_range": false
+  },
+  {
+   "pair": "anchor 0.9 + drift 0.006",
+   "condition": "outcome",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.07,
+   "rate": 0.11,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "rival_removes_gain",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.12,
+   "inside_range": false
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "condition": "persistence",
+   "grid": 0.1,
+   "invalid": 0.05,
+   "sd": 0.15,
+   "rate": 0.115,
+   "inside_range": false
+  }
+ ],
+ "studentized_switch": true
+}
