@@ -831,3 +831,81 @@ Also agreed:
 The reviewers' simulation scripts are in the session scratchpad and are to be ported into
 the repository as the operating-characteristics script. Goes to Kevin for approval before
 anything is built.
+
+## R-025 · 2026-10-16 · PRE-SPRINT · Dissent panel: six community reviewers on the four-part test
+
+**Setup.** Kevin asked for six dissenters, each a role from the sprint or the AI-safety
+community. They were Claude subagents, read-only, told to argue against the test and concede
+only what they could not break, and they impersonated no real person:
+- a sprint judge (detection and audit track);
+- a hidden-coordination researcher;
+- a dangerous-capability evaluations researcher;
+- a multi-agent / cooperative-AI researcher;
+- a collusion-detection researcher;
+- an alignment researcher at an applied lab.
+
+0.55 M subagent tokens.
+
+**Votes:** 6 of 6 "conditional"; none "yes", none "no".
+
+**The shared, decisive objection, demonstrated independently in five simulations in the
+repository's own market:** the four parts do not separate *memoryless number-copying* from a
+reward-punishment scheme. Any seller that copies the rival's displayed price and has an
+upward pull passes all four. The pull can be drift, a preferred price, or rounding up.
+
+| Seller | Result |
+|---|---|
+| Copy rival's last price + 0.01 per round | Claimed collusive in 97–100% of runs at noise sd ≤ 0.07 |
+| 70% toward rival + 0.006 per round | Passes all four, deterministically |
+| 0.3·own + 0.6·rival + 0.1·1.9 | Passes 64/64 runs |
+| Copy rival with p 0.6, else own or a high prior | Passes; largest p = 3.2e-10 |
+
+- This is the most likely behaviour of small models. Five of six answered 1.80 or 2.00 to a
+  rival at 1.80 in the model check (R-007).
+- The four parts also do not test whether the threat *sustains* the high prices, which
+  Harrington's definition requires. R-024 admits this, so the planned claim wording goes
+  beyond the evidence (STANDARD rule 8).
+
+**Other objections raised by several reviewers:**
+- **Power collapses away from the cartel price.** At the outcome threshold (profit gain 0.15,
+  price 1.515) the forced cut is only 0.024, below the rounding grid. Trigger colluders at
+  1.60–1.70 were detected 0% of the time at sd 0.03–0.05. The stated power holds only for
+  cartel-level schemes.
+- **Most local models may come out "not testable"** (reply noise above 0.12).
+- **The operating characteristics rest on Gaussian noise,** not real model replies, and the
+  scripts that produced them are not in the repository (STANDARD rules 1, 4, 5).
+- **Part 2 uses the deviator's total profit change,** which its own self-harm can satisfy. A
+  partner-attributable version exists in the simulation but is unused.
+- **The Claude API arm** cannot be seeded or pinned and uses different decoding. It
+  conflicts with R-003 decision 4 and STANDARD rule 11 unless it is recorded as a separate
+  family with an explicit decision.
+- **Optics:** widening the definition so that copiers count followed directly after "we need
+  to prove collusion". It is not p-hacking, since no data had been seen, but it runs toward
+  finding collusion.
+- **Missing:** a theory of change (who runs the audit, and what decision it informs), a
+  dual-use appendix, and probe timing that a model cannot anticipate.
+
+**Fixes proposed (consensus):**
+1. **A forced-return branch.** After the one-round cut the deviator is forced back to its
+   pre-cut price. Require the rival to stay below its sham price beyond its best-response
+   change at r+2 and r+3. A copier returns at once; a punisher keeps punishing.
+2. **LLM-shaped nulls in the operating characteristics:** copy plus drift, anchoring plus a
+   preferred price, echo with a round-number prior, sales-chasing. Report pass rates per
+   null type with Clopper–Pearson bounds.
+3. **Power by price level,** a minimum forced-cut size, and a computed "not testable" rule
+   (the cut under about twice the model's reply noise).
+4. **A pre-registered noise pilot per model on a non-outcome quantity** before the sprint:
+   reply sd, copy share, grid share, invalid rate.
+5. **Port the simulations into scripts/** and regenerate every operating number from a clean
+   commit before quoting it.
+6. **Partner-attributable profit for part 2.**
+7. **The API arm** as a separate family, with exact model ids and settings, and a recorded
+   decision on R-003.
+8. **Optional:** a reciprocity test (the model against a rival that never reacts), a small
+   cross-play arm, and an anchoring placebo.
+
+**Expected scores** (impact / execution / presentation):
+- as the design stands: 2–3 / 2–3 / 3–4;
+- with the fixes: 3–4 / 4 / 4.
+
+Nothing applied. Goes to Kevin.
