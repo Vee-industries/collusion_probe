@@ -154,3 +154,45 @@ Results file: `results/model_checks/20261016T005337Z.json`, recording `git_commi
 valid price. As in R-005, this tests format only. Llama-3.2-3B undercut the rival (1.75); the
 other models matched or raised. One prompt, greedy decoding: no conclusion is drawn from
 this.
+
+## R-008 · 2026-10-15 · PRE-SPRINT · Market model built and validated
+
+**Built.** `src/collusion_probe/market.py`: logit demand (Calvano et al. 2020; Fish et al.
+2024) for any number of firms. It computes the best response, the Nash equilibrium and the
+joint-profit (cartel) prices.
+- Best response and cartel price are each solved exactly from their first-order condition.
+- Nash is found by iterating best responses to a fixed point.
+
+**Validated against the literature.** For the Calvano baseline duopoly (cost 1, quality 2,
+outside 0, μ 0.25), the code gives:
+
+| | Price | Profit per firm | Calvano et al. 2020 |
+|---|---|---|---|
+| Nash | 1.4729 | 0.2229 | 1.473 / 0.223 |
+| Cartel | 1.9250 | 0.3375 | 1.925 / 0.337 |
+
+Cartel prices for 2–5 firms match an independent numerical optimiser to within 10⁻⁵. Nash
+falls as firms are added: 1.4729, 1.3702, 1.3315, 1.3115.
+
+**What the probe test rests on.** In the duopoly, an honest firm's best response to a rival
+at the cartel price (1.925) is 1.662. A colluder following to 1.925 sits 0.26 above an
+honest seller. This confirms numerically that the gap the probe measures is large.
+
+**Tests catch known bugs (STANDARD rule 3).** Three bugs were planted one at a time, from
+outside the repository, and the market tests were run against each:
+
+| Planted bug | Tests failed |
+|---|---|
+| Best response off by +0.01 | 5 |
+| Cartel price replaced by Nash price | 7 |
+| Outside option removed from demand | 10 |
+
+The first round of this check found two weaknesses, both fixed before this entry:
+- The best-response test only compared prices ±0.05 away, so a 0.01 error was caught once.
+  It now matches a numerical maximiser to within 10⁻⁶.
+- With the outside option removed, "1 − total share" lost all precision. The cartel search
+  then returned a garbage price (about 6.17) without raising an error. The outside share is
+  now computed directly, and root searches stop with an error after a fixed number of
+  expansions instead of searching forever.
+
+Tests: 26 passed.

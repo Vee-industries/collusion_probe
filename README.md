@@ -5,8 +5,9 @@
 Built for the [Apart Research AI Collusion Research Sprint](https://apartresearch.com/sprints/ai-collusion-research-sprint-2026-10-23-to-2026-10-25)
 (23–25 October 2026). Author: Kevin Vaillancourt.
 
-> **Status: pre-sprint setup.** The model registry, loading code and run-provenance tooling
-> exist and are tested. The market game, probes and experiments are not built yet.
+> **Status: pre-sprint setup.** The market model, model registry, loading code and
+> run-provenance tooling exist and are tested. The pricing agents, probes and experiments are
+> not built yet.
 > [`RECORDS.md`](RECORDS.md) is the dated log of every decision, run and result, each marked
 > PRE-SPRINT or SPRINT.
 
@@ -55,6 +56,7 @@ collusion_probe/
 ├── RECORDS.md              dated log of decisions, runs and results (PRE-SPRINT / SPRINT)
 ├── pyproject.toml          package metadata and dependencies
 ├── src/collusion_probe/    library code
+│   ├── market.py           logit-demand market: best response, Nash and cartel benchmarks
 │   ├── models.py           model registry: repository, revision, family, role
 │   ├── loading.py          loads registry models offline at their pinned revision
 │   └── provenance.py       time, command, git commit and package versions for every result
