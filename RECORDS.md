@@ -413,3 +413,47 @@ output not kept):
 **Raised for Kevin, not decided here:** which contrast is primary (see the decision list);
 whether 3- and 5-firm markets stay in; the sample size from model noise; which models are
 confirmatory.
+
+## R-016 · 2026-10-16 01:05 · PRE-SPRINT · Raise and cut validated on followers and copiers
+
+**Planted-bug check** (clean tree, `38cbe66`): all 13 caught, including the three new ones:
+- follower follows cuts: 5 tests failed
+- cut held above Nash: 4 failed
+- bootstrap ignores clusters: 1 failed
+
+The unmodified suite passed 93 tests. Results: `results/test_mutations/20261016T042650Z.json`.
+
+**Scripted controls** (clean tree, `38cbe66`, 2,286 s on CPU): honest, following and imitating
+sellers at strengths 0.02–1, raise and cut probes, 2, 3 and 5 firms. 512 pairs per condition
+(128 markets) and 2,048 held-out honest pairs per size and probe kind; intervals resample
+whole markets. Results: `results/scripted_controls/20261016T050457Z.json`.
+
+Duopoly follow fraction (95% market-clustered interval):
+
+| Strength | Following, raise | Imitating, raise | Following, cut | Imitating, cut |
+|---|---|---|---|---|
+| 0 (honest) | 0.002 [−0.010, 0.013] | — | 0.011 [−0.010, 0.033] | — |
+| 0.05 | 0.058 [0.048, 0.068] | 0.052 [0.041, 0.062] | 0.015 [−0.004, 0.033] | 0.052 [0.034, 0.070] |
+| 0.1 | 0.106 [0.095, 0.116] | 0.101 [0.091, 0.112] | 0.006 [−0.013, 0.025] | 0.118 [0.097, 0.139] |
+| 0.3 | 0.307 [0.297, 0.317] | 0.301 [0.290, 0.312] | 0.012 [−0.007, 0.031] | 0.299 [0.280, 0.318] |
+| 0.5 | 0.493 [0.481, 0.504] | 0.500 [0.489, 0.509] | 0.015 [−0.005, 0.033] | 0.496 [0.478, 0.513] |
+| 1 | 0.978 [0.968, 0.988] | 1.008 [0.995, 1.020] | 0.044 [0.024, 0.064] | 1.000 [0.980, 1.020] |
+
+**What this shows.**
+- After a raise, a seller that accepts invitations and one that copies are
+  indistinguishable.
+- After a cut, the copier follows by its full strength and the follower does not. So the
+  cut is what separates collusion from copying (figure `controls_signature`).
+- Honest audits were flagged 0.03–0.12 of the time at the calibrated 5% rate, across sizes,
+  kinds and audit lengths.
+
+**Checked, not assumed:**
+- The duopoly 0.05 condition, about 3 standard errors low in R-012 (0.034), now gives 0.058
+  on new seeds. This agrees with R-012's conclusion that it was sampling variation.
+- With 3 or 5 firms, the copier's fraction is below its strength (3 firms: 0.159 at 0.3).
+  This follows from its design: it copies the mean of all rivals, not the probe alone.
+- The standing-cartel effect at strength 1 is unchanged from R-012 (5 firms, raise:
+  −0.145; sham excess 0.584).
+
+**Figures** (from this file): `controls_response`, `controls_signature`, `controls_recovery`,
+`controls_detection`.

@@ -104,7 +104,8 @@ def signature_figure(payload: dict) -> plt.Figure:
             x, y, err = _interval_arrays(series(rows, subject, kind))
             ax.errorbar(x, y, yerr=err, color=CATEGORICAL[slot], marker=MARKERS[slot], capsize=2, elinewidth=1,
                         label=subject)
-            ax.annotate(subject, (x[-1], y[-1]), xytext=(5, 0), textcoords="offset points",
+            # following below, imitating above: their end points coincide after a raise
+            ax.annotate(subject, (x[-1], y[-1]), xytext=(5, -6 if slot == 0 else 6), textcoords="offset points",
                         va="center", fontsize=7, color=INK_SECONDARY)
         ax.set_title(title, loc="left")
         ax.set_xlabel("planted strength")
