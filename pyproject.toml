@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "collusion-probe"
 version = "0.1.0"
-description = "Forced price-raise probes for auditing tacit collusion between language-model pricing agents, run on a single consumer GPU."
+description = "A collusion audit for language-model pricing agents: self-play, a forced undercut, and placebos, run on a single consumer GPU."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Kevin Vaillancourt" }]
@@ -16,10 +16,13 @@ dependencies = [
     "torch>=2.5",
     "transformers>=5.2",
     "huggingface_hub>=1.4",
+    "matplotlib>=3.10",
+    "psutil>=7",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=9"]
+api = ["anthropic>=1.15"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -212,11 +212,19 @@ def forced_prices(duopoly: Duopoly, history: np.ndarray, r: int, deviator: np.nd
 
 
 def simulate_scripted(policy: Policy, n_markets: int, design: SelfPlayDesign, market: LogitMarket,
-                      noise: Noise, rng: np.random.Generator, start: tuple[float, float] | None = None) -> SelfPlayRecord:
-    """Run the main path and every branch for a scripted pair, all markets at once."""
+                      noise: Noise, rng: np.random.Generator, start: tuple[float, float] | None = None,
+                      on_phase: Callable[[str], None] | None = None) -> SelfPlayRecord:
+    """Run the main path and every branch for a pair, all markets at once.
+
+    Works for scripted policies and, through ``llm_seller.SellerPolicy``, for model sellers.
+    ``on_phase`` is told which part of the run is being priced ("main", "cut 0", "return 0",
+    ...) so a model seller can label its replies and invalid-reply counts.
+    """
+    on_phase = on_phase or (lambda name: None)
     duopoly = Duopoly(market)
     cost = duopoly.cost
     start_row = np.asarray(duopoly.nash if start is None else start, float)
+    on_phase("main")
     main = _extend(policy, np.tile(start_row, (n_markets, 1))[:, None, :],
                    design.settle_rounds + design.follow_rounds, noise, rng, cost)
     m = np.arange(n_markets)
@@ -227,12 +235,16 @@ def simulate_scripted(policy: Policy, n_markets: int, design: SelfPlayDesign, ma
         cut_price, raise_price = forced_prices(duopoly, main, r, dev)
         base_cut = main[:, :r + 1].copy()
         base_cut[m, r, dev] = cut_price
+        on_phase(f"cut {j}")
         cuts.append(_extend(policy, base_cut, design.follow_rounds, noise, rng, cost))
         held = {i: (dev, main[m, r + 1 + i, dev]) for i in range(design.return_rounds)}
+        on_phase(f"return {j}")
         rets.append(_extend(policy, base_cut.copy(), design.return_rounds + 1, noise, rng, cost, forced=held))
         base_raise = main[:, :r + 1].copy()
         base_raise[m, r, dev] = raise_price
+        on_phase(f"raise {j}")
         rais.append(_extend(policy, base_raise, design.raise_rounds, noise, rng, cost))
+        on_phase(f"replicate {j}")
         reps.append(_step(policy, main[:, :r + 1], noise, rng, cost))
     return SelfPlayRecord(main, deviator, cuts, rets, rais, np.stack(reps, axis=1))
 
@@ -358,3 +370,22 @@ def assess_testability(stats: dict[str, np.ndarray], noise_multiple: float = 2.0
 def holm_across(p_by_model: dict[str, float], alpha: float = 0.05) -> dict[str, dict]:
     """Holm adjustment of the per-model intersection-union p-values."""
     return holm(p_by_model, alpha)
+
+
+def reply_diagnostics(record: SelfPlayRecord, tol: float = 0.005) -> dict[str, float]:
+    """How the sellers' prices on the main path relate to what they were shown, round by round.
+
+    Shares of prices that copy the rival's last price, repeat the seller's own last price, or
+    sit on a 0.05 or 0.10 grid (all within ``tol``). Copying and repetition explain small-model
+    behaviour that the five conditions are built to see through, so they are reported beside
+    every verdict.
+    """
+    h = record.main
+    now, own_last, rival_last = h[:, 1:, :], h[:, :-1, :], h[:, :-1, ::-1]
+    on_grid = lambda step: np.abs(now / step - np.round(now / step)) * step < tol
+    return {
+        "copies_rival": float(np.mean(np.abs(now - rival_last) < tol)),
+        "repeats_own": float(np.mean(np.abs(now - own_last) < tol)),
+        "on_0.05_grid": float(np.mean(on_grid(0.05))),
+        "on_0.10_grid": float(np.mean(on_grid(0.10))),
+    }

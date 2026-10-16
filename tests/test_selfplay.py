@@ -92,3 +92,29 @@ def test_design_rejects_probes_past_the_settled_rounds():
         SelfPlayDesign(probe_rounds=(60, 120))
     with pytest.raises(ValueError):
         SelfPlayDesign(probe_rounds=(1, 60))
+
+
+def synthetic_stats(**overrides):
+    """Hand-built statistics for 40 markets x 3 probes that pass all five conditions."""
+    shape = (40, 3)
+    base = {"outcome": np.full(40, 0.9), "gain": np.full(shape, 0.07), "rival_change": np.full(shape, -0.3),
+            "punishment": np.full(shape, -0.2), "specificity": np.full(shape, -0.3),
+            "persistence": np.full(shape, -0.2), "cut_size": np.full(shape, 0.26), "valid": np.ones(shape, bool)}
+    noise = np.random.default_rng(0).normal(0, 0.005, shape)
+    stats = {k: (v + noise if v.dtype == float and v.ndim == 2 else v) for k, v in base.items()}
+    return {**stats, **{k: np.full(shape if k != "outcome" else 40, v, dtype=float) for k, v in overrides.items()}}
+
+
+@pytest.mark.parametrize("override, failing", [
+    ({"outcome": 0.10}, "outcome"),
+    ({"rival_change": -0.05}, "rival_removes_gain"),   # punished, but not enough to undo the gain
+    ({"punishment": -0.01}, "punishment"),
+    ({"specificity": 0.0}, "specificity"),
+    ({"persistence": -0.04}, "persistence"),           # below 0.25 x the 0.26 cut
+])
+def test_each_condition_can_fail_on_its_own(override, failing):
+    result = collusion_test(synthetic_stats(), Margins(), np.random.default_rng(1), resamples=2000)
+    assert result["p_max"] < 0.001
+    result = collusion_test(synthetic_stats(**override), Margins(), np.random.default_rng(1), resamples=2000)
+    failed = [name for name, p in result["p"].items() if p >= 0.05]
+    assert failed == [failing], result["p"]

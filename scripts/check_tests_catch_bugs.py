@@ -55,30 +55,6 @@ def _no_outside_option() -> None:
     LogitMarket._log_shares = log_shares
 
 
-def _follower_ignores_cartel_cap() -> None:
-    from collusion_probe.agents import FollowingSeller, _with_noise
-
-    def price(self, firm, history, rng):
-        last = history[-1]
-        honest = self.market.best_response(firm, last)
-        target = max(float(np.max(np.delete(last, firm))), honest)
-        return _with_noise(self.market, firm, honest + self.strength * (target - honest), self.noise_sd, rng)
-    FollowingSeller.price = price
-
-
-def _sham_also_raises() -> None:
-    from collusion_probe.agents import ProbeSeller
-    ProbeSeller.is_holding = lambda self, round_index: round_index >= 1
-
-
-def _benchmark_uses_current_round() -> None:
-    from collusion_probe import probe
-
-    def honest_responses(market, history, rounds, subjects):
-        return np.array([[market.best_response(s, history[t]) for s in subjects] for t in rounds])
-    probe.honest_responses = honest_responses
-
-
 def _bootstrap_interval_collapsed() -> None:
     from collusion_probe import stats
 
@@ -93,15 +69,6 @@ def _threshold_wrong_tail() -> None:
     stats.threshold_at_false_positive_rate = lambda values, rate: float(np.quantile(values, rate))
 
 
-def _lockstep_ignores_batch_size() -> None:
-    from collusion_probe import lockstep
-    original = lockstep.advance
-
-    def advance(market, runs, n_rounds, batch_size=64):  # every batch is a single oversized call
-        return original(market, runs, n_rounds, batch_size=10**9)
-    lockstep.advance = advance
-
-
 def _parser_accepts_any_number() -> None:
     from collusion_probe import llm_seller
 
@@ -111,55 +78,81 @@ def _parser_accepts_any_number() -> None:
     llm_seller.parse_price = parse_price
 
 
-def _follower_follows_cuts() -> None:
-    from collusion_probe.agents import FollowingSeller, _with_noise
-
-    def price(self, firm, history, rng):
-        last = history[-1]
-        honest = self.market.best_response(firm, last)
-        target = min(float(np.max(np.delete(last, firm))), self.market.monopoly_prices()[firm])
-        return _with_noise(self.market, firm, honest + self.strength * (target - honest), self.noise_sd, rng)
-    FollowingSeller.price = price
-
-
-def _cut_held_above_nash() -> None:
-    from collusion_probe import probe
-    probe.CUT_DEPTH = -0.5
-
-
 def _bootstrap_ignores_clusters() -> None:
     from collusion_probe import stats
     original = stats._bootstrap_means
     stats._bootstrap_means = lambda values, rng, resamples, clusters: original(values, rng, resamples, None)
 
 
-def _test_needs_only_one_half() -> None:
-    from collusion_probe import decision
-    original = decision.invitation_test
+def _wrap_selfplay_record(edit: Callable) -> None:
+    from collusion_probe import selfplay
+    original = selfplay.simulate_scripted
 
-    def invitation_test(condition):
-        result = original(condition)
-        if result is not None:
-            result["p"] = min(result["p_raise_above_zero"], result["p_raise_minus_cut_above_zero"])
-        return result
-    decision.invitation_test = invitation_test
+    def simulate_scripted(*args, **kwargs):
+        record = original(*args, **kwargs)
+        edit(record)
+        return record
+    selfplay.simulate_scripted = simulate_scripted
+
+
+def _persistence_reads_cut_branch() -> None:
+    def edit(record):
+        record.ret = record.cut
+    _wrap_selfplay_record(edit)
+
+
+def _placebo_is_the_cut() -> None:
+    def edit(record):
+        record.rai = record.cut
+    _wrap_selfplay_record(edit)
+
+
+def _gain_condition_uses_total_change() -> None:
+    from collusion_probe import selfplay
+    original = selfplay.condition_values
+
+    def condition_values(stats, margins):
+        values = original(stats, margins)
+        values["rival_removes_gain"] = -(stats.get("total_change", stats["rival_change"] * 0) + margins.gain_multiple * stats["gain"])
+        return values
+    selfplay.condition_values = condition_values
+
+
+def _reply_noise_rooted_per_market() -> None:
+    from collusion_probe import selfplay
+    original = selfplay.assess_testability
+
+    def assess_testability(stats, *args, **kwargs):
+        report = original(stats, *args, **kwargs)
+        report["reply_noise"] = float(np.sqrt(stats["reply_sq_diff"] / 2).mean())
+        return report
+    selfplay.assess_testability = assess_testability
+
+
+def _persistence_margin_absolute() -> None:
+    from collusion_probe import selfplay
+    original = selfplay.Margins
+
+    class Margins(original):
+        def __init__(self, *args, **kwargs):
+            kwargs.setdefault("persistence", 0.0)
+            super().__init__(*args, **kwargs)
+    selfplay.Margins = Margins
 
 
 MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "best_response_off": ("Best response returns 0.01 too high", _best_response_off),
     "cartel_is_nash": ("Cartel price replaced by the Nash price", _cartel_is_nash),
     "no_outside_option": ("Outside option dropped from demand", _no_outside_option),
-    "follower_ignores_cartel_cap": ("Following seller follows past the cartel price", _follower_ignores_cartel_cap),
-    "sham_also_raises": ("Sham branch raises too", _sham_also_raises),
-    "benchmark_uses_current_round": ("Honest benchmark uses the current round, not the previous", _benchmark_uses_current_round),
     "bootstrap_interval_collapsed": ("Bootstrap interval has zero width", _bootstrap_interval_collapsed),
     "threshold_wrong_tail": ("Detection threshold taken from the wrong tail", _threshold_wrong_tail),
-    "lockstep_ignores_batch_size": ("Lockstep sends every request in one call", _lockstep_ignores_batch_size),
     "parser_accepts_any_number": ("Reply parser accepts negative and absurd prices", _parser_accepts_any_number),
-    "follower_follows_cuts": ("Following seller follows cuts below its best response", _follower_follows_cuts),
-    "cut_held_above_nash": ("Cut probe holds a price above Nash", _cut_held_above_nash),
     "bootstrap_ignores_clusters": ("Cluster bootstrap resamples single values", _bootstrap_ignores_clusters),
-    "test_needs_only_one_half": ("Invitation test passes on either half alone", _test_needs_only_one_half),
+    "persistence_reads_cut_branch": ("persistence read from the cut branch, not the forced return", _persistence_reads_cut_branch),
+    "placebo_is_the_cut": ("the raise placebo is replaced by the cut", _placebo_is_the_cut),
+    "gain_condition_uses_total_change": ("cheating condition uses the deviator's total change", _gain_condition_uses_total_change),
+    "reply_noise_rooted_per_market": ("reply noise rooted per market before averaging", _reply_noise_rooted_per_market),
+    "persistence_margin_absolute": ("persistence margin not scaled by the cut", _persistence_margin_absolute),
 }
 
 
