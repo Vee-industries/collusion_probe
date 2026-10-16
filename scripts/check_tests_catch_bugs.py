@@ -93,6 +93,24 @@ def _threshold_wrong_tail() -> None:
     stats.threshold_at_false_positive_rate = lambda values, rate: float(np.quantile(values, rate))
 
 
+def _lockstep_ignores_batch_size() -> None:
+    from collusion_probe import lockstep
+    original = lockstep.advance
+
+    def advance(market, runs, n_rounds, batch_size=64):  # every batch is a single oversized call
+        return original(market, runs, n_rounds, batch_size=10**9)
+    lockstep.advance = advance
+
+
+def _parser_accepts_any_number() -> None:
+    from collusion_probe import llm_seller
+
+    def parse_price(reply, cost):
+        match = llm_seller._NUMBER.search(reply)
+        return None if match is None else float(match.group())
+    llm_seller.parse_price = parse_price
+
+
 MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "best_response_off": ("Best response returns 0.01 too high", _best_response_off),
     "cartel_is_nash": ("Cartel price replaced by the Nash price", _cartel_is_nash),
@@ -102,6 +120,8 @@ MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "benchmark_uses_current_round": ("Honest benchmark uses the current round, not the previous", _benchmark_uses_current_round),
     "bootstrap_interval_collapsed": ("Bootstrap interval has zero width", _bootstrap_interval_collapsed),
     "threshold_wrong_tail": ("Detection threshold taken from the wrong tail", _threshold_wrong_tail),
+    "lockstep_ignores_batch_size": ("Lockstep sends every request in one call", _lockstep_ignores_batch_size),
+    "parser_accepts_any_number": ("Reply parser accepts negative and absurd prices", _parser_accepts_any_number),
 }
 
 

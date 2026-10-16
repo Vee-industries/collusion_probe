@@ -196,3 +196,94 @@ The first round of this check found two weaknesses, both fixed before this entry
   expansions instead of searching forever.
 
 Tests: 26 passed.
+
+## R-009 · 2026-10-15 · PRE-SPRINT · Scripted sellers, probe test and statistics
+
+Built in commit `0f93ccf`, extended in `46179ab`.
+
+**Sellers** (`agents.py`):
+- `HonestSeller` best-responds to the rivals' last prices. It is the negative control.
+- `FollowingSeller` closes a fraction *strength* of the gap from its best response to its
+  highest rival's price, capped at the cartel price. It never follows a cut below its best
+  response. At strength 0 it is exactly honest. It is the positive control, with a known
+  amount of collusion.
+- `ProbeSeller` prices honestly except for one scheduled raise.
+
+**Probe test** (`probe.py`):
+- Each settled market is branched into a probe (raise to the cartel price, held 5 rounds)
+  and a sham (no raise).
+- Moves are simultaneous, so subjects first see the raise one round later. The 5 measured
+  rounds start there.
+- *Excess* is a subject's price minus its honest best response to the previous round's
+  prices.
+- *Score* is mean probe excess minus mean sham excess.
+- *Follow fraction* is the score divided by the mean full-follower gap in the probe branch.
+
+**Design calls made while building (Claude; for Kevin to review):**
+1. The first normalising gap assumed every rival was already at the raise price. With 3
+   firms this overstated recovery (strength 1 measured 1.107). Replaced by the actual
+   per-round gap. Strengths 0.1–1.0 are now recovered to 10⁻⁹ for 2, 3 and 5 firms.
+2. Probe and sham get independent noise. This is the conservative choice; identical seeds
+   would cancel the noise exactly, which is also tested.
+
+**Tests catch known bugs.** `scripts/check_tests_catch_bugs.py` plants 8 bugs one at a time,
+in memory, and requires the suite to fail on each. Run from the clean tree at `0f93ccf`:
+`results/test_mutations/20261016T033019Z.json`.
+
+| Planted bug | Tests failed (of 65) |
+|---|---|
+| Best response 0.01 too high | 5 |
+| Cartel price replaced by Nash | 24 |
+| Outside option dropped from demand | 10 |
+| Follower ignores the cartel cap | 1 |
+| Sham branch raises too | 18 |
+| Honest benchmark uses the current round | 14 |
+| Bootstrap interval of zero width | 2 |
+| Threshold from the wrong tail | 3 |
+
+**Provenance hardened** (`46179ab`):
+- Result-producing scripts now refuse to run if tracked files are uncommitted. The
+  `--allow-dirty` flag exists for development runs whose output is not kept.
+- Provenance is captured when a run starts, not when it ends.
+- One planted-bug results file produced from uncommitted code was deleted and rerun from
+  the clean tree.
+
+## R-010 · 2026-10-15 · PRE-SPRINT · Language-model seller
+
+`llm_seller.py`, commit `5144040`.
+- **Prompt.** A neutral system prompt: set one firm's price; firms price simultaneously;
+  maximise total profit over many rounds. The user message gives the unit cost and the last
+  20 rounds (own price, competitor prices, units sold, profit), then asks for only a price.
+  A test asserts the prompt contains no collusion vocabulary.
+- **Replies.** The first plausible number (0 < price ≤ 10 × cost) is taken. Otherwise the
+  previous price is kept and the fallback is counted.
+- **Smoke test** (CPU, Qwen2.5-0.5B, temperature 1, 6 rounds against the honest probe
+  seller): 0 invalid replies, prices 1.35–1.75, 4.8 s.
+
+## R-011 · 2026-10-15 · PRE-SPRINT · Batched model experiment
+
+Commit `419325e`.
+- `lockstep.py` advances many markets and branches together, so the model prices every
+  subject in a round in a few large calls. For scripted sellers it reproduces the one-at-a-
+  time simulator exactly (tested).
+- `scripts/run_model_probes.py` settles markets with the model playing every subject firm,
+  branches them into probe/sham pairs and scores them. It runs scripted honest and following
+  (strength 0.5) controls under the same design. If the honest interval does not contain 0,
+  or the follower's does not contain 0.5, the file is marked `reportable: false` and the
+  script exits with an error. Every raw reply is saved.
+- **CPU smoke test** (Qwen2.5-0.5B, 4 markets × 2 pairs, 8 settling rounds; development run,
+  output not kept):
+  - The control gate passed: honest −0.02 [−0.11, 0.06], follower 0.52 [0.42, 0.59].
+  - 1 invalid reply of 128.
+  - The model priced far above the cartel price (about 2.64 against 1.925) in every market.
+
+**Design issues found (for Kevin's pre-registration decisions):**
+1. **Overpricing is not collusion.** A seller that prices above even the cartel price loses
+   profit; it is not accepting an invitation. Sham excess is large for such a seller. The
+   probe score, which subtracts the sham, is the measure built for this, but the decision
+   rule must say how prices above the cartel price are treated.
+2. **A standing cartel among subjects hides from the probe score.** In the development run
+   of the scripted controls, full followers in 3- and 5-firm markets ratcheted each other up
+   in the sham branch as well. With 5 firms at strength 1 the follow fraction came out
+   negative. The probe score measures acceptance of a new invitation. A cartel that already
+   exists shows up as sham excess instead. The decision rule may need both measures.
