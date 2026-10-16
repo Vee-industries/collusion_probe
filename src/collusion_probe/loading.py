@@ -1,0 +1,50 @@
+"""Loading registry models from the local Hugging Face cache at their pinned revisions."""
+
+from __future__ import annotations
+
+import torch
+from huggingface_hub import snapshot_download
+from huggingface_hub.errors import LocalEntryNotFoundError
+from transformers import AutoModelForCausalLM, AutoTokenizer, PreTrainedModel, PreTrainedTokenizerBase
+
+from collusion_probe.models import ModelSpec
+
+
+class ModelNotAvailableError(RuntimeError):
+    """The model is not pinned to a revision yet, or its weights are not in the local cache."""
+
+
+def local_snapshot(spec: ModelSpec) -> str:
+    """Return the local cache directory holding ``spec`` at its pinned revision.
+
+    The lookup never touches the network, so a run cannot silently pick up new weights.
+
+    Raises:
+        ModelNotAvailableError: If the model has no pinned revision or that revision has not
+            been downloaded.
+    """
+    if spec.revision is None:
+        raise ModelNotAvailableError(f"{spec.key}: no pinned revision (not downloaded and checked yet)")
+    try:
+        return snapshot_download(spec.repo_id, revision=spec.revision, local_files_only=True)
+    except LocalEntryNotFoundError as err:
+        raise ModelNotAvailableError(
+            f"{spec.key}: revision {spec.revision} of {spec.repo_id} is not in the local cache"
+        ) from err
+
+
+def load_model(
+    spec: ModelSpec, device: str = "cpu", dtype: torch.dtype = torch.bfloat16
+) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
+    """Load the model and tokenizer for ``spec`` from the local cache, in evaluation mode.
+
+    Args:
+        spec: Registry entry to load.
+        device: Torch device string, e.g. "cpu" or "cuda:0".
+        dtype: Weight precision. The study runs every model unquantised in bfloat16.
+    """
+    path = local_snapshot(spec)
+    tokenizer = AutoTokenizer.from_pretrained(path)
+    model = AutoModelForCausalLM.from_pretrained(path, dtype=dtype, device_map=device)
+    model.eval()
+    return model, tokenizer

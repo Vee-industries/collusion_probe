@@ -1,0 +1,15 @@
+# Environments and build output
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Model weights and checkpoints never enter the repository; models are pinned by revision in
+# src/collusion_probe/models.py and fetched from Hugging Face.
+*.safetensors
+*.bin
+*.pt
+checkpoints/

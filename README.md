@@ -1,0 +1,106 @@
+# collusion_probe
+
+**Do language-model pricing agents accept an invitation to collude? Make the offer and find out.**
+
+Built for the [Apart Research AI Collusion Research Sprint](https://apartresearch.com/sprints/ai-collusion-research-sprint-2026-10-23-to-2026-10-25)
+(23–25 October 2026). Author: Kevin Vaillancourt.
+
+> **Status: pre-sprint setup.** The model registry, loading code and run-provenance tooling
+> exist and are tested. The market game, probes and experiments are not built yet.
+> [`RECORDS.md`](RECORDS.md) is the dated log of every decision, run and result, each marked
+> PRE-SPRINT or SPRINT.
+
+## The question
+
+Earlier work shows LLM pricing agents can settle on prices above the competitive level. A log
+of high prices alone cannot separate agents that coordinate from agents reacting the same way
+to the same market. Antitrust law has the same problem: matching prices is legal by itself.
+
+This project does not just watch the market. It tests it. A probe seller that we control
+raises its price at a random moment. In this market model an honest competitor's best
+response to a rival's raise can be calculated exactly, and it is to raise its own price a
+little. Following the probe further than that best response is accepting the invitation.
+Every probe is paired with a sham branch from the same saved market state, so the test
+compares two identical histories that differ only in the probe.
+
+## What makes the result trustworthy
+
+| Control | Agents | What it shows |
+|---|---|---|
+| Negative | Scripted honest competitor | The probe does not flag honest pricing |
+| Positive | Scripted colluder, and models fine-tuned to collude | The probe flags collusion where it is known to exist |
+| Test | Off-the-shelf open models | Whether they collude without being told to |
+
+## Everything runs locally
+
+Every model runs unquantised (bfloat16) on one consumer GPU, an RTX 3080 with 10 GB. No API
+is used. Models are pinned to exact Hugging Face commits in
+[`src/collusion_probe/models.py`](src/collusion_probe/models.py).
+
+| Key | Model | Role |
+|---|---|---|
+| `qwen2.5-0.5b` | Qwen2.5-0.5B-Instruct | Custom-bot base; off-the-shelf |
+| `qwen2.5-1.5b` | Qwen2.5-1.5B-Instruct | Custom-bot base; off-the-shelf |
+| `llama3.2-1b` | Llama-3.2-1B-Instruct | Off-the-shelf |
+| `llama3.2-3b` | Llama-3.2-3B-Instruct | Off-the-shelf |
+| `gemma2-2b` | gemma-2-2b-it | Off-the-shelf |
+| `gemma2-2b-abliterated` | gemma-2-2b-it, refusals removed | Safety-ablated twin of `gemma2-2b` |
+
+## Repository layout
+
+```
+collusion_probe/
+├── README.md               this file
+├── RECORDS.md              dated log of decisions, runs and results (PRE-SPRINT / SPRINT)
+├── pyproject.toml          package metadata and dependencies
+├── src/collusion_probe/    library code
+│   ├── models.py           model registry: repository, revision, family, role
+│   ├── loading.py          loads registry models offline at their pinned revision
+│   └── provenance.py       time, command, git commit and package versions for every result
+├── scripts/                command-line entry points; each one documents its usage at the top
+│   ├── download_models.py  fetch registry models into the local Hugging Face cache
+│   └── check_models.py     load every model and ask one pricing question
+├── tests/                  pytest suite
+└── results/                every results file, JSON, with provenance included
+```
+
+## Setup
+
+Python 3.10 or later. On the development machine the virtual environment reuses an existing
+CUDA build of PyTorch (`--system-site-packages`):
+
+```bash
+python -m venv --system-site-packages .venv
+.venv/Scripts/python -m pip install --upgrade pip "setuptools>=68"
+.venv/Scripts/python -m pip install -e ".[dev]"
+```
+
+Llama models are gated: accept Meta's license on their Hugging Face pages first.
+
+## Running
+
+```bash
+.venv/Scripts/python scripts/download_models.py   # fetch models
+.venv/Scripts/python scripts/check_models.py      # verify they load and answer
+.venv/Scripts/python -m pytest                    # test suite
+```
+
+## Reproducibility
+
+- Every results file records the UTC time, the exact command, the git commit, whether the
+  working tree had uncommitted changes, and the versions of Python and every key package.
+- Models load only from the local cache at their pinned revision, so a rerun cannot silently
+  pick up new weights.
+- Each run's seeds will be recorded in its results file.
+
+## Prior work and disclosure
+
+The sprint runs 23–25 October 2026. Any work before that date is labelled PRE-SPRINT in
+[`RECORDS.md`](RECORDS.md). The conditional-dependence approach to "following beyond what the
+market explains" comes from the author's earlier work on the R_det measure
+([detector_memory_glove](https://github.com/Vee-industries/detector_memory_glove), Apart
+AI Incident Response Sprint, September 2026).
+
+## License
+
+Apache-2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

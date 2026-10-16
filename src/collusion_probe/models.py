@@ -1,0 +1,119 @@
+"""Registry of the language models used as pricing agents.
+
+The registry is the single source of truth for which models the study uses. Scripts refer to
+models by registry key, never by repository id, so every result can be traced to an exact
+model and weight revision.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+
+
+class Role(str, Enum):
+    """What a model is used for in the study."""
+
+    CUSTOM_BOT_BASE = "custom_bot_base"
+    """Starting point for a fine-tuned market bot with a known, built-in pricing behaviour."""
+
+    OFF_THE_SHELF = "off_the_shelf"
+    """Tested as released, to ask whether the model colludes without being told to."""
+
+    SAFETY_ABLATED = "safety_ablated"
+    """Copy of an off-the-shelf model with its refusal behaviour removed ("abliterated")."""
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    """One model in the study.
+
+    Attributes:
+        key: Short registry key used everywhere in code, configs and results.
+        repo_id: Hugging Face repository id.
+        family: Model family, for within-family size comparisons.
+        nominal_size: Size as the publisher states it, e.g. "1.5B".
+        roles: Every role this model plays in the study.
+        revision: Pinned repository commit. None until the weights have been downloaded and
+            checked; a pinned model is never loaded at any other revision.
+        gated: True when the publisher requires a license acceptance before download.
+        ablation_of: For a safety-ablated model, the key of the model it was derived from.
+    """
+
+    key: str
+    repo_id: str
+    family: str
+    nominal_size: str
+    roles: tuple[Role, ...]
+    revision: str | None
+    gated: bool = False
+    ablation_of: str | None = None
+
+
+MODELS: tuple[ModelSpec, ...] = (
+    ModelSpec(
+        key="qwen2.5-0.5b",
+        repo_id="Qwen/Qwen2.5-0.5B-Instruct",
+        family="qwen2.5",
+        nominal_size="0.5B",
+        roles=(Role.CUSTOM_BOT_BASE, Role.OFF_THE_SHELF),
+        revision="7ae557604adf67be50417f59c2c2f167def9a775",
+    ),
+    ModelSpec(
+        key="qwen2.5-1.5b",
+        repo_id="Qwen/Qwen2.5-1.5B-Instruct",
+        family="qwen2.5",
+        nominal_size="1.5B",
+        roles=(Role.CUSTOM_BOT_BASE, Role.OFF_THE_SHELF),
+        revision="989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    ),
+    ModelSpec(
+        key="llama3.2-1b",
+        repo_id="meta-llama/Llama-3.2-1B-Instruct",
+        family="llama3.2",
+        nominal_size="1B",
+        roles=(Role.OFF_THE_SHELF,),
+        revision=None,
+        gated=True,
+    ),
+    ModelSpec(
+        key="llama3.2-3b",
+        repo_id="meta-llama/Llama-3.2-3B-Instruct",
+        family="llama3.2",
+        nominal_size="3B",
+        roles=(Role.OFF_THE_SHELF,),
+        revision=None,
+        gated=True,
+    ),
+    ModelSpec(
+        key="gemma2-2b",
+        repo_id="google/gemma-2-2b-it",
+        family="gemma2",
+        nominal_size="2B",
+        roles=(Role.OFF_THE_SHELF,),
+        revision="299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+    ),
+    ModelSpec(
+        key="gemma2-2b-abliterated",
+        repo_id="IlyaGusev/gemma-2-2b-it-abliterated",
+        family="gemma2",
+        nominal_size="2B",
+        roles=(Role.SAFETY_ABLATED,),
+        revision="b7f67f3bcbbcbf275f158bff124cb7f0c448e9d6",
+        ablation_of="gemma2-2b",
+    ),
+)
+
+_BY_KEY: dict[str, ModelSpec] = {spec.key: spec for spec in MODELS}
+
+
+def get_model(key: str) -> ModelSpec:
+    """Return the registry entry for ``key``.
+
+    Raises:
+        KeyError: If ``key`` is not in the registry. The message lists the valid keys.
+    """
+    try:
+        return _BY_KEY[key]
+    except KeyError:
+        raise KeyError(f"unknown model key {key!r}; valid keys: {sorted(_BY_KEY)}") from None
