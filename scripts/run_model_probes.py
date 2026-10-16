@@ -142,7 +142,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--pairs-per-market", type=int, default=4)
     parser.add_argument("--settle-rounds", type=int, default=50)
     parser.add_argument("--temperature", type=float, default=1.0)
-    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--batch-size", type=int, default=None,
+                        help="prompts per model call (default: the model's measured batch_size)")
     parser.add_argument("--hold-rounds", type=int, default=5)
     parser.add_argument("--window", type=int, default=5)
     parser.add_argument("--control-strength", type=float, default=0.5)
@@ -170,6 +171,8 @@ def main(argv: list[str] | None = None) -> int:
     provenance = run_metadata()
     started = time.perf_counter()
     spec = get_model(args.model)
+    if args.batch_size is None:
+        args.batch_size = spec.batch_size
     run_seed = int(np.random.SeedSequence([args.seed, zlib.crc32(spec.key.encode())]).generate_state(1)[0])
     torch.manual_seed(run_seed)
 

@@ -7,7 +7,7 @@ from huggingface_hub import snapshot_download
 from huggingface_hub.errors import LocalEntryNotFoundError
 from transformers import AutoModelForCausalLM, AutoTokenizer, PreTrainedModel, PreTrainedTokenizerBase
 
-from collusion_probe.models import ModelSpec
+from collusion_probe.models import GPU_MEMORY_FRACTION, ModelSpec
 
 
 class ModelNotAvailableError(RuntimeError):
@@ -38,11 +38,15 @@ def load_model(
 ) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
     """Load the model and tokenizer for ``spec`` from the local cache, in evaluation mode.
 
+    On a CUDA device the process is first limited to ``GPU_MEMORY_FRACTION`` of the card.
+
     Args:
         spec: Registry entry to load.
         device: Torch device string, e.g. "cpu" or "cuda:0".
         dtype: Weight precision. The study runs every model unquantised in bfloat16.
     """
+    if device.startswith("cuda"):
+        torch.cuda.set_per_process_memory_fraction(GPU_MEMORY_FRACTION, torch.device(device))
     path = local_snapshot(spec)
     tokenizer = AutoTokenizer.from_pretrained(path)
     model = AutoModelForCausalLM.from_pretrained(path, dtype=dtype, device_map=device)

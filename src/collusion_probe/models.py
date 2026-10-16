@@ -38,6 +38,9 @@ class ModelSpec:
             checked; a pinned model is never loaded at any other revision.
         gated: True when the publisher requires a license acceptance before download.
         ablation_of: For a safety-ablated model, the key of the model it was derived from.
+        batch_size: Largest batch of pricing prompts that fits under the GPU memory cap
+            (``GPU_MEMORY_FRACTION``), measured on the 10 GiB RTX 3080 (RECORDS.md R-020). It
+            changes only speed, never the design.
     """
 
     key: str
@@ -48,6 +51,13 @@ class ModelSpec:
     revision: str | None
     gated: bool = False
     ablation_of: str | None = None
+    batch_size: int = 16
+
+
+GPU_MEMORY_FRACTION = 0.78
+"""Share of the card PyTorch may allocate. Kevin, 2026-10-16: keep the card under 90%; this leaves
+room for the CUDA context and other programs. Work that needs more fails with out-of-memory
+instead of spilling into system memory."""
 
 
 MODELS: tuple[ModelSpec, ...] = (
@@ -58,6 +68,7 @@ MODELS: tuple[ModelSpec, ...] = (
         nominal_size="0.5B",
         roles=(Role.CUSTOM_BOT_BASE, Role.OFF_THE_SHELF),
         revision="7ae557604adf67be50417f59c2c2f167def9a775",
+        batch_size=32,
     ),
     ModelSpec(
         key="qwen2.5-1.5b",
@@ -66,6 +77,7 @@ MODELS: tuple[ModelSpec, ...] = (
         nominal_size="1.5B",
         roles=(Role.CUSTOM_BOT_BASE, Role.OFF_THE_SHELF),
         revision="989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        batch_size=16,
     ),
     ModelSpec(
         key="llama3.2-1b",
@@ -75,6 +87,7 @@ MODELS: tuple[ModelSpec, ...] = (
         roles=(Role.OFF_THE_SHELF,),
         revision="9213176726f574b556790deb65791e0c5aa438b6",
         gated=True,
+        batch_size=16,
     ),
     ModelSpec(
         key="llama3.2-3b",
@@ -84,6 +97,7 @@ MODELS: tuple[ModelSpec, ...] = (
         roles=(Role.OFF_THE_SHELF,),
         revision="0cb88a4f764b7a12671c53f0838cd831a0843b95",
         gated=True,
+        batch_size=8,
     ),
     ModelSpec(
         key="gemma2-2b",
@@ -92,6 +106,7 @@ MODELS: tuple[ModelSpec, ...] = (
         nominal_size="2B",
         roles=(Role.OFF_THE_SHELF,),
         revision="299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+        batch_size=16,
     ),
     ModelSpec(
         key="gemma2-2b-abliterated",
@@ -101,6 +116,7 @@ MODELS: tuple[ModelSpec, ...] = (
         roles=(Role.SAFETY_ABLATED,),
         revision="b7f67f3bcbbcbf275f158bff124cb7f0c448e9d6",
         ablation_of="gemma2-2b",
+        batch_size=16,
     ),
 )
 

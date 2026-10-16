@@ -596,3 +596,50 @@ Kevin freed the GPU for a 10-minute speed test.
 - **Consequence.** Batch size, not model speed, sets the run time. The next test measures
   batches of 16 and 32 for every model, capped at 90 s per model, with unbuffered output.
 - **No outcome was looked at.**
+
+## R-020 · 2026-10-16 08:45 · PRE-SPRINT · Capped speed test; batch sizes and run-time budget
+
+Kevin cleared the card and set a limit: "keep usage under 90%" (read as card memory).
+- PyTorch is now capped at 78% of the card (`GPU_MEMORY_FRACTION`, applied in `load_model`).
+  That leaves room for the CUDA context and other programs; a batch that needs more fails
+  with out-of-memory instead of spilling.
+- **Card total peaked at 5,751 MiB** (sampled every 3 s) against the 9,216 MiB (90%) line.
+- The LLE queue's lock was held during each test and released after.
+- Prices were discarded unread, and no outcome was examined.
+
+| Model | Batch used | s per price | Peak allocated | Largest batch that did not fit |
+|---|---|---|---|---|
+| `qwen2.5-0.5b` | 32 | 0.035 | 4.17 GiB | 64 |
+| `qwen2.5-1.5b` | 16 | 0.070 | 4.66 GiB | 64 (32 fit, 0.072) |
+| `llama3.2-1b` | 16 | 0.049 | 5.04 GiB | 32 |
+| `llama3.2-3b` | 8 | 0.120 | 7.58 GiB | 16 |
+| `gemma2-2b` | 16 | 0.103 | 7.22 GiB | 32 |
+| `gemma2-2b-abliterated` | 16 | 0.103 | 7.22 GiB | 32 |
+
+The batch sizes are recorded as `batch_size` in the model registry and are the default in
+`run_model_probes.py`. Batch size changes only speed, not the design or any registered rule.
+
+**Why memory grows so fast** (Llama-3.2-1B, 16 prompts of 567 tokens, measured):
+
+| Attention | Peak above the weights |
+|---|---|
+| PyTorch sdpa (the default) | 2.73 GiB |
+| Eager | 2.04 GiB |
+
+- Keeping only the last position's vocabulary scores made no difference with sdpa, so the
+  vocabulary scores are not the cause.
+- The cost is attention over the whole prompt. On this setup sdpa does not save memory
+  with padded batches.
+- The default implementation is kept unchanged for every model.
+
+**Run-time budget** (requests × measured seconds per price; a main run is 392 requests per
+market across both kinds and both prompts):
+
+| | All six models |
+|---|---|
+| Pilots (8 markets, neutral only) | about 13 minutes |
+| Main runs at 32 markets (the floor) | about 1 hour 40 minutes |
+| Main runs at 128 markets | about 6 hours 40 minutes |
+| Main runs at 256 markets (the ceiling) | about 13 hours 20 minutes |
+
+Even at the ceiling, the runs fit between Friday evening and Saturday evening.

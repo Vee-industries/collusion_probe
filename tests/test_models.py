@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from collusion_probe.models import MODELS, Role, get_model
+from collusion_probe.models import GPU_MEMORY_FRACTION, MODELS, Role, get_model
 
 
 def test_keys_and_repos_are_unique():
@@ -31,3 +31,8 @@ def test_safety_ablated_models_name_a_matching_original():
 def test_unknown_key_lists_valid_keys():
     with pytest.raises(KeyError, match="valid keys"):
         get_model("not-a-model")
+
+
+def test_every_model_has_a_positive_batch_size_and_the_cap_leaves_headroom():
+    assert all(spec.batch_size >= 1 for spec in MODELS)
+    assert 0 < GPU_MEMORY_FRACTION < 0.9
