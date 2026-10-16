@@ -987,3 +987,36 @@ no tool use, voting on the 11-item fix package from R-026 (F1–F11) from a writ
   - that the window was lengthened after a follower was seen to pass.
 - **Wording:** a pass shows behaviour consistent with reward-punishment collusion, not
   agreement or intent.
+
+## R-028 · 2026-10-16 · PRE-SPRINT · Review notes, and additions to related work
+
+An outside review that Kevin pasted raised four points. Each was checked:
+1. **Lee & Park (2026) exists.** Dohun Lee and Hyunwoo Park, *Faithful yet Collusive: Why
+   Chain-of-Thought Monitoring Cannot Detect Collusion in LLM Pricing Agents under
+   Oligopolistic Competition*, arXiv 2609.18346, September 2026; its arXiv page was read on
+   2026-10-15.
+   - Its finding: the most collusive model reports its cooperative intent accurately but
+     reasons in a way that is structurally unfaithful; the most faithful model still prices
+     above Nash; so chain-of-thought monitoring alone cannot detect collusion.
+   - Cite it for that finding only.
+2. **No legal claims.** The project makes no claim about legality. A sentence on the legal
+   status of tacit algorithmic collusion is kept out of every write-up.
+3. **Graded positive controls, added to the fix package.** The collude-instructed control
+   only shows that blunt collusion is visible. The scripted colluders become a ladder:
+   - punishment depth 0.15, 0.3 and 0.6;
+   - memory of 2 and 3 rounds;
+   - noisier triggers.
+
+   The reliability grid reports the **detection floor**, the weakest colluder caught at each
+   noise level. A fail is worded "no evidence of collusion at or above the detection floor".
+4. **The sprint quotes are verbatim.** From the pages read on 2026-10-15:
+   - Guidelines: "Results: quantitative where possible; report variance, seeds and
+     baselines, and always include the positive control."
+   - Resources: "Start with 3 to 5 seeds per condition and expand to 10 to 20 only after the
+     positive control works."
+
+**Related work added.** Anto & Vazquez, *Oversight is Not Compliance: Tacit Collusion in LLM
+Pricing Agents Under Antitrust Regulation* (ICML 2026). An antitrust regulator with passive,
+revision and veto triggers produces "cosmetic compliance": agents claim to follow the rules
+while prices stay high. This supports auditing behaviour over stated intent. Keppo et al.,
+*On the Fragility of AI Agent Collusion* (arXiv 2603.20281) is already in R-002.
