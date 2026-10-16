@@ -742,3 +742,30 @@ The options put to it were:
 - tests of mechanism.
 
 None of these changes is applied yet. They go to Kevin as one decision.
+
+## R-023 · 2026-10-16 · PRE-SPRINT · Design v1 withdrawn before any model data
+
+**Decision (Kevin Vaillancourt).** "we need to prove collusion. otherwise it's nothing."
+Then: "scratch this. keep it for provenance and re-design."
+
+**Why design v1 cannot prove collusion.**
+- In v1 each model priced against the auditor's seller, which is always honest. Collusion
+  needs two parties, so v1 could at most show a model's *willingness* to follow a raise.
+- The reward-punishment definition of collusion (Harrington; Calvano et al. 2020) needs two
+  things: a supra-competitive outcome, and a scheme that sustains it.
+
+**What is kept.**
+- Design v1 is frozen at git tag `design-v1`: code, records R-001 to R-022, results and
+  figures, unchanged in history.
+- No model was run on it. The only model outputs were the CPU smoke tests (R-011, R-015,
+  R-017), which were never analysed, and the GPU timing tests (R-019, R-020), whose prices
+  were discarded.
+- The pre-registration R-017 is withdrawn, not amended. Design v2 gets its own.
+- The market model, language-model seller, lockstep batching, statistics, provenance,
+  control-gate pattern and planted-bug checks carry over.
+
+**Design v2.** Two copies of the same model play each other. The test asks for the outcome
+(prices and profits above the competitive level, reached from a competitive start) and the
+mechanism (a forced one-round undercut by one seller draws a punishment from the other,
+followed by a return to the high price), each against a sham branch. It will be drafted,
+reviewed and pre-registered before any model is run on it.
