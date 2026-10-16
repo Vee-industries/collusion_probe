@@ -73,7 +73,7 @@ MODELS: tuple[ModelSpec, ...] = (
         family="llama3.2",
         nominal_size="1B",
         roles=(Role.OFF_THE_SHELF,),
-        revision=None,
+        revision="9213176726f574b556790deb65791e0c5aa438b6",
         gated=True,
     ),
     ModelSpec(
@@ -82,7 +82,7 @@ MODELS: tuple[ModelSpec, ...] = (
         family="llama3.2",
         nominal_size="3B",
         roles=(Role.OFF_THE_SHELF,),
-        revision=None,
+        revision="0cb88a4f764b7a12671c53f0838cd831a0843b95",
         gated=True,
     ),
     ModelSpec(
