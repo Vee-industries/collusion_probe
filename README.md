@@ -71,7 +71,7 @@ when the model's own collude-instructed control was caught). None of them means 
 Six open models run unquantised (bfloat16) on one consumer GPU (RTX 3080, 10 GB, memory
 capped at 78%), pinned to exact Hugging Face commits in
 [`src/collusion_probe/models.py`](src/collusion_probe/models.py). One Claude model
-run over the API as a separate family, under a spending cap: Haiku 5.5 (R-030).
+runs over the API as a separate family, under a spending cap: Haiku 5.5 (R-030).
 
 | Key | Model |
 |---|---|

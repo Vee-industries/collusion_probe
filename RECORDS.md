@@ -1118,7 +1118,7 @@ each is caught.
 - Freeze before any model data (R-027): a hash of the design, bands, grid seeds, look-alike
   list, ceiling rule and switch goes into the pre-registration.
 
-## R-030 · 2026-10-16 16:35 · PRE-SPRINT · The Claude family is Haiku 5.5 alone
+## R-030 · 2026-10-16 16:42 · PRE-SPRINT · The Claude family is Haiku 5.5 alone
 
 **Decision (Kevin).** "lets stick to haiku ... the choice has been made". The API family is
 Claude Haiku 5.5 alone, at low effort, with the neutral and collude prompts, under a spending
