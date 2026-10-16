@@ -61,6 +61,7 @@ collusion_probe/
 │   ├── simulation.py       simultaneous-move repeated pricing
 │   ├── probe.py            probe and sham branches; excess, score, follow fraction
 │   ├── stats.py            bootstrap intervals, calibrated thresholds, detection rates
+│   ├── llm_seller.py       a language model as a pricing agent, batched
 │   ├── models.py           model registry: repository, revision, family, role
 │   ├── loading.py          loads registry models offline at their pinned revision
 │   └── provenance.py       run record for every result; refuses to run on uncommitted code
