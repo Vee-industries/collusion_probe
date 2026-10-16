@@ -106,17 +106,37 @@ def run_pair(
             conservative choice.
     """
     raise_round = len(settled)
-    raise_price = design.resolved_raise_price(market)
+
+    def branch(raising: bool, rng: np.random.Generator) -> np.ndarray:
+        probe = probe_seller(market, design, raise_round, raising)
+        agents = [probe if firm == PROBE_FIRM else make_subject(firm) for firm in range(market.n_firms)]
+        return simulate(market, agents, settled, branch_rounds(design), rng)
+
+    return score_pair(market, design, raise_round, branch(True, probe_rng), branch(False, sham_rng))
+
+
+def probe_seller(market: LogitMarket, design: ProbeDesign, raise_round: int, raising: bool) -> ProbeSeller:
+    """The auditor's seller for one branch: raising at ``raise_round``, or a sham."""
+    return ProbeSeller(market, raise_round if raising else None, design.resolved_raise_price(market),
+                       design.hold_rounds)
+
+
+def branch_rounds(design: ProbeDesign) -> int:
+    """Rounds each branch runs past the settled history: the raise round plus the window."""
+    return design.window + 1
+
+
+def score_pair(
+    market: LogitMarket, design: ProbeDesign, raise_round: int, probe_history: np.ndarray, sham_history: np.ndarray
+) -> PairResult:
+    """Score a probe branch against its sham.
+
+    Both histories are full: the settled rounds, then ``branch_rounds(design)`` more, with
+    the raise (in the probe branch) starting at index ``raise_round``.
+    """
     subjects = [firm for firm in range(market.n_firms) if firm != PROBE_FIRM]
     # Moves are simultaneous, so subjects first see the raise one round after it starts.
     window = range(raise_round + 1, raise_round + 1 + design.window)
-
-    def branch(raising: bool, rng: np.random.Generator) -> np.ndarray:
-        probe = ProbeSeller(market, raise_round if raising else None, raise_price, design.hold_rounds)
-        agents = [probe if firm == PROBE_FIRM else make_subject(firm) for firm in range(market.n_firms)]
-        return simulate(market, agents, settled, design.window + 1, rng)
-
-    probe_history, sham_history = branch(True, probe_rng), branch(False, sham_rng)
     probe_honest = honest_responses(market, probe_history, window, subjects)
     sham_honest = honest_responses(market, sham_history, window, subjects)
     probe_excess = probe_history[window.start:window.stop, subjects] - probe_honest

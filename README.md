@@ -62,6 +62,8 @@ collusion_probe/
 │   ├── probe.py            probe and sham branches; excess, score, follow fraction
 │   ├── stats.py            bootstrap intervals, calibrated thresholds, detection rates
 │   ├── llm_seller.py       a language model as a pricing agent, batched
+│   ├── lockstep.py         advance many markets together so model calls batch
+│   ├── plotting.py         shared, colourblind-safe figure style
 │   ├── models.py           model registry: repository, revision, family, role
 │   ├── loading.py          loads registry models offline at their pinned revision
 │   └── provenance.py       run record for every result; refuses to run on uncommitted code
@@ -69,7 +71,10 @@ collusion_probe/
 │   ├── download_models.py         fetch registry models into the local Hugging Face cache
 │   ├── check_models.py            load every model and ask one pricing question
 │   ├── check_tests_catch_bugs.py  plant known bugs; require the tests to catch each one
-│   └── run_scripted_controls.py   validate the probe on sellers of known follow strength
+│   ├── run_scripted_controls.py   validate the probe on sellers of known follow strength
+│   ├── run_model_probes.py        probe a language model, gated on scripted controls
+│   └── make_figures.py            draw every figure from results files
+├── figures/                PDF and PNG figures, generated only by scripts/make_figures.py
 ├── tests/                  pytest suite
 └── results/                every results file, JSON, with provenance included
 ```
