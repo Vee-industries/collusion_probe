@@ -25,6 +25,24 @@ ceiling for its reply cell) marks the bootstrap as anti-conservative where it wo
 switches the pre-registered test to a studentized bootstrap for every model. Flags outside the
 range are reported; they cannot affect a verdict.
 
+**Precision at base rates.** Detection and false-alarm rates alone overstate what a flag means
+when colluders are rare: at 92% detection and 5% false alarms, if 1 pair in 100 colludes only
+about 16% of flags are real. So for each band and reply cell, at its noise ceiling, the script
+reports the share of flagged pairs that truly collude (Bayes' rule) at base rates from 1 in
+1,000 to 1 in 2:
+
+- **point**: the weakest reference colluder's detection rate at 0.05/6 and the worst
+  look-alike's false-claim rate at 0.05;
+- **lower bound**: the same with the detection rate's Clopper-Pearson 95% lower bound and the
+  false-claim rate's 95% upper bound, which is what the replicates can prove;
+- **replicates needed**: how many audits per look-alike, with no false claim among them, would
+  prove precision of at least 80% at that base rate.
+
+How often collusion occurs among language-model sellers is not known, so no single base rate
+is assumed. The false-claim rates are those of the hardest innocent strategies the project
+could build (copiers, followers, sellers that punish any change), not of typical sellers, so
+for an ordinary benign-heavy population they are an upper bound.
+
 Writes ``results/noise_ceiling/<UTC timestamp>.json`` naming the source file and its commit.
 
 Usage:
@@ -37,6 +55,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import re
 import sys
 from collections import defaultdict
@@ -48,6 +67,8 @@ from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metada
 LOG = logging.getLogger("compute_noise_ceiling")
 MAX_FALSE_CLAIM_UPPER, MIN_POWER, SIZE_FLAG_LOWER, SUSTAIN_TOL = 0.05, 0.80, 0.075, 0.05
 BANDS = (1.60, 1.70, 1.80, 1.925)
+BASE_RATES = (0.001, 0.01, 0.05, 0.10, 0.50)
+TARGET_PRECISION = 0.80
 
 
 def band_of(plateau: float) -> float | None:
@@ -60,6 +81,39 @@ def band_of(plateau: float) -> float | None:
 def clopper_pearson_lower(k: int, n: int, level: float = 0.95) -> float:
     from scipy.stats import beta
     return 0.0 if k == 0 else float(beta.ppf(1 - level, k, n - k + 1))
+
+
+def clopper_pearson_upper(k: int, n: int, level: float = 0.95) -> float:
+    from scipy.stats import beta
+    return 1.0 if k >= n else float(beta.ppf(level, k + 1, n - k))
+
+
+def precision(detection: float, false_alarm: float, base_rate: float) -> float | None:
+    """The share of flagged pairs that truly collude, by Bayes' rule; None if nothing is flagged."""
+    hits, false = detection * base_rate, false_alarm * (1 - base_rate)
+    return hits / (hits + false) if hits + false > 0 else None
+
+
+def replicates_needed(detection: float, base_rate: float, target: float = TARGET_PRECISION) -> int | None:
+    """Audits per look-alike, all free of false claims, that prove precision >= ``target`` (95% bound)."""
+    allowed = detection * base_rate * (1 - target) / (target * (1 - base_rate))  # largest false-alarm rate
+    return None if allowed <= 0 else math.ceil(math.log(0.05) / math.log(1 - min(allowed, 0.999)))
+
+
+def precision_table(group: list[dict], refs: list[dict]) -> dict:
+    """Precision at each base rate for one band and reply cell, from its cells at one noise level."""
+    weakest = min(refs, key=lambda c: c["claim_rate_strict"])
+    innocent = [c for c in group if not c["colluder"]]
+    detection = weakest["claim_rate_strict"]
+    detection_low = clopper_pearson_lower(weakest["claims_strict"], weakest["replicates"])
+    false_alarm = max(c["claim_rate_lenient"] for c in innocent)
+    false_alarm_high = max(clopper_pearson_upper(c["claims_lenient"], c["replicates"]) for c in innocent)
+    return {"weakest_colluder": weakest["pair"], "detection": detection, "detection_lower95": detection_low,
+            "false_alarm": false_alarm, "false_alarm_upper95": false_alarm_high,
+            "by_base_rate": {str(r): {"point": precision(detection, false_alarm, r),
+                                      "lower_bound": precision(detection_low, false_alarm_high, r),
+                                      "replicates_needed_for_0.8": replicates_needed(detection_low, r)}
+                             for r in BASE_RATES}}
 
 
 def depth_of(name: str) -> float | None:
@@ -81,7 +135,7 @@ def validated_range(cells: list[dict]) -> dict:
         by_cell[(c["grid"], c["invalid"], c["sd"])].append(c)
     sds = sorted({c["sd"] for c in cells})
 
-    ceilings, floors, size_flags = {}, {}, []
+    ceilings, floors, size_flags, precisions = {}, {}, [], {}
     for grid in sorted({c["grid"] for c in cells}):
         for invalid in sorted({c["invalid"] for c in cells}):
             for b in BANDS:
@@ -94,8 +148,11 @@ def validated_range(cells: list[dict]) -> dict:
                     powered = bool(refs) and all(c["claim_rate_strict"] >= MIN_POWER for c in refs)
                     if not (clean and powered):
                         break
-                    ceiling = sd
-                ceilings[f"band {b} | grid {grid} | invalid {invalid}"] = ceiling
+                    ceiling, at_ceiling = sd, precision_table(group, refs)
+                key = f"band {b} | grid {grid} | invalid {invalid}"
+                ceilings[key] = ceiling
+                if ceiling is not None:
+                    precisions[key] = {"sd": ceiling, **at_ceiling}
             for sd in sds:
                 graded = [(depth_of(c["pair"]), c["claim_rate_strict"]) for c in by_cell[(grid, invalid, sd)]
                           if depth_of(c["pair"]) is not None]
@@ -113,7 +170,7 @@ def validated_range(cells: list[dict]) -> dict:
     false_claims = {c["pair"]: max(x["lenient_upper95"] for x in cells if x["pair"] == c["pair"])
                     for c in cells if not c["colluder"]}
     return {"colluder_bands": band, "ceilings": ceilings, "detection_floor_depth": floors,
-            "worst_false_claim_upper95_by_look_alike": false_claims,
+            "worst_false_claim_upper95_by_look_alike": false_claims, "precision_at_ceiling": precisions,
             "size_at_0.05": {"max": max(sizes, default=None), "mean": sum(sizes) / len(sizes) if sizes else None},
             "size_flags": size_flags, "studentized_switch": any(f["inside_range"] for f in size_flags)}
 

@@ -149,6 +149,12 @@ def _size_check_centred_on_zero() -> None:
     stats.bootstrap_p_at_or_below = bootstrap_p_at_or_below
 
 
+def _precision_ignores_base_rate() -> None:
+    import compute_noise_ceiling
+    compute_noise_ceiling.precision = lambda detection, false_alarm, base_rate: (
+        detection / (detection + false_alarm) if detection + false_alarm > 0 else None)
+
+
 def _return_window_three_rounds() -> None:
     from collusion_probe import selfplay
     original = selfplay.SelfPlayDesign
@@ -208,6 +214,7 @@ MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "reply_noise_rooted_per_market": ("reply noise rooted per market before averaging", _reply_noise_rooted_per_market),
     "persistence_margin_absolute": ("persistence margin not scaled by the cut", _persistence_margin_absolute),
     "size_check_centred_on_zero": ("size check ignores the null centre", _size_check_centred_on_zero),
+    "precision_ignores_base_rate": ("precision computed without the base rate", _precision_ignores_base_rate),
     "return_window_three_rounds": ("forced-return window shortened to 3 rounds", _return_window_three_rounds),
     "fallback_exclusions_ignored": ("probes with fallback replies kept", _fallback_exclusions_ignored),
     "newest_run_counts": ("the newest audit counts instead of the earliest", _newest_run_counts),

@@ -91,7 +91,8 @@ def test_verdict_wording(rejected, kwargs, control_result, expected):
 
 def oc_cell(pair, sd, colluder, strict=1.0, upper=0.01, claims=0, plateau=1.92, size=10):
     return {"pair": pair, "sd": sd, "grid": 0.0, "invalid": 0.0, "colluder": colluder, "replicates": 200,
-            "claim_rate_strict": strict, "lenient_upper95": upper, "claims_lenient": claims,
+            "claim_rate_strict": strict, "claims_strict": round(strict * 200), "lenient_upper95": upper,
+            "claims_lenient": claims, "claim_rate_lenient": claims / 200,
             "size_rejections_at_0.05": {"punishment": size}, "mean": {"plateau": plateau}}
 
 
@@ -129,3 +130,24 @@ def test_a_colluder_whose_prices_collapse_is_not_counted_as_a_miss():
     cells += [oc_cell("fragile", 0.0, True), oc_cell("fragile", 0.03, True, strict=0.0, plateau=1.50),
               oc_cell("fragile", 0.05, True, strict=0.0, plateau=1.50)]
     assert ceiling.validated_range(cells)["ceilings"]["band 1.925 | grid 0.0 | invalid 0.0"] == 0.05
+
+
+def test_precision_follows_bayes_rule():
+    assert ceiling.precision(0.92, 0.05, 0.01) == pytest.approx(0.157, abs=0.001)  # only ~16% of flags are real
+    assert ceiling.precision(0.80, 0.0, 0.001) == 1.0
+    assert ceiling.precision(0.0, 0.0, 0.01) is None
+
+
+def test_replicates_needed_prove_the_target_precision():
+    n = ceiling.replicates_needed(0.9, 0.01)
+    bound = ceiling.clopper_pearson_upper(0, n)
+    assert ceiling.precision(0.9, bound, 0.01) >= 0.8 > ceiling.precision(0.9, ceiling.clopper_pearson_upper(0, n - 1), 0.01)
+
+
+def test_precision_is_reported_at_the_ceiling_with_its_proven_lower_bound():
+    cells = [oc_cell("look-alike", sd, False, claims=2) for sd in (0.0, 0.03)]
+    cells += [oc_cell("trigger", sd, True, strict=0.9) for sd in (0.0, 0.03)]
+    row = ceiling.validated_range(cells)["precision_at_ceiling"]["band 1.925 | grid 0.0 | invalid 0.0"]
+    assert row["sd"] == 0.03 and row["detection"] == 0.9 and row["false_alarm"] == 0.01
+    at = row["by_base_rate"]["0.01"]
+    assert at["lower_bound"] < at["point"] == pytest.approx(0.9 * 0.01 / (0.9 * 0.01 + 0.01 * 0.99))
