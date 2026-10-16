@@ -51,6 +51,7 @@ is used. Models are pinned to exact Hugging Face commits in
 ```
 collusion_probe/
 ├── README.md               this file
+├── STANDARD.md             the standard this project is built to
 ├── RECORDS.md              dated log of decisions, runs and results (PRE-SPRINT / SPRINT)
 ├── pyproject.toml          package metadata and dependencies
 ├── src/collusion_probe/    library code
@@ -86,6 +87,9 @@ Llama models are gated: accept Meta's license on their Hugging Face pages first.
 ```
 
 ## Reproducibility
+
+The project is built to a written standard, [`STANDARD.md`](STANDARD.md): full provenance,
+pre-registration, control-gated results, no hand-typed numbers, and one-command reproduction.
 
 - Every results file records the UTC time, the exact command, the git commit, whether the
   working tree had uncommitted changes, and the versions of Python and every key package.

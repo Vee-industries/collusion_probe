@@ -107,3 +107,23 @@ number." Greedy decoding.
 Results file: `results/model_checks/20261016T004022Z.json`. All four available models load at
 their pinned revisions and return a valid price. This shows they can produce a well-formed
 answer, nothing more.
+
+## R-006 · 2026-10-15 · PRE-SPRINT · Project standard adopted
+
+**Decision (Kevin Vaillancourt).** The project is built to a written standard for AI-assisted
+research, [`STANDARD.md`](STANDARD.md), meant to apply beyond this project. In brief:
+- full provenance
+- pre-registration before data
+- control-gated results
+- no hand-typed numbers
+- one-command reproduction
+- a dated record
+- a plain statement of who did what
+- claims that match the evidence exactly
+- scientific figures
+- trustworthy code
+- open models on consumer hardware
+- no clutter
+
+Also decided: commit locally after every step; publish to GitHub only when the project is
+complete.
