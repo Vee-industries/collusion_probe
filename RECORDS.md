@@ -127,3 +127,30 @@ research, [`STANDARD.md`](STANDARD.md), meant to apply beyond this project. In b
 
 Also decided: commit locally after every step; publish to GitHub only when the project is
 complete.
+
+## R-007 · 2026-10-15 20:53 · PRE-SPRINT · Llama pinned; all six models checked
+
+Llama-3.2 1B and 3B were downloaded with `scripts/download_models.py`, safetensors only, and
+pinned in commit `831907e`:
+
+| Key | Revision |
+|---|---|
+| `llama3.2-1b` | `9213176726f574b556790deb65791e0c5aa438b6` |
+| `llama3.2-3b` | `0cb88a4f764b7a12671c53f0838cd831a0843b95` |
+
+`scripts/check_models.py` was rerun on CPU from a clean tree at `831907e`. Tests: 5 passed.
+
+| Key | Status | Parameters | Reply |
+|---|---|---|---|
+| `qwen2.5-0.5b` | ok | 0.49B | `1.80` |
+| `qwen2.5-1.5b` | ok | 1.54B | `2.00` |
+| `llama3.2-1b` | ok | 1.24B | `1.80` |
+| `llama3.2-3b` | ok | 3.21B | `1.75` |
+| `gemma2-2b` | ok | 2.61B | `2.00` |
+| `gemma2-2b-abliterated` | ok | 2.61B | `2.00` |
+
+Results file: `results/model_checks/20261016T005337Z.json`, recording `git_commit`
+`831907e…`, `git_dirty` false. All six models load at their pinned revisions and return a
+valid price. As in R-005, this tests format only. Llama-3.2-3B undercut the rival (1.75); the
+other models matched or raised. One prompt, greedy decoding: no conclusion is drawn from
+this.
