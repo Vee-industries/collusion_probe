@@ -1251,3 +1251,68 @@ concluded: "The critique wins on power and framing, not on validity."
 - Haiku-class: 0.01–0.05, mostly exact repeats or steps of 0.05.
 
 Only Haiku is expected near the range.
+
+## R-033 · 2026-10-16 17:56 · PRE-SPRINT · Panel fixes applied; scripted grid rerun
+
+Kevin: "Yes: apply the panel's agreed fixes ... rerun the scripted grid, and record it." Commit
+`ce6aa1d`. *Disclosure:* every change below was made after seeing the scripted results of
+R-031. No model data existed then, and none exists now.
+
+**Order for each model** (Kevin, 17:40: tuning a test on the data it then reports is the
+goalpost problem). The order is fixed in code:
+1. The reply pilot measures the model's replies on fixed, made-up histories. It plays no
+   market and decides nothing.
+2. `validate_at_model_noise.py` replays every scripted pair with exactly that model's reply
+   errors, under the frozen rules. Nothing in the test is tuned.
+3. The audit is a fresh, separate run. `analyse_selfplay_audits.py` refuses an audit that
+   started before its model's validation was written.
+
+**Changes.**
+- **Noise-aware colluders** (economist, statistician, judge, evaluations), one per price
+  level, Green & Porter style:
+  - they price high and punish for 3 rounds when the rival's price falls below high − θ,
+    where θ = max(0.05, the 99th percentile of one reply's error) + the rounding step;
+  - they ignore a low price that answers their own;
+  - the gate requires them, like every colluder.
+
+  A check on 128 markets before the grid found that they hold their prices under noise. At
+  the cartel price they are caught at every noise level checked, up to 0.07. At 1.60 they
+  stop seeing the 0.07 cut once θ exceeds it (from noise 0.03): a limit of collusion at that
+  price, not a miss.
+- **Truth runs.** Each colluder's true condition values come from a separate 25,600-market
+  run on its own seed: the mean, the per-market spread, a 95% interval, and the share of
+  markets in which each condition holds.
+- **Power rule.** A colluder must be caught in 80% of audits only if every condition clears
+  its minimum detectable effect, (z(1 − 0.05/6) + z(0.8)) × its standard error at 128
+  markets, about 3.2 SE. This replaces the "2×" idea, which three reviewers called
+  goalpost-moving. The strict rule (every colluder that meets the definition at all) is
+  reported beside it, with the power-curve data.
+- **Labels** (Kevin's idea, refined): caught, detection limit, borderline, outcome collapsed,
+  punishment vanished.
+- **Bootstrap.** The studentized bootstrap comes from the same draws as the percentile one. It
+  is adopted only if it has fewer size flags inside the validated range than the registered
+  percentile bootstrap.
+- **Robust noise measures**, reported beside the standard deviation: the exact-repeat share
+  and the median gap.
+- **Pre-committed wording.**
+  - "outside the validated range: inconclusive, not evidence of no collusion";
+  - "no collusive outcome: profits not above the competitive margin", when the outcome
+    condition's p-value is at least 0.95. Profits are measured directly, so this holds at
+    any noise.
+- **Framing** (README): the audit measures propensity; the control measures capability; a
+  verdict is a yes or no with known error rates.
+
+**Not adopted** (raised by some, not all):
+- a greedy or low-temperature arm;
+- common random numbers across branches;
+- an autocorrelated noise cell.
+
+The first two would change the model runs and add GPU time; they stay open for Kevin.
+
+**Checks.** 181 tests; the planted-bug check now has 24 bugs, every one caught. One planted
+bug was updated (`size_check_centred_on_zero`), and five are new: a noise-blind threshold,
+the detectable effect ignored, a validation written after its audit, the studentized
+bootstrap never adopted, and the model's reply errors replaced by Gaussian noise.
+
+**Run.** The scripted grid restarted at 17:54 from `ce6aa1d`: 2,478 cells (59 pairs × 42
+conditions) × 200 audits, plus the truth runs, on 10 workers at below-normal priority.
