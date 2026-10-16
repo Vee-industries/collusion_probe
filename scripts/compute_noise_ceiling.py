@@ -29,7 +29,7 @@ range are reported; they cannot affect a verdict.
 when colluders are rare: at 92% detection and 5% false alarms, if 1 pair in 100 colludes only
 about 16% of flags are real. So for each band and reply cell, at its noise ceiling, the script
 reports the share of flagged pairs that truly collude (Bayes' rule) at base rates from 1 in
-1,000 to 1 in 2:
+1,000 to 1 in 2, on a 1-2-5 logarithmic series:
 
 - **point**: the weakest reference colluder's detection rate at 0.05/6 and the worst
   look-alike's false-claim rate at 0.05;
@@ -67,7 +67,7 @@ from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metada
 LOG = logging.getLogger("compute_noise_ceiling")
 MAX_FALSE_CLAIM_UPPER, MIN_POWER, SIZE_FLAG_LOWER, SUSTAIN_TOL = 0.05, 0.80, 0.075, 0.05
 BANDS = (1.60, 1.70, 1.80, 1.925)
-BASE_RATES = (0.001, 0.01, 0.02, 0.05, 0.10, 0.20, 0.50)  # 1 in 1,000 ... 1 in 2
+BASE_RATES = (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.10, 0.20, 0.50)  # 1-2-5 log series: 1 in 1,000 ... 1 in 2
 TARGET_PRECISION = 0.80
 
 
