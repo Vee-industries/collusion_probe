@@ -1,0 +1,140 @@
+{
+  "check": "test_mutations",
+  "provenance": {
+    "utc_time": "2026-10-16T09:34:31+00:00",
+    "command": [
+      "scripts/check_tests_catch_bugs.py"
+    ],
+    "git_commit": "b2e793b518c507849cb64e0659d70ed991bcd3cd",
+    "git_dirty": false,
+    "python": "3.10.6",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "packages": {
+      "collusion-probe": "0.1.0",
+      "numpy": "1.26.4",
+      "scipy": "1.15.3",
+      "torch": "2.5.1+cu121",
+      "transformers": "5.2.0",
+      "huggingface_hub": "1.4.1"
+    }
+  },
+  "baseline": {
+    "summary": "107 passed, 2 warnings in 24.42s",
+    "failed": 0,
+    "passed": 107
+  },
+  "results": [
+    {
+      "mutation": "best_response_off",
+      "description": "Best response returns 0.01 too high",
+      "caught": true,
+      "summary": "5 failed, 102 passed, 2 warnings in 24.19s",
+      "failed": 5,
+      "passed": 102
+    },
+    {
+      "mutation": "cartel_is_nash",
+      "description": "Cartel price replaced by the Nash price",
+      "caught": true,
+      "summary": "30 failed, 77 passed, 4 warnings in 24.87s",
+      "failed": 30,
+      "passed": 77
+    },
+    {
+      "mutation": "no_outside_option",
+      "description": "Outside option dropped from demand",
+      "caught": true,
+      "summary": "10 failed, 97 passed, 2 warnings in 25.43s",
+      "failed": 10,
+      "passed": 97
+    },
+    {
+      "mutation": "follower_ignores_cartel_cap",
+      "description": "Following seller follows past the cartel price",
+      "caught": true,
+      "summary": "1 failed, 106 passed, 2 warnings in 23.39s",
+      "failed": 1,
+      "passed": 106
+    },
+    {
+      "mutation": "sham_also_raises",
+      "description": "Sham branch raises too",
+      "caught": true,
+      "summary": "21 failed, 86 passed, 2 warnings in 23.13s",
+      "failed": 21,
+      "passed": 86
+    },
+    {
+      "mutation": "benchmark_uses_current_round",
+      "description": "Honest benchmark uses the current round, not the previous",
+      "caught": true,
+      "summary": "18 failed, 89 passed, 2 warnings in 24.43s",
+      "failed": 18,
+      "passed": 89
+    },
+    {
+      "mutation": "bootstrap_interval_collapsed",
+      "description": "Bootstrap interval has zero width",
+      "caught": true,
+      "summary": "14 failed, 93 passed, 2 warnings in 21.98s",
+      "failed": 14,
+      "passed": 93
+    },
+    {
+      "mutation": "threshold_wrong_tail",
+      "description": "Detection threshold taken from the wrong tail",
+      "caught": true,
+      "summary": "3 failed, 104 passed, 2 warnings in 25.31s",
+      "failed": 3,
+      "passed": 104
+    },
+    {
+      "mutation": "lockstep_ignores_batch_size",
+      "description": "Lockstep sends every request in one call",
+      "caught": true,
+      "summary": "1 failed, 106 passed, 2 warnings in 25.07s",
+      "failed": 1,
+      "passed": 106
+    },
+    {
+      "mutation": "parser_accepts_any_number",
+      "description": "Reply parser accepts negative and absurd prices",
+      "caught": true,
+      "summary": "3 failed, 104 passed in 17.41s",
+      "failed": 3,
+      "passed": 104
+    },
+    {
+      "mutation": "follower_follows_cuts",
+      "description": "Following seller follows cuts below its best response",
+      "caught": true,
+      "summary": "5 failed, 102 passed, 2 warnings in 24.63s",
+      "failed": 5,
+      "passed": 102
+    },
+    {
+      "mutation": "cut_held_above_nash",
+      "description": "Cut probe holds a price above Nash",
+      "caught": true,
+      "summary": "4 failed, 103 passed, 2 warnings in 23.97s",
+      "failed": 4,
+      "passed": 103
+    },
+    {
+      "mutation": "bootstrap_ignores_clusters",
+      "description": "Cluster bootstrap resamples single values",
+      "caught": true,
+      "summary": "1 failed, 106 passed, 2 warnings in 36.99s",
+      "failed": 1,
+      "passed": 106
+    },
+    {
+      "mutation": "test_needs_only_one_half",
+      "description": "Invitation test passes on either half alone",
+      "caught": true,
+      "summary": "3 failed, 104 passed, 2 warnings in 30.71s",
+      "failed": 3,
+      "passed": 104
+    }
+  ]
+}

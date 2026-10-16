@@ -565,3 +565,13 @@ both runs are reported. A model that fails twice is reported as "no reportable r
    as reference bands.
 3. `neutral` against `collude` for each model.
 4. The subjects' profit-gain index for each model.
+
+## R-018 · 2026-10-16 05:41 · PRE-SPRINT · Pre-registered code checked against planted bugs
+
+`scripts/check_tests_catch_bugs.py` was run from the pre-registration commit `b2e793b`. The
+unmodified suite passed (107 tests), and all 14 planted bugs were caught, including "the
+invitation test passes on either half alone" (3 tests failed). Results:
+`results/test_mutations/20261016T094120Z.json`.
+
+**Next, needing the GPU:** a speed test (throughput only, output not kept), then the pilots,
+then the main runs, as R-017 sets out.
