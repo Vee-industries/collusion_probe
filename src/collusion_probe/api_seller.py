@@ -73,7 +73,7 @@ class ClaudeSeller:
 
     Attributes:
         market: The market every priced seller belongs to.
-        model: Model id, e.g. ``"claude-sonnet-5-5"``; must be in ``PRICE_PER_MILLION_TOKENS``.
+        model: Model id, e.g. ``"claude-haiku-5-5"``; must be in ``PRICE_PER_MILLION_TOKENS``.
         client: An ``anthropic.Anthropic`` client (any object with ``messages.create``).
         max_dollars: Spending cap for this seller.
         effort: Reasoning effort sent as ``output_config.effort``.

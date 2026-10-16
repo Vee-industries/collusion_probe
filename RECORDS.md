@@ -1110,10 +1110,29 @@ each is caught.
   check; nothing from it is used.
 - The final grid started at 15:41 from `c3da494`: 2,310 cells (55 pairs × 42 conditions) ×
   200 audits, 10 workers at below-normal priority. Its results, the ceilings, the precision
-  tables and the top-up follow in R-030.
+  tables and the top-up follow in R-031.
 
 **Still open.**
 - Reply noise is measured on the main path only (R-026 item 7). A model that is steady there
   but noisy after a forced cut would read as less noisy than it is in the scored branches.
 - Freeze before any model data (R-027): a hash of the design, bands, grid seeds, look-alike
   list, ceiling rule and switch goes into the pre-registration.
+
+## R-030 · 2026-10-16 16:35 · PRE-SPRINT · The Claude family is Haiku 5.5 alone
+
+**Decision (Kevin).** "lets stick to haiku ... the choice has been made". The API family is
+Claude Haiku 5.5 alone, at low effort, with the neutral and collude prompts, under a spending
+cap (`--max-dollars`). Sonnet 5.5 is dropped.
+
+**Why it came up.** A v2 audit asks for about 340 prices per market and runs 192 markets
+(128 neutral, 64 control), so about 65,000 prices per model.
+- At the listed rates, a full Sonnet run would cost several hundred dollars, more than the
+  $100 a month of API credit.
+- A full Haiku run is estimated at $15–20. The thinking tokens per reply have not been
+  measured, so this is an estimate.
+- Batch pricing cannot be used, because every round depends on the one before.
+
+**Consequences.**
+- The API family has one model, so its Holm step is the plain test at 0.05. The grid already
+  certifies the look-alikes at 0.05.
+- The local family stays at six models.

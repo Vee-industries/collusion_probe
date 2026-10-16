@@ -110,7 +110,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     which = parser.add_mutually_exclusive_group(required=True)
     which.add_argument("--model", choices=[m.key for m in MODELS], help="local model (registry key)")
-    which.add_argument("--api-model", help="Claude model id, e.g. claude-sonnet-5-5")
+    which.add_argument("--api-model", help="Claude model id, e.g. claude-haiku-5-5")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--markets", type=int, default=128)
     parser.add_argument("--control-markets", type=int, default=64)
