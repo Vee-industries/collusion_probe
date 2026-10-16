@@ -24,6 +24,7 @@ and only following beyond the best response counts as evidence of collusion.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 from scipy.optimize import brentq
@@ -149,19 +150,34 @@ class LogitMarket:
     def nash_prices(self) -> np.ndarray:
         """Nash equilibrium prices, found by iterating best responses to a fixed point.
 
+        Computed once per market and cached; each call returns a fresh copy.
+
         Raises:
             RuntimeError: If the iteration does not converge.
         """
+        return np.array(self._nash)
+
+    @cached_property
+    def _nash(self) -> tuple[float, ...]:
         prices = np.asarray(self.costs, dtype=float) + self.mu
         for _ in range(NASH_MAX_ITERATIONS):
             updated = self.best_responses(prices)
             if np.max(np.abs(updated - prices)) < NASH_TOLERANCE:
-                return updated
+                return tuple(updated)
             prices = updated
         raise RuntimeError("best-response iteration did not converge to a Nash equilibrium")
 
     def monopoly_prices(self) -> np.ndarray:
         """Prices that maximise the firms' combined profit (the perfect-cartel benchmark).
+
+        Computed once per market and cached; each call returns a fresh copy. See
+        ``_monopoly`` for the method.
+        """
+        return np.array(self._monopoly)
+
+    @cached_property
+    def _monopoly(self) -> tuple[float, ...]:
+        """Joint-profit-maximising prices.
 
         Setting the derivative of combined profit to zero gives every firm the same markup
         ``m = mu + total profit``, which with equal markups becomes ``m = mu / s_0``, where
@@ -174,7 +190,7 @@ class LogitMarket:
             return markup - self.mu / self.outside_share(costs + markup)
 
         # condition(mu) < 0 for any positive total share
-        return costs + _root_of_increasing(condition, low=self.mu, step=self.mu)
+        return tuple(costs + _root_of_increasing(condition, low=self.mu, step=self.mu))
 
     def profit_gain(self, prices: np.ndarray) -> float:
         """Calvano et al.'s collusion index: 0 at the Nash outcome, 1 at the joint-profit maximum.
