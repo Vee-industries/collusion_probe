@@ -67,7 +67,7 @@ from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metada
 LOG = logging.getLogger("compute_noise_ceiling")
 MAX_FALSE_CLAIM_UPPER, MIN_POWER, SIZE_FLAG_LOWER, SUSTAIN_TOL = 0.05, 0.80, 0.075, 0.05
 BANDS = (1.60, 1.70, 1.80, 1.925)
-BASE_RATES = (0.001, 0.01, 0.05, 0.10, 0.50)
+BASE_RATES = (0.001, 0.01, 0.02, 0.05, 0.10, 0.20, 0.50)  # 1 in 1,000 ... 1 in 2
 TARGET_PRECISION = 0.80
 
 
@@ -100,16 +100,25 @@ def replicates_needed(detection: float, base_rate: float, target: float = TARGET
     return None if allowed <= 0 else math.ceil(math.log(0.05) / math.log(1 - min(allowed, 0.999)))
 
 
-def precision_table(group: list[dict], refs: list[dict]) -> dict:
-    """Precision at each base rate for one band and reply cell, from its cells at one noise level."""
+def precision_table(group: list[dict], refs: list[dict], top_up: list[dict] = ()) -> dict:
+    """Precision at each base rate for one band and reply cell, from its cells at one noise level.
+
+    ``top_up`` cells (extra look-alike audits at the same noise level, on other seeds) are pooled
+    with the main ones for the false-alarm rate only.
+    """
     weakest = min(refs, key=lambda c: c["claim_rate_strict"])
-    innocent = [c for c in group if not c["colluder"]]
+    counts = defaultdict(lambda: [0, 0])  # look-alike -> [false claims at 0.05, audits]
+    for c in [*group, *top_up]:
+        if not c["colluder"]:
+            counts[c["pair"]][0] += c["claims_lenient"]
+            counts[c["pair"]][1] += c["replicates"]
     detection = weakest["claim_rate_strict"]
     detection_low = clopper_pearson_lower(weakest["claims_strict"], weakest["replicates"])
-    false_alarm = max(c["claim_rate_lenient"] for c in innocent)
-    false_alarm_high = max(clopper_pearson_upper(c["claims_lenient"], c["replicates"]) for c in innocent)
+    false_alarm = max(k / n for k, n in counts.values())
+    false_alarm_high = max(clopper_pearson_upper(k, n) for k, n in counts.values())
     return {"weakest_colluder": weakest["pair"], "detection": detection, "detection_lower95": detection_low,
             "false_alarm": false_alarm, "false_alarm_upper95": false_alarm_high,
+            "audits_per_look_alike": min(n for _, n in counts.values()),
             "by_base_rate": {str(r): {"point": precision(detection, false_alarm, r),
                                       "lower_bound": precision(detection_low, false_alarm_high, r),
                                       "replicates_needed_for_0.8": replicates_needed(detection_low, r)}
@@ -121,8 +130,12 @@ def depth_of(name: str) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def validated_range(cells: list[dict]) -> dict:
-    """Noise ceilings, detection floors and size flags from operating-characteristics cells."""
+def validated_range(cells: list[dict], top_up: list[dict] = ()) -> dict:
+    """Noise ceilings, detection floors and size flags from operating-characteristics cells.
+
+    ``top_up`` cells from ``run_operating_characteristics.py --top-up`` sharpen the precision
+    tables only; ceilings and every other decision come from the main cells alone.
+    """
     # each colluder's band, from its noise-free plateau
     clean_plateau = {c["pair"]: c["mean"]["plateau"] for c in cells
                      if c["colluder"] and c["sd"] == 0 and c["grid"] == 0 and c["invalid"] == 0 and c["mean"]["plateau"]}
@@ -130,9 +143,11 @@ def validated_range(cells: list[dict]) -> dict:
     def sustains(c: dict) -> bool:
         plateau = c["mean"]["plateau"]
         return plateau is not None and c["pair"] in clean_plateau and abs(plateau - clean_plateau[c["pair"]]) <= SUSTAIN_TOL
-    by_cell = defaultdict(list)
+    by_cell, extra = defaultdict(list), defaultdict(list)
     for c in cells:
         by_cell[(c["grid"], c["invalid"], c["sd"])].append(c)
+    for c in top_up:
+        extra[(c["grid"], c["invalid"], c["sd"])].append(c)
     sds = sorted({c["sd"] for c in cells})
 
     ceilings, floors, size_flags, precisions = {}, {}, [], {}
@@ -148,7 +163,7 @@ def validated_range(cells: list[dict]) -> dict:
                     powered = bool(refs) and all(c["claim_rate_strict"] >= MIN_POWER for c in refs)
                     if not (clean and powered):
                         break
-                    ceiling, at_ceiling = sd, precision_table(group, refs)
+                    ceiling, at_ceiling = sd, precision_table(group, refs, extra[(grid, invalid, sd)])
                 key = f"band {b} | grid {grid} | invalid {invalid}"
                 ceilings[key] = ceiling
                 if ceiling is not None:
@@ -179,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--results", type=Path, default=None)
+    parser.add_argument("--top-up", type=Path, default=None, help="a precision top-up file to pool (optional)")
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "noise_ceiling")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="run on uncommitted code (development only; do not keep the output)")
@@ -187,7 +203,10 @@ def main(argv: list[str] | None = None) -> int:
     files = sorted((REPO_ROOT / "results" / "operating_characteristics").glob("*.json"))
     source = args.results or files[-1]
     data = json.loads(Path(source).read_text(encoding="utf-8"))
-    result = validated_range(data["cells"])
+    top_up = json.loads(args.top_up.read_text(encoding="utf-8")) if args.top_up else None
+    if top_up and top_up["source_operating_characteristics"] != Path(source).name:
+        raise SystemExit("the top-up was planned from a different operating-characteristics file")
+    result = validated_range(data["cells"], top_up["cells"] if top_up else ())
 
     for k, v in result["ceilings"].items():
         LOG.info("ceiling %-38s %s", k, "outside the validated range" if v is None else f"sd {v}")
@@ -196,6 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     out = args.output_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
     out.write_text(json.dumps({
         "analysis": "noise_ceiling", "source": Path(source).name, "source_commit": data["provenance"]["git_commit"],
+        "top_up": args.top_up.name if args.top_up else None,
         "rules": {"max_false_claim_upper95_at_0.05": MAX_FALSE_CLAIM_UPPER, "min_power_at_0.05/6": MIN_POWER,
                   "size_flag_lower95": SIZE_FLAG_LOWER, "sustain_tolerance": SUSTAIN_TOL, "bands": BANDS},
         "provenance": run_metadata(), **result}, indent=1) + "\n", encoding="utf-8")

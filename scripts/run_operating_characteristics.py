@@ -16,12 +16,21 @@ rates with exact (Clopper-Pearson) 95% upper bounds; colluders report power by p
 The share of audits that reject at 0.05 is the bootstrap's actual size for that pair, noise
 condition and condition; ``compute_noise_ceiling.py`` reads it.
 
+**Precision top-up** (``--top-up <noise-ceiling file>``). Proving that most flags are real when
+colluders are rare needs many more audits of the look-alikes than of the colluders: with no
+false claim in 200 audits the false-claim rate is only bounded below 1.5%. The top-up runs the
+look-alikes alone, only at the noise levels and reply cells where a band's ceiling sits, for
+``--top-up-replicates`` audits each (in batches of ``--replicates``, on seeds distinct from the
+main run). ``compute_noise_ceiling.py --top-up`` pools them into the precision tables only; the
+ceilings stay as the main run set them.
+
 Results, with configuration and provenance, go to
-``results/operating_characteristics/<UTC timestamp>.json``. Runs at below-normal priority on
-all but one CPU core.
+``results/operating_characteristics/<UTC timestamp>.json`` (top-ups to
+``results/precision_top_up/``). Runs at below-normal priority on all but one CPU core.
 
 Usage:
     python scripts/run_operating_characteristics.py
+    python scripts/run_operating_characteristics.py --top-up results/noise_ceiling/<file>.json
     python scripts/run_operating_characteristics.py --replicates 10 --allow-dirty --output-dir <scratch>
 """
 
@@ -118,10 +127,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--resamples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261016)
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
-    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "operating_characteristics")
+    parser.add_argument("--output-dir", type=Path, default=None,
+                        help="default results/operating_characteristics, or results/precision_top_up with --top-up")
+    parser.add_argument("--top-up", type=Path, default=None, help="noise-ceiling file whose ceiling cells to top up")
+    parser.add_argument("--top-up-replicates", type=int, default=1200)
     parser.add_argument("--allow-dirty", action="store_true",
                         help="run on uncommitted code (development only; do not keep the output)")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.output_dir is None:
+        args.output_dir = REPO_ROOT / "results" / ("precision_top_up" if args.top_up else "operating_characteristics")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -133,12 +148,23 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     require_clean_tree(args.allow_dirty)
     provenance = run_metadata()
-    pairs = [p.name for p in LOOK_ALIKES + COLLUDERS + LADDER]
-    jobs = [{"pair": name, "sd": sd, "grid": grid, "invalid": q, "markets": args.markets,
-             "replicates": args.replicates, "resamples": args.resamples, "seed": args.seed + i}
-            for i, (name, sd, grid, q) in enumerate(itertools.product(pairs, SDS, GRIDS, INVALID))]
-    LOG.info("%d cells (%d pairs x %d conditions) on %d workers", len(jobs), len(pairs),
-             len(jobs) // len(pairs), args.workers)
+    if args.top_up:
+        ceiling = json.loads(args.top_up.read_text(encoding="utf-8"))
+        conditions = sorted({(row["sd"], float(key.split("grid ")[1].split(" |")[0]), float(key.split("invalid ")[1]))
+                             for key, row in ceiling["precision_at_ceiling"].items()})
+        pairs = [p.name for p in LOOK_ALIKES]
+        batches = range(args.top_up_replicates // args.replicates)
+        jobs = [{"pair": name, "sd": sd, "grid": grid, "invalid": q, "markets": args.markets, "batch": b,
+                 "replicates": args.replicates, "resamples": args.resamples, "seed": args.seed + 1_000_000 + i}
+                for i, (name, (sd, grid, q), b) in enumerate(itertools.product(pairs, conditions, batches))]
+    else:
+        pairs = [p.name for p in LOOK_ALIKES + COLLUDERS + LADDER]
+        jobs = [{"pair": name, "sd": sd, "grid": grid, "invalid": q, "markets": args.markets,
+                 "replicates": args.replicates, "resamples": args.resamples, "seed": args.seed + i}
+                for i, (name, sd, grid, q) in enumerate(itertools.product(pairs, SDS, GRIDS, INVALID))]
+    n_batches = len({j.get("batch", 0) for j in jobs}) or 1
+    LOG.info("%d cells (%d pairs x %d conditions x %d batches) on %d workers", len(jobs), len(pairs),
+             len(jobs) // (len(pairs) * n_batches), n_batches, args.workers)
     started = time.perf_counter()
     with Pool(args.workers) as pool:
         cells = []
@@ -146,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             cells.append(cell)
             if k % 100 == 0:
                 LOG.info("%d/%d cells done (%.0f s)", k, len(jobs), time.perf_counter() - started)
-    cells.sort(key=lambda c: (c["pair"], c["sd"], c["grid"], c["invalid"]))
+    cells.sort(key=lambda c: (c["pair"], c["sd"], c["grid"], c["invalid"], c.get("batch", 0)))
 
     false_claims = [c for c in cells if not c["colluder"] and c["claims_lenient"] > 0]
     LOG.info("look-alike cells with any claim at 0.05: %d of %d", len(false_claims),
@@ -155,7 +181,8 @@ def main(argv: list[str] | None = None) -> int:
     out_path = args.output_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
     config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
     payload = {
-        "experiment": "operating_characteristics",
+        "experiment": "precision_top_up" if args.top_up else "operating_characteristics",
+        "source_operating_characteristics": ceiling["source"] if args.top_up else None,
         "config": {**config, "sds": SDS, "grids": GRIDS, "invalid": INVALID, "alpha": ALPHA,
                    "models_in_family": MODELS_IN_FAMILY, "design": asdict(SelfPlayDesign()), "margins": asdict(Margins())},
         "provenance": provenance,

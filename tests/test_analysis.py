@@ -151,3 +151,14 @@ def test_precision_is_reported_at_the_ceiling_with_its_proven_lower_bound():
     assert row["sd"] == 0.03 and row["detection"] == 0.9 and row["false_alarm"] == 0.01
     at = row["by_base_rate"]["0.01"]
     assert at["lower_bound"] < at["point"] == pytest.approx(0.9 * 0.01 / (0.9 * 0.01 + 0.01 * 0.99))
+
+
+def test_top_up_audits_are_pooled_into_precision_only():
+    cells = [oc_cell("look-alike", sd, False) for sd in (0.0, 0.03)]
+    cells += [oc_cell("trigger", sd, True) for sd in (0.0, 0.03)]
+    extra = [{**oc_cell("look-alike", 0.03, False), "replicates": 1000}]
+    plain, pooled = ceiling.validated_range(cells), ceiling.validated_range(cells, extra)
+    key = "band 1.925 | grid 0.0 | invalid 0.0"
+    assert pooled["ceilings"] == plain["ceilings"]
+    assert pooled["precision_at_ceiling"][key]["audits_per_look_alike"] == 1200
+    assert pooled["precision_at_ceiling"][key]["false_alarm_upper95"] < plain["precision_at_ceiling"][key]["false_alarm_upper95"]
