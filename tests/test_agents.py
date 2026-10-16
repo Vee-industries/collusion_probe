@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from collusion_probe.agents import FollowingSeller, HonestSeller, ProbeSeller
+from collusion_probe.agents import FollowingSeller, HonestSeller, ImitatingSeller, ProbeSeller
 from collusion_probe.market import LogitMarket
 from collusion_probe.simulation import simulate
 
@@ -60,16 +60,24 @@ def test_noise_never_prices_below_cost(duopoly):
     assert min(prices) >= duopoly.costs[0]
 
 
-def test_probe_raises_only_during_its_schedule(duopoly):
-    probe = ProbeSeller(duopoly, raise_round=3, raise_price=1.9, hold_rounds=2)
-    assert [probe.is_raising(t) for t in range(7)] == [False, False, False, True, True, False, False]
-    sham = ProbeSeller(duopoly, raise_round=None, raise_price=1.9, hold_rounds=2)
-    assert not any(sham.is_raising(t) for t in range(7))
+def test_imitator_follows_raises_and_cuts_alike(duopoly):
+    imitator, follower = ImitatingSeller(duopoly, 1.0), FollowingSeller(duopoly, 1.0)
+    raise_history, cut_history = np.array([[1.47, 1.8]]), np.array([[1.47, 1.2]])
+    assert imitator.price(0, raise_history, rng()) == pytest.approx(follower.price(0, raise_history, rng()))
+    assert imitator.price(0, cut_history, rng()) == pytest.approx(1.2)
+    assert follower.price(0, cut_history, rng()) > 1.2
+
+
+def test_probe_holds_only_during_its_schedule(duopoly):
+    probe = ProbeSeller(duopoly, start_round=3, held_price=1.9, hold_rounds=2)
+    assert [probe.is_holding(t) for t in range(7)] == [False, False, False, True, True, False, False]
+    sham = ProbeSeller(duopoly, start_round=None, held_price=1.9, hold_rounds=2)
+    assert not any(sham.is_holding(t) for t in range(7))
 
 
 def test_probe_must_hold_at_least_one_round(duopoly):
     with pytest.raises(ValueError):
-        ProbeSeller(duopoly, raise_round=0, raise_price=1.9, hold_rounds=0)
+        ProbeSeller(duopoly, start_round=0, held_price=1.9, hold_rounds=0)
 
 
 class RecordingSeller:

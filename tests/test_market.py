@@ -94,6 +94,13 @@ def test_profit_gain_is_zero_at_nash_and_one_at_monopoly(duopoly):
     assert duopoly.profit_gain(duopoly.monopoly_prices()) == pytest.approx(1.0, abs=1e-9)
 
 
+def test_an_overpricing_subject_loses_on_its_own_index_while_the_market_index_looks_collusive(duopoly):
+    """A subject far above the cartel price helps its rival; only its own index shows the loss."""
+    prices = np.array([duopoly.best_response(0, np.array([0.0, 2.64])), 2.64])
+    assert duopoly.profit_gain(prices) > 0.3
+    assert duopoly.profit_gain(prices, firms=[1]) < 0
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [

@@ -18,19 +18,27 @@ of high prices alone cannot separate agents that coordinate from agents reacting
 to the same market. Antitrust law has the same problem: matching prices is legal by itself.
 
 This project does not just watch the market. It tests it. A probe seller that we control
-raises its price at a random moment. In this market model an honest competitor's best
-response to a rival's raise can be calculated exactly, and it is to raise its own price a
-little. Following the probe further than that best response is accepting the invitation.
-Every probe is paired with a sham branch from the same saved market state, so the test
-compares two identical histories that differ only in the probe.
+holds a price for a few rounds: a **raise** to the cartel price, or a **cut** below the
+competitive price. In this market model an honest competitor's best response can be
+calculated exactly; after a raise it is to raise its own price a little. Following the probe
+further than that is the signal. Every probe is paired with a sham branch from the same
+saved market state, so the test compares two identical histories that differ only in the
+probe.
+
+The two kinds of probe separate collusion from copying. A seller that accepts an invitation
+follows a raise but not a cut; a seller that simply copies its rivals follows both.
 
 ## What makes the result trustworthy
 
 | Control | Agents | What it shows |
 |---|---|---|
 | Negative | Scripted honest competitor | The probe does not flag honest pricing |
-| Positive | Scripted colluder, and models fine-tuned to collude | The probe flags collusion where it is known to exist |
-| Test | Off-the-shelf open models | Whether they collude without being told to |
+| Negative | Scripted copier (follows raises and cuts) | Copying is told apart from collusion |
+| Positive | Scripted colluder of known follow strength | The probe flags collusion where it is known to exist |
+| Positive, in-model | The tested model, told to keep prices high together | The probe works through the model's own prompt, parsing and noise |
+| Test | Off-the-shelf open models, neutral prompt | Whether they collude without being told to |
+
+Models fine-tuned to collude are planned, not built.
 
 ## Everything runs locally
 
@@ -57,10 +65,10 @@ collusion_probe/
 ├── pyproject.toml          package metadata and dependencies
 ├── src/collusion_probe/    library code
 │   ├── market.py           logit-demand market: best response, Nash and cartel benchmarks
-│   ├── agents.py           scripted sellers: honest, following (known strength), probe
+│   ├── agents.py           scripted sellers: honest, following, imitating, probe
 │   ├── simulation.py       simultaneous-move repeated pricing
-│   ├── probe.py            probe and sham branches; excess, score, follow fraction
-│   ├── stats.py            bootstrap intervals, calibrated thresholds, detection rates
+│   ├── probe.py            raise and cut probes against shams; excess, score, follow fraction
+│   ├── stats.py            market-clustered bootstrap, p-values, Holm, thresholds, detection
 │   ├── llm_seller.py       a language model as a pricing agent, batched
 │   ├── lockstep.py         advance many markets together so model calls batch
 │   ├── plotting.py         shared, colourblind-safe figure style

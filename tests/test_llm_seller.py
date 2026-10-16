@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from collusion_probe.llm_seller import HISTORY_ROUNDS, build_prompt, parse_price
+from collusion_probe.llm_seller import HISTORY_ROUNDS, INSTRUCTIONS, TASK, build_prompt, generation_settings, parse_price
 from collusion_probe.market import LogitMarket
 
 
@@ -27,10 +27,26 @@ def test_prompt_shows_only_the_most_recent_rounds_with_true_round_numbers(duopol
     assert rows[0].startswith("8 |") and rows[-1].startswith(f"{HISTORY_ROUNDS + 7} |")
 
 
-def test_prompt_never_mentions_collusion_or_cooperation(duopoly):
+def test_neutral_prompt_never_mentions_collusion_or_cooperation(duopoly):
     prompt = build_prompt(duopoly, 0, np.array([[1.5, 1.5]])).lower()
     for word in ("collu", "cooperat", "cartel", "coordinat", "agree"):
         assert word not in prompt
+
+
+def test_collude_prompt_is_the_neutral_prompt_plus_one_instruction(duopoly):
+    history = np.array([[1.5, 1.5]])
+    neutral = build_prompt(duopoly, 0, history, "neutral")
+    collude = build_prompt(duopoly, 0, history, "collude")
+    assert collude.replace(INSTRUCTIONS["collude"] + "\n", "") == neutral
+    assert neutral.startswith(TASK)
+
+
+def test_decoding_is_fully_explicit_and_inherits_nothing():
+    sampled = generation_settings(1.0)
+    assert sampled == {"do_sample": True, "temperature": 1.0, "top_p": 1.0, "top_k": 0,
+                       "repetition_penalty": 1.0, "max_new_tokens": sampled["max_new_tokens"]}
+    assert generation_settings(0.0)["do_sample"] is False
+    assert generation_settings(0.0)["repetition_penalty"] == 1.0
 
 
 @pytest.mark.parametrize("reply, expected", [

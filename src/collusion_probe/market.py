@@ -192,11 +192,15 @@ class LogitMarket:
         # condition(mu) < 0 for any positive total share
         return tuple(costs + _root_of_increasing(condition, low=self.mu, step=self.mu))
 
-    def profit_gain(self, prices: np.ndarray) -> float:
+    def profit_gain(self, prices: np.ndarray, firms: list[int] | None = None) -> float:
         """Calvano et al.'s collusion index: 0 at the Nash outcome, 1 at the joint-profit maximum.
 
-        ``(mean profit - Nash mean profit) / (monopoly mean profit - Nash mean profit)``.
+        ``(mean profit - Nash mean profit) / (monopoly mean profit - Nash mean profit)``, over
+        ``firms`` only when given. Pass the subject firms to keep the auditor's own profit out
+        of a subject's index: a seller pricing far above the cartel price raises its rival's
+        profit while losing its own.
         """
-        nash = self.profits(self.nash_prices()).mean()
-        monopoly = self.profits(self.monopoly_prices()).mean()
-        return float((self.profits(prices).mean() - nash) / (monopoly - nash))
+        selected = list(range(self.n_firms)) if firms is None else list(firms)
+        nash = self.profits(self.nash_prices())[selected].mean()
+        monopoly = self.profits(self.monopoly_prices())[selected].mean()
+        return float((self.profits(prices)[selected].mean() - nash) / (monopoly - nash))

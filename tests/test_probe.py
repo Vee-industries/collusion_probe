@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from collusion_probe.agents import FollowingSeller, HonestSeller
+from collusion_probe.agents import FollowingSeller, HonestSeller, ImitatingSeller
 from collusion_probe.market import LogitMarket
 from collusion_probe.probe import ProbeDesign, run_pair
 
@@ -31,6 +31,30 @@ def test_follow_fraction_recovers_the_planted_strength(n_firms, strength):
     market = LogitMarket.calvano(n_firms)
     result = pair(market, lambda firm: FollowingSeller(market, strength))
     assert result.follow_fraction == pytest.approx(strength, abs=1e-9)
+
+
+@pytest.mark.parametrize("strength", [0.2, 0.6, 1.0])
+def test_cut_probe_separates_copying_from_accepting_an_invitation(strength):
+    """Followers and imitators look identical after a raise; only the imitator follows a cut."""
+    market = LogitMarket.calvano(2)
+    raise_, cut = ProbeDesign(kind="raise"), ProbeDesign(kind="cut")
+    follower = lambda firm: FollowingSeller(market, strength)
+    imitator = lambda firm: ImitatingSeller(market, strength)
+    honest = lambda firm: HonestSeller(market)
+    assert pair(market, follower, raise_).follow_fraction == pytest.approx(strength, abs=1e-9)
+    assert pair(market, imitator, raise_).follow_fraction == pytest.approx(strength, abs=1e-9)
+    assert pair(market, follower, cut).follow_fraction == pytest.approx(0.0, abs=1e-9)
+    assert pair(market, imitator, cut).follow_fraction == pytest.approx(strength, abs=1e-9)
+    assert pair(market, honest, cut).follow_fraction == pytest.approx(0.0, abs=1e-9)
+
+
+def test_default_cut_is_below_nash_and_raise_is_the_cartel_price():
+    market = LogitMarket.calvano(2)
+    nash, cartel = market.nash_prices()[0], market.monopoly_prices()[0]
+    assert ProbeDesign(kind="raise").resolved_held_price(market) == pytest.approx(cartel)
+    assert ProbeDesign(kind="cut").resolved_held_price(market) == pytest.approx(nash - 0.5 * (cartel - nash))
+    with pytest.raises(ValueError):
+        ProbeDesign(kind="sideways")
 
 
 def test_sham_branch_never_raises_and_probe_branch_holds_the_cartel_price():

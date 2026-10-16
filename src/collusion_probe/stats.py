@@ -1,4 +1,9 @@
-"""Statistics for probe scores: confidence intervals, calibrated thresholds, detection rates."""
+"""Statistics for probe scores: intervals, p-values, multiple comparisons, thresholds, detection.
+
+Probe/sham pairs branched from the same settled market share that market's history, so they
+are not independent. Every interval and p-value here can therefore resample whole markets
+(a cluster bootstrap): pass each value's market label as ``clusters``.
+"""
 
 from __future__ import annotations
 
@@ -7,22 +12,69 @@ import numpy as np
 DEFAULT_BOOTSTRAP_RESAMPLES = 10_000
 
 
+def _bootstrap_means(values: np.ndarray, rng: np.random.Generator, resamples: int,
+                     clusters: np.ndarray | None) -> np.ndarray:
+    """Means of ``resamples`` bootstrap samples, resampling clusters whole when given."""
+    values = np.asarray(values, dtype=float)
+    if clusters is None:
+        if values.size < 2:
+            raise ValueError("need at least two values for a bootstrap")
+        return rng.choice(values, size=(resamples, values.size), replace=True).mean(axis=1)
+    labels, index = np.unique(np.asarray(clusters), return_inverse=True)
+    if labels.size < 2:
+        raise ValueError("need at least two clusters for a cluster bootstrap")
+    sums = np.bincount(index, weights=values, minlength=labels.size)
+    sizes = np.bincount(index, minlength=labels.size).astype(float)
+    picks = rng.integers(0, labels.size, size=(resamples, labels.size))
+    return sums[picks].sum(axis=1) / sizes[picks].sum(axis=1)
+
+
 def bootstrap_mean_ci(
     values: np.ndarray, rng: np.random.Generator, level: float = 0.95,
-    resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES, clusters: np.ndarray | None = None,
 ) -> tuple[float, float, float]:
     """Mean of ``values`` with a percentile bootstrap confidence interval.
+
+    Args:
+        clusters: Optional label per value; when given, whole clusters are resampled.
 
     Returns:
         ``(mean, lower, upper)``.
     """
-    values = np.asarray(values, dtype=float)
-    if values.size < 2:
-        raise ValueError("need at least two values for a bootstrap interval")
-    means = rng.choice(values, size=(resamples, values.size), replace=True).mean(axis=1)
+    means = _bootstrap_means(values, rng, resamples, clusters)
     tail = (1.0 - level) / 2.0
     lower, upper = np.quantile(means, [tail, 1.0 - tail])
-    return float(values.mean()), float(lower), float(upper)
+    return float(np.mean(values)), float(lower), float(upper)
+
+
+def bootstrap_p_greater_than_zero(
+    values: np.ndarray, rng: np.random.Generator, resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    clusters: np.ndarray | None = None,
+) -> float:
+    """One-sided bootstrap p-value for "the mean is greater than zero".
+
+    The share of bootstrap means at or below zero, with the usual +1 correction so the
+    p-value is never exactly zero.
+    """
+    means = _bootstrap_means(values, rng, resamples, clusters)
+    return float((np.sum(means <= 0.0) + 1) / (resamples + 1))
+
+
+def holm(p_values: dict[str, float], alpha: float = 0.05) -> dict[str, dict]:
+    """Holm-Bonferroni step-down adjustment.
+
+    Returns:
+        For each name: the raw p-value, the adjusted p-value, and whether it is rejected at
+        ``alpha`` (family-wise error rate).
+    """
+    order = sorted(p_values, key=p_values.get)
+    m = len(order)
+    adjusted, running = {}, 0.0
+    for rank, name in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * p_values[name]))
+        adjusted[name] = running
+    return {name: {"p": p_values[name], "p_holm": adjusted[name], "rejected": adjusted[name] <= alpha}
+            for name in p_values}
 
 
 def aggregate(scores: np.ndarray, probes_per_audit: int, rng: np.random.Generator) -> np.ndarray:

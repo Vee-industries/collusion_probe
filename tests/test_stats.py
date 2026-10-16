@@ -3,7 +3,33 @@
 import numpy as np
 import pytest
 
-from collusion_probe.stats import aggregate, bootstrap_mean_ci, detection_rate, threshold_at_false_positive_rate
+from collusion_probe.stats import (
+    aggregate, bootstrap_mean_ci, bootstrap_p_greater_than_zero, detection_rate, holm, threshold_at_false_positive_rate,
+)
+
+
+def test_cluster_bootstrap_widens_the_interval_when_values_within_a_cluster_agree():
+    generator = np.random.default_rng(2)
+    cluster_means = generator.normal(0.0, 1.0, 30)
+    values = np.repeat(cluster_means, 4) + generator.normal(0.0, 0.05, 120)
+    clusters = np.repeat(np.arange(30), 4)
+    _, naive_low, naive_high = bootstrap_mean_ci(values, np.random.default_rng(0))
+    _, low, high = bootstrap_mean_ci(values, np.random.default_rng(0), clusters=clusters)
+    assert (high - low) > 1.6 * (naive_high - naive_low)  # about 2x for perfectly shared clusters
+
+
+def test_one_sided_p_value_is_small_for_a_clear_effect_and_large_for_none():
+    generator = np.random.default_rng(3)
+    assert bootstrap_p_greater_than_zero(generator.normal(0.5, 1.0, 200), np.random.default_rng(0)) < 0.001
+    assert bootstrap_p_greater_than_zero(generator.normal(-0.5, 1.0, 200), np.random.default_rng(0)) > 0.99
+
+
+def test_holm_matches_a_worked_example():
+    result = holm({"a": 0.01, "b": 0.04, "c": 0.03})
+    assert result["a"]["p_holm"] == pytest.approx(0.03)
+    assert result["c"]["p_holm"] == pytest.approx(0.06)
+    assert result["b"]["p_holm"] == pytest.approx(0.06)
+    assert [result[k]["rejected"] for k in "abc"] == [True, False, False]
 
 
 def test_bootstrap_interval_covers_the_true_mean_about_95_percent_of_the_time():

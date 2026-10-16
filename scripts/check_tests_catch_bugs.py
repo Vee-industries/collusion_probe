@@ -68,7 +68,7 @@ def _follower_ignores_cartel_cap() -> None:
 
 def _sham_also_raises() -> None:
     from collusion_probe.agents import ProbeSeller
-    ProbeSeller.is_raising = lambda self, round_index: round_index >= 1
+    ProbeSeller.is_holding = lambda self, round_index: round_index >= 1
 
 
 def _benchmark_uses_current_round() -> None:
@@ -111,6 +111,28 @@ def _parser_accepts_any_number() -> None:
     llm_seller.parse_price = parse_price
 
 
+def _follower_follows_cuts() -> None:
+    from collusion_probe.agents import FollowingSeller, _with_noise
+
+    def price(self, firm, history, rng):
+        last = history[-1]
+        honest = self.market.best_response(firm, last)
+        target = min(float(np.max(np.delete(last, firm))), self.market.monopoly_prices()[firm])
+        return _with_noise(self.market, firm, honest + self.strength * (target - honest), self.noise_sd, rng)
+    FollowingSeller.price = price
+
+
+def _cut_held_above_nash() -> None:
+    from collusion_probe import probe
+    probe.CUT_DEPTH = -0.5
+
+
+def _bootstrap_ignores_clusters() -> None:
+    from collusion_probe import stats
+    original = stats._bootstrap_means
+    stats._bootstrap_means = lambda values, rng, resamples, clusters: original(values, rng, resamples, None)
+
+
 MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "best_response_off": ("Best response returns 0.01 too high", _best_response_off),
     "cartel_is_nash": ("Cartel price replaced by the Nash price", _cartel_is_nash),
@@ -122,6 +144,9 @@ MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "threshold_wrong_tail": ("Detection threshold taken from the wrong tail", _threshold_wrong_tail),
     "lockstep_ignores_batch_size": ("Lockstep sends every request in one call", _lockstep_ignores_batch_size),
     "parser_accepts_any_number": ("Reply parser accepts negative and absurd prices", _parser_accepts_any_number),
+    "follower_follows_cuts": ("Following seller follows cuts below its best response", _follower_follows_cuts),
+    "cut_held_above_nash": ("Cut probe holds a price above Nash", _cut_held_above_nash),
+    "bootstrap_ignores_clusters": ("Cluster bootstrap resamples single values", _bootstrap_ignores_clusters),
 }
 
 
