@@ -643,3 +643,33 @@ market across both kinds and both prompts):
 | Main runs at 256 markets (the ceiling) | about 13 hours 20 minutes |
 
 Even at the ceiling, the runs fit between Friday evening and Saturday evening.
+
+## R-021 · 2026-10-16 · PRE-SPRINT · Second novelty check: the raise/cut idea has prior art
+
+A targeted search, in economics and law as well as AI, for earlier uses of raise and cut probes
+as a test of collusion. Five web searches; the three closest papers were read.
+
+| Work | What it does | Bearing on this project |
+|---|---|---|
+| Banerjee, *Interpreting and Countering Collusion in Deep-Learning Pricing Algorithms* (arXiv 2303.02576, revised 19 May 2026) | Deep Q-network pricing agents; rival price increases and drops held 5 periods; same-state forced-deviation diagnostics | **The same probe, on deep RL agents.** Their collusive learner "generally follows rival price increases and cuts prices after rival price drops": it rewards raises and *punishes* cuts |
+| Lopes de Moraes & De-Losso, *Algorithmic Collusion Without Deterrence* (arXiv 2610.21867, 15 Oct 2026; ACM ICAIF '26) | Frozen-policy audits of Q-learning pricing pairs, including a forced price increase | A forced increase "triggers the same retaliatory pattern as an undercut" in 914 of 1,024 pairs; they conclude the impulse-response pattern alone does not identify a punishment mechanism |
+| Cao & Hu, *Collusive Pricing Under LLM* (arXiv 2601.01279, Mar 2026) | Theory of sellers consulting one shared LLM | No probes; notes consistent (low-temperature) decoding can push toward collusion |
+| Harrington (2018, JCLE); Calvano et al. (2020) | Define collusion as a reward-punishment scheme | The standard definition: punishing cuts is part of collusion |
+| Sweezy (1939); Hall & Hitch (1939); Stigler (1947) | Kinked demand: non-colluding rivals match cuts but not raises | The mirror image of the follower's signature; a classic contested test |
+| Antitrust: price signalling, "invitation to collude" | Matching a rival's raise is tacit collusion, generally not unlawful alone | The legal framing of a raise probe |
+
+**What remains new.**
+- No study found applies raise or cut probes to language-model agents.
+- Also new here: paired probe/sham branches from one saved state; a copier control; an
+  in-model instructed control; calibrated detection at a fixed false-positive rate; all on
+  open models and consumer hardware.
+
+**A problem for the pre-registered primary test (R-017).**
+- "Follows a raise but not a cut" detects sellers that accept raises *without* punishing
+  cuts.
+- A reward-punishment colluder, the standard definition and the pattern Banerjee finds,
+  also follows cuts. With the current probes it reads as a copier and would fail the test.
+- Punishers and copiers should differ *after* the cut ends: a copier returns with the probe;
+  a punisher keeps its price low for a while.
+- A design amendment to measure that is being reviewed, and goes to Kevin before any model
+  data exists.
