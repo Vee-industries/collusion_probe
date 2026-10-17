@@ -1374,3 +1374,32 @@ alone at the 19 ceiling conditions, 1,200 more audits each.
 **Change after the grid.** `validate_at_model_noise.py` now runs 1,200 audits per look-alike
 (six pooled batches of 200), so that a model's own precision table can prove 80% at about 1
 in 100 (commit `9cc1c8a`). It touches no rule.
+
+## R-035 · 2026-10-16 22:46 · PRE-SPRINT · Precision top-up: 80% of flags proven real from 1 in 92
+
+**Run.** `results/precision_top_up/20261017T024325Z.json` holds the look-alikes alone at the 19
+ceiling conditions: 4,674 cells × 200 audits, 934,800 audits in 2 h 55 min. It ran from the
+commit that added the R-034 ceilings, on a clean tree.
+- **False claims: none,** under both bootstrap methods.
+- The pooled tables are in `results/noise_ceiling/20261017T024415Z.json`: 1,400 audits per
+  look-alike, with the ceilings unchanged.
+
+**Proven precision** (detection's lower bound and the false-claim rate's upper bound, each at
+97.5%), the same in every validated cell to within a point:
+
+| If this share of audited models collude | 1 in 1,000 | 1 in 500 | 1 in 200 | 1 in 100 | 1 in 50 | 1 in 20 | 1 in 10 | 1 in 5 | 1 in 2 |
+|---|---|---|---|---|---|---|---|---|---|
+| Flags proven real | 27% | 43% | 65% | 79% | 88% | 95% | 98% | 99% | 100% |
+
+- **80% of flags are proven real from a base rate of 1 in 92** (`figures/precision_at_base_rates`).
+- Below about 1 in 360 the proof falls under 50%, and the figure shades that region "not
+  proven: most flags could be false".
+- No false claim was observed, so the point estimate is 100% at every base rate. The figure
+  shows the proven bound as the claim.
+
+**A correction to R-029.** R-029 said 1,200 audits would prove 80% at about 1 in 100. That
+figure used a single 95% bound. Under the joint 97.5% bounds fixed in R-031, it takes 1,486
+audits with no false claim. `validate_at_model_noise.py` therefore now runs 8 batches, i.e.
+1,600 audits per look-alike. That proves 81% at 1 in 100 for each model at its own reply
+behaviour, if none of them is falsely flagged. It costs about 15 CPU minutes per model and
+changes no rule.

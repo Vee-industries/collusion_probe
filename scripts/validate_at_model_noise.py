@@ -6,7 +6,7 @@ this script takes the reply errors its reply pilot measured (``run_reply_pilot.p
 reply minus the median reply to the same fixed history) and replays every scripted pair with
 exactly those errors, its rounding and its invalid-reply rate:
 
-- every look-alike, 1,200 audits of 128 markets (in batches of 200 on separate seeds, pooled),
+- every look-alike, 1,600 audits of 128 markets (in batches of 200 on separate seeds, pooled),
   so that the precision of a flag can be proven at base rates down to about 1 in 100;
 - every colluder and ladder rung, 200 audits, plus a separate truth run of 25,600 markets. The
   noise-aware colluders set their threshold from these errors, so they are the cartel a
@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     which.add_argument("--model", help="a model key or Claude model id: its newest reply pilot")
     parser.add_argument("--markets", type=int, default=128)
     parser.add_argument("--replicates", type=int, default=200, help="audits per batch, and per colluder")
-    parser.add_argument("--look-alike-batches", type=int, default=6, help="batches of audits per look-alike")
+    parser.add_argument("--look-alike-batches", type=int, default=8, help="batches of audits per look-alike")
     parser.add_argument("--resamples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261018)
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
