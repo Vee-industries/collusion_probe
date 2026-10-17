@@ -89,6 +89,28 @@ None of them means innocent.
 - **An in-model control**: the audited model itself, told to keep prices high and punish a
   cut. It decides whether a model's fail can be read as "no evidence".
 
+## Audit this in ten minutes
+
+1. **The rules, frozen before any model data:** [`RECORDS.md`](RECORDS.md), R-037. The git tag
+   `preregistration-v2` holds the code those rules name; the record lists each file's SHA-256.
+2. **Whether the test can be trusted, on cases with known answers:**
+   - `figures/catch_rate_by_noise.png`: cartels built to survive noise are caught, and
+     innocent strategies never are;
+   - `figures/power_curve.png`: every miss explained;
+   - `figures/precision_at_base_rates.png`: what a flag is worth when collusion is rare.
+3. **The numbers behind them:**
+   - `results/operating_characteristics/`: every scripted audit;
+   - `results/noise_ceiling/`: the validated range, the miss labels and the precision;
+   - `results/precision_top_up/`.
+
+   Every file names the commit and the command that wrote it.
+4. **The checks:** `python -m pytest -q` and `python scripts/check_tests_catch_bugs.py`. The
+   second plants 24 known bugs one at a time and requires the tests to catch each one.
+5. **The model results** (after the sprint runs): `results/analysis/`, one verdict per model,
+   worded as pre-registered, with its raw p-values and its own validation.
+
+The index at the top of [`RECORDS.md`](RECORDS.md) marks the records worth reading first.
+
 ## Models
 
 Six open models run unquantised (bfloat16) on one consumer GPU (RTX 3080, 10 GB, memory

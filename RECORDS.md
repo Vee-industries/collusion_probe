@@ -7,6 +7,37 @@ work done during the sprint can be told apart from what came before.
 Times are local (Eastern, UTC−4) unless marked UTC. Results files live under `results/` and
 carry their own provenance (command, git commit, package versions).
 
+## Index
+
+★ marks the records to read first.
+
+**Design v1 (withdrawn before any model data, R-023)**
+
+| Record | What it is |
+|---|---|
+| R-001–R-003 | Project chosen; novelty check; first design decisions |
+| R-004, R-005, R-007 | Models downloaded, pinned and checked |
+| R-006 | ★ The project standard (`STANDARD.md`) |
+| R-008–R-016 | Market, scripted sellers, model seller, validation, planted bugs, one-command reproduction |
+| R-017, R-018 | Design v1 pre-registration and its planted-bug check |
+| R-019, R-020 | GPU speed tests: batch sizes and the run-time budget |
+| R-021, R-022 | Prior art for the raise/cut idea; 18-reviewer panel |
+| R-023 | ★ Design v1 withdrawn, and why |
+
+**Design v2 (the five-part collusion test)**
+
+| Record | What it is |
+|---|---|
+| R-024, R-025 | ★ The five-part test, and the dissent panel |
+| R-026–R-028 | 30-reviewer consensus panel; quick panel on the fixes; review notes and related work |
+| R-029, R-030 | Fix package applied; precision at base rates; the Claude family is Haiku 5.5 alone |
+| R-031, R-032 | ★ First final grid (narrow range), and the panel that diagnosed it |
+| R-033 | Panel fixes: noise-aware colluders, minimum detectable effect, per-model validation |
+| R-034 | ★ Grid after the fixes: no false claims, the validated range |
+| R-035 | ★ Precision top-up: 80% of flags proven real from 1 in 92 |
+| R-036 | CPU dry run of the whole model pipeline (not analysed) |
+| R-037 | ★ **Pre-registration, design v2, frozen** |
+
 ---
 
 ## R-001 · 2026-10-15 · PRE-SPRINT · Project chosen
@@ -1403,3 +1434,27 @@ audits with no false claim. `validate_at_model_noise.py` therefore now runs 8 ba
 1,600 audits per look-alike. That proves 81% at 1 in 100 for each model at its own reply
 behaviour, if none of them is falsely flagged. It costs about 15 CPU minutes per model and
 changes no rule.
+
+## R-036 · 2026-10-16 23:32 · PRE-SPRINT · CPU dry run of the whole model pipeline (not analysed)
+
+Before freezing, the full chain ran once, end to end, on Qwen2.5-0.5B on the CPU, from a
+clean tree. Every output went to a scratch folder outside the repository and was deleted
+afterwards; none of it is part of any analysis. The four steps:
+
+1. **Reply pilot:** 8 replies to each of 6 histories, 1 minute.
+2. **Validation at its own reply behaviour**, with tiny settings: 4 audits per batch, 2
+   batches, 32 markets, 20 seconds.
+3. **Audit:** the gate passed for all 56 scripted pairs. The model then played 4 neutral and
+   2 collude markets in 30 minutes on CPU.
+4. **Analysis:** the cross-model analysis, pointed at the scratch folder.
+
+What the run showed:
+- every script reads the files the one before it wrote;
+- the analysis took the studentized bootstrap from the committed ceiling file;
+- it found the model's validation and checked that it was written before the audit started;
+- it returned a verdict in the pre-registered wording.
+
+At 4 markets the model's numbers carry no information, and they are not reported.
+
+**Disclosure:** like R-011 and R-015 for design v1, this is model output seen before the
+pre-registration (R-037). It changed no rule.
