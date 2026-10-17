@@ -50,6 +50,14 @@ def crossing(detection: float, false_alarm: float, level: float) -> float | None
     return odds / (1 + odds)
 
 
+def describe(key: str) -> str:
+    """A ceiling-table key, e.g. 'band 1.925 | grid 0.1 | invalid 0.0', in plain words."""
+    band, grid, invalid = (float(part.split()[-1]) for part in key.split("|"))
+    price = "the cartel price" if band > 1.9 else f"price {band:.2f}"
+    rounding = f"prices rounded to {grid:.2f}" if grid else "unrounded prices"
+    return f"{price}, {rounding}, {invalid:.0%} invalid replies"
+
+
 def one_in(rate: float) -> str:
     return f"1 in {1 / rate:,.0f}"
 
@@ -98,10 +106,11 @@ def main(argv: list[str] | None = None) -> int:
     ax.yaxis.set_major_formatter(plotting.matplotlib.ticker.PercentFormatter(1.0))
     ax.set_xlabel("how many audited models collude (base rate)")
     ax.set_ylabel("flags that are real")
-    ax.set_title("Share of collusion flags that are real, by how common collusion is", loc="left", pad=16)
-    ax.text(0, 1.0, f"Weakest validated cell: {key}, noise sd {row['sd']}; {row['audits_per_look_alike']:,} audits "
-            f"per look-alike, worst false-claim rate {f:.2%} (bound {f_high:.2%}); weakest colluder caught {d:.0%}",
-            transform=ax.transAxes, fontsize=7, color=plotting.INK_MUTED, va="bottom")
+    ax.set_title("Share of collusion flags that are real, by how common collusion is", loc="left", pad=28)
+    ax.text(0, 1.015, f"Weakest validated case: {describe(key)}, reply noise {row['sd']}.\n"
+            f"{row['audits_per_look_alike']:,} audits per innocent strategy: {f:.0%} falsely flagged (bound "
+            f"{f_high:.2%}); weakest colluder caught in {d:.0%} of audits (bound {d_low:.0%}).",
+            transform=ax.transAxes, fontsize=7, color=plotting.INK_MUTED, va="bottom", linespacing=1.4)
     ax.legend(loc="lower right", fontsize=7.5)
     for path in plotting.save(fig, args.output_dir, "precision_at_base_rates"):
         LOG.info("wrote %s", path)
