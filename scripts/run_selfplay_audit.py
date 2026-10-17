@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.models import MODELS, get_model
+from collusion_probe.models import MODELS, family_of, get_model, run_key
 from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
 from collusion_probe.selfplay import (
@@ -148,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     require_clean_tree(args.allow_dirty)
     provenance = run_metadata()
-    key = args.model or args.api_model
+    key = run_key(args.model, args.api_model, args.temperature)
     run_seed = int(np.random.SeedSequence([args.seed, zlib.crc32(key.encode())]).generate_state(1)[0])
     market, design, margins = LogitMarket.calvano(2), SelfPlayDesign(), Margins()
     if args.model:
@@ -179,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "experiment": "selfplay_audit",
         "reportable": gate["passed"],
-        "family": "api" if args.api_model else "local",
+        "family": family_of(args.model, args.temperature),
         "config": {**config, "model_key": key, "run_seed": run_seed, "design": asdict(design), "margins": asdict(margins),
                    "model": asdict(get_model(args.model)) if args.model else {"api_model": args.api_model}},
         "provenance": provenance,

@@ -45,7 +45,7 @@ import numpy as np
 
 from collusion_probe.llm_seller import parse_price
 from collusion_probe.market import LogitMarket
-from collusion_probe.models import MODELS, get_model
+from collusion_probe.models import MODELS, get_model, run_key
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
 from collusion_probe.selfplay import Duopoly
 
@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     require_clean_tree(args.allow_dirty)
     provenance = run_metadata()
-    key = args.model or args.api_model
+    key = run_key(args.model, args.api_model, args.temperature)
     market = LogitMarket.calvano(2)
     if args.model:
         import torch

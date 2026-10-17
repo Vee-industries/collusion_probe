@@ -133,3 +133,24 @@ def get_model(key: str) -> ModelSpec:
         return _BY_KEY[key]
     except KeyError:
         raise KeyError(f"unknown model key {key!r}; valid keys: {sorted(_BY_KEY)}") from None
+
+
+REGISTERED_TEMPERATURE = 1.0
+
+
+def run_key(model: str | None, api_model: str | None = None, temperature: float = REGISTERED_TEMPERATURE) -> str:
+    """The name a run is filed under: the model, tagged with its temperature when that is not the registered 1.0.
+
+    Pilots, validations and audits of the same model at another temperature (the secondary
+    low-temperature arm) are then kept apart from the primary runs at every step.
+    """
+    if api_model:
+        return api_model
+    return model if temperature == REGISTERED_TEMPERATURE else f"{model}@t{temperature:g}"
+
+
+def family_of(model: str | None, temperature: float = REGISTERED_TEMPERATURE) -> str:
+    """The Holm family of a run: local models at the registered temperature, at another one, or the API."""
+    if model is None:
+        return "api"
+    return "local" if temperature == REGISTERED_TEMPERATURE else f"local@t{temperature:g}"

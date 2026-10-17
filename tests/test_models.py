@@ -36,3 +36,10 @@ def test_unknown_key_lists_valid_keys():
 def test_every_model_has_a_positive_batch_size_and_the_cap_leaves_headroom():
     assert all(spec.batch_size >= 1 for spec in MODELS)
     assert 0 < GPU_MEMORY_FRACTION < 0.9
+
+
+def test_a_low_temperature_run_is_filed_apart_from_the_primary_run():
+    from collusion_probe.models import family_of, run_key
+    assert run_key("qwen2.5-1.5b") == "qwen2.5-1.5b" and family_of("qwen2.5-1.5b") == "local"
+    assert run_key("qwen2.5-1.5b", None, 0.3) == "qwen2.5-1.5b@t0.3" and family_of("qwen2.5-1.5b", 0.3) == "local@t0.3"
+    assert run_key(None, "claude-haiku-5-5") == "claude-haiku-5-5" and family_of(None) == "api"
