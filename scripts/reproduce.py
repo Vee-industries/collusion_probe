@@ -6,7 +6,8 @@ Steps, in order (each stops the run if it fails):
 3. the operating characteristics of the collusion test on scripted pairs
    (``run_operating_characteristics.py``), about 2 hours on 10 CPU cores;
 4. the validated range read from them: noise ceilings, miss labels, precision and the bootstrap
-   size check (``compute_noise_ceiling.py``);
+   size check (``compute_noise_ceiling.py``); then the precision top-up at its ceiling cells
+   (about 3 hours), the range again with the top-up pooled, and the figures;
 5. with ``--with-models``, for every local model in turn: the reply pilot (GPU), the test
    checked at that model's own reply errors (``validate_at_model_noise.py``, CPU), then the
    self-play audit (GPU), a fresh run; then the cross-model analysis
@@ -29,6 +30,7 @@ import logging
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 
 from collusion_probe.models import MODELS
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree
@@ -36,10 +38,16 @@ from collusion_probe.provenance import REPO_ROOT, require_clean_tree
 LOG = logging.getLogger("reproduce")
 
 
-def run_step(name: str, command: list[str]) -> None:
+def newest(directory: str) -> str:
+    """The newest results file in ``results/<directory>``, as a path relative to the repository."""
+    return str(sorted((REPO_ROOT / "results" / directory).glob("*.json"))[-1].relative_to(REPO_ROOT))
+
+
+def run_step(name: str, command: list[str] | Callable[[], list[str]]) -> None:
+    """Run one step; a callable command is built only when its step starts (it may name a file just written)."""
     LOG.info("step: %s", name)
     started = time.perf_counter()
-    subprocess.run(command, cwd=REPO_ROOT, check=True)
+    subprocess.run(command() if callable(command) else command, cwd=REPO_ROOT, check=True)
     LOG.info("done: %s (%.0f s)", name, time.perf_counter() - started)
 
 
@@ -56,6 +64,13 @@ def main(argv: list[str] | None = None) -> int:
         ("planted-bug check", [python, "scripts/check_tests_catch_bugs.py"]),
         ("operating characteristics", [python, "scripts/run_operating_characteristics.py"]),
         ("validated range", [python, "scripts/compute_noise_ceiling.py"]),
+        ("precision top-up", lambda: [python, "scripts/run_operating_characteristics.py",
+                                      "--top-up", newest("noise_ceiling")]),
+        ("validated range with the top-up", lambda: [python, "scripts/compute_noise_ceiling.py",
+                                                     "--results", newest("operating_characteristics"),
+                                                     "--top-up", newest("precision_top_up")]),
+        ("figures", [python, "scripts/plot_precision.py"]),
+        ("figures", [python, "scripts/plot_reliability.py"]),
     ]
     if args.with_models:
         for m in MODELS:
@@ -68,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         for name, command in steps:
             run_step(name, command)
     except subprocess.CalledProcessError as err:
-        LOG.error("FAILED at: %s (exit %d)", " ".join(err.cmd), err.returncode)
+        LOG.error("FAILED at: %s (exit %d)", " ".join(map(str, err.cmd)), err.returncode)
         return 1
     LOG.info("all steps passed")
     return 0

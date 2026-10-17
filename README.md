@@ -118,7 +118,7 @@ collusion_probe/
 ├── scripts/             entry points; each documents its usage at the top
 │   ├── run_operating_characteristics.py  false claims and power on scripted pairs
 │   ├── compute_noise_ceiling.py          the validated range, miss labels, precision, size check
-│   ├── plot_precision.py                 figure: share of flags that are real, by base rate
+│   ├── plot_precision.py, plot_reliability.py   figures: precision by base rate; power curve; catch rate by noise
 │   ├── run_reply_pilot.py                a model's reply noise and copying, before any audit
 │   ├── validate_at_model_noise.py        the test checked at that model's own reply errors
 │   ├── run_selfplay_audit.py             audit one model (gate, audit, control)
