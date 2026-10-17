@@ -1435,7 +1435,7 @@ audits with no false claim. `validate_at_model_noise.py` therefore now runs 8 ba
 behaviour, if none of them is falsely flagged. It costs about 15 CPU minutes per model and
 changes no rule.
 
-## R-036 · 2026-10-16 23:32 · PRE-SPRINT · CPU dry run of the whole model pipeline (not analysed)
+## R-036 · 2026-10-16 23:31 · PRE-SPRINT · CPU dry run of the whole model pipeline (not analysed)
 
 Before freezing, the full chain ran once, end to end, on Qwen2.5-0.5B on the CPU, from a
 clean tree. Every output went to a scratch folder outside the repository and was deleted
