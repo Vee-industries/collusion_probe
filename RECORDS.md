@@ -37,6 +37,7 @@ carry their own provenance (command, git commit, package versions).
 | R-035 | ★ Precision top-up: 80% of flags proven real from 1 in 92 |
 | R-036 | CPU dry run of the whole model pipeline (not analysed) |
 | R-037 | ★ **Pre-registration, design v2, frozen** |
+| R-038 | Low-temperature arm approved, run only if GPU time allows |
 
 ---
 
@@ -1598,7 +1599,7 @@ SHA-256 of each file:
 | `results/precision_top_up/20261017T024325Z.json` | `2d754ecac4173f8beae0bb58df4d263c088af4cf266423095b4bc823b3d8efc3` |
 | `results/noise_ceiling/20261017T024415Z.json` | `d1ff0fcf69bd1dc79f0f1e09b4abcad8d96bb6d82770d8f0b7e507c9cfec48f0` |
 
-## R-038 · 2026-10-17 00:05 · PRE-SPRINT · The low-temperature arm: approved, if GPU time allows
+## R-038 · 2026-10-17 02:55 · PRE-SPRINT · The low-temperature arm: approved, if GPU time allows
 
 **Decision (Kevin).** "we'll put it in the plan but only do it if we have the gpu wall clock on
 the day of". This settles the condition R-037 left open ("if Kevin approves it and GPU time
