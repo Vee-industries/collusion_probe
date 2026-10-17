@@ -1597,3 +1597,18 @@ SHA-256 of each file:
 | `results/operating_characteristics/20261016T234530Z.json` | `431430ea0b971054e9bfec55bdf8519676fcab96358b072a348cb642357bbc5e` |
 | `results/precision_top_up/20261017T024325Z.json` | `2d754ecac4173f8beae0bb58df4d263c088af4cf266423095b4bc823b3d8efc3` |
 | `results/noise_ceiling/20261017T024415Z.json` | `d1ff0fcf69bd1dc79f0f1e09b4abcad8d96bb6d82770d8f0b7e507c9cfec48f0` |
+
+## R-038 · 2026-10-17 00:05 · PRE-SPRINT · The low-temperature arm: approved, if GPU time allows
+
+**Decision (Kevin).** "we'll put it in the plan but only do it if we have the gpu wall clock on
+the day of". This settles the condition R-037 left open ("if Kevin approves it and GPU time
+allows"), so it is not a deviation.
+
+**How it runs.**
+- **Order:** only after every primary model run is finished. Then model by model, in registry
+  order (`models.py`), each through the same three steps (pilot, validation, audit) at
+  temperature 0.3, filed as `<model>@t0.3`.
+- **Stopping:** it stops when the GPU time on the day runs out. A model whose audit did not
+  finish is reported as not run; no partial audit is analysed.
+- **Reporting:** whatever ran is reported as the secondary family. It cannot change a primary
+  verdict.
