@@ -1619,6 +1619,10 @@ allows"), so it is not a deviation.
 
 **Decision (Kevin).** "we're raising the 40 dollar cap to 95".
 
+**Why, and when** (Kevin). The raise was made before any Haiku run, and before anything was
+known about what a run costs. Its purpose is to be sure the account has enough money for the
+whole run, so the cap cannot stop an audit partway through.
+
 **What changes.** Only the money the Claude Haiku 5.5 runs may spend. R-037 set
 `--max-dollars 40`. From now on, the pilot, the audit and any gate rerun together stay under
 $95, within the $100 of monthly API credit. The audit runs with `--max-dollars` set to $95
