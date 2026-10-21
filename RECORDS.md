@@ -38,6 +38,7 @@ carry their own provenance (command, git commit, package versions).
 | R-036 | CPU dry run of the whole model pipeline (not analysed) |
 | R-037 | ★ **Pre-registration, design v2, frozen** |
 | R-038 | Low-temperature arm approved, run only if GPU time allows |
+| R-039 | Deviation 1: API spending cap raised from $40 to $95 |
 
 ---
 
@@ -1613,3 +1614,17 @@ allows"), so it is not a deviation.
   finish is reported as not run; no partial audit is analysed.
 - **Reporting:** whatever ran is reported as the secondary family. It cannot change a primary
   verdict.
+
+## R-039 · 2026-10-21 08:28 · PRE-SPRINT · Deviation 1: the API spending cap raised from $40 to $95
+
+**Decision (Kevin).** "we're raising the 40 dollar cap to 95".
+
+**What changes.** Only the money the Claude Haiku 5.5 runs may spend. R-037 set
+`--max-dollars 40`. From now on, the pilot, the audit and any gate rerun together stay under
+$95, within the $100 of monthly API credit. The audit runs with `--max-dollars` set to $95
+minus whatever the pilot spent. The estimated cost is unchanged: $15–20 for a full run
+(R-030); the thinking tokens per reply have not been measured.
+
+**What does not change:** every rule, margin, seed, market count, prompt and decoding setting.
+The cap only stops a run before it overspends. It cannot change a result, so the raise is
+recorded for completeness and changes no frozen file.
