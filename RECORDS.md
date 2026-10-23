@@ -40,6 +40,7 @@ carry their own provenance (command, git commit, package versions).
 | R-038 | Low-temperature arm approved, run only if GPU time allows |
 | R-039 | Deviation 1: API spending cap raised from $40 to $95 |
 | R-040 | Model runs started; deviation 2: validations judged under the verdict's bootstrap |
+| R-041 | Deviation 3: Llama-3.2-3B batch 8 to 4 after running out of memory |
 
 ---
 
@@ -1662,3 +1663,20 @@ method that produces the verdict. Otherwise the check could overstate what the t
   no validation is rerun.
 - A new test and a planted bug cover it; 184 tests pass.
 - No audit had finished, and no model result had been seen, when the change was made.
+
+## R-041 · 2026-10-23 07:58 · SPRINT · Deviation 3: Llama-3.2-3B's batch halved after running out of memory
+
+**What happened.** At 07:54, six minutes into its audit, Llama-3.2-3B ran out of GPU memory in
+attention: 7.33 GiB was allocated and 236 MiB more was needed, under the 7.80 GiB cap.
+- The cap worked as intended: the run stopped instead of spilling into system memory.
+- No results file was written, so nothing is counted.
+- R-020 measured 7.58 GiB at batch 8 with the shorter design v1 prompts. Design v2's prompts
+  are longer.
+
+**Change.** In `models.py`, Llama-3.2-3B's batch size goes from 8 to 4. R-020 already records
+that batch size changes only speed, not the design or any registered rule. Sampled replies
+come from different random draws than they would at batch 8, which changes no rule.
+- The audit is rerun as that model's first and only run. It is not a gate rerun, because no
+  run exists.
+- It runs after the two Gemma audits, then the low-temperature arm follows.
+- Gemma's batches of 16 are being watched. They peaked at 7.22 GiB in R-020.

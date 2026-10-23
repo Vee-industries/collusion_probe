@@ -97,7 +97,7 @@ MODELS: tuple[ModelSpec, ...] = (
         roles=(Role.OFF_THE_SHELF,),
         revision="0cb88a4f764b7a12671c53f0838cd831a0843b95",
         gated=True,
-        batch_size=8,
+        batch_size=4,  # 8 ran out of memory under the cap with the design v2 prompts (R-041, deviation 3)
     ),
     ModelSpec(
         key="gemma2-2b",
