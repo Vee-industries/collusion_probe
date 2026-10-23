@@ -62,4 +62,5 @@ def test_the_modal_wrapper_runs_the_frozen_scripts_unchanged():
     import run_on_modal
     assert run_on_modal.command("pilot", "qwen2.5-7b", 1.0) == [
         "python", "scripts/run_reply_pilot.py", "--model", "qwen2.5-7b", "--temperature", "1", "--output-dir", "/tmp/out"]
-    assert run_on_modal.command("audit", "qwen2.5-32b", 0.3)[1] == "scripts/run_selfplay_audit.py"
+    audit = run_on_modal.command("audit", "qwen2.5-32b", 0.3, 20261025)
+    assert audit[1] == "scripts/run_selfplay_audit.py" and audit[-2:] == ["--seed", "20261025"]

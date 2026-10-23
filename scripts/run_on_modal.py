@@ -53,10 +53,14 @@ weights = modal.Volume.from_name("collusion-probe-weights", create_if_missing=Tr
 app = modal.App("collusion-probe", image=image)
 
 
-def command(step: str, key: str, temperature: float) -> list[str]:
+AUDIT_SEED = 20261024  # run_selfplay_audit.py's default; a gate rerun uses the next seed (R-037)
+
+
+def command(step: str, key: str, temperature: float, seed: int = AUDIT_SEED) -> list[str]:
     """The frozen script and its arguments for one step; everything else is the script's default."""
     script, _ = STEPS[step]
-    return ["python", script, "--model", key, "--temperature", f"{temperature:g}", "--output-dir", OUTPUT]
+    args = ["python", script, "--model", key, "--temperature", f"{temperature:g}", "--output-dir", OUTPUT]
+    return args + (["--seed", str(seed)] if step == "audit" else [])
 
 
 @app.function(volumes={"/cache": weights}, timeout=2 * 3600, cpu=4)
@@ -69,7 +73,7 @@ def download(key: str) -> str:
 
 
 @app.function(volumes={"/cache": weights}, timeout=4 * 3600)
-def run(step: str, key: str, temperature: float) -> dict:
+def run(step: str, key: str, temperature: float, seed: int) -> dict:
     """Run one frozen script on the GPU; return its log tail and the results file(s) it wrote."""
     import glob
     import os
@@ -77,7 +81,7 @@ def run(step: str, key: str, temperature: float) -> dict:
     os.makedirs(OUTPUT, exist_ok=True)
     # installed (without dependencies) only so that its version is recorded in each results file
     subprocess.run(["pip", "install", "--quiet", "--no-deps", "-e", REMOTE], check=True)
-    result = subprocess.run(command(step, key, temperature), cwd=REMOTE, capture_output=True, text=True)
+    result = subprocess.run(command(step, key, temperature, seed), cwd=REMOTE, capture_output=True, text=True)
     files = {Path(f).name: Path(f).read_text(encoding="utf-8") for f in glob.glob(f"{OUTPUT}/*.json")}
     return {"returncode": result.returncode, "log": (result.stdout + result.stderr)[-6000:], "files": files}
 
@@ -89,7 +93,7 @@ def tree_is_clean() -> bool:
 
 
 @app.local_entrypoint()
-def main(model: str, step: str, temperature: float = 1.0, hours: float = 4.0) -> None:
+def main(model: str, step: str, temperature: float = 1.0, seed: int = AUDIT_SEED, hours: float = 4.0) -> None:
     sys.path.insert(0, str(REPO / "src"))
     from collusion_probe.models import get_model
 
@@ -103,7 +107,7 @@ def main(model: str, step: str, temperature: float = 1.0, hours: float = 4.0) ->
         return
     if step not in STEPS:
         raise SystemExit(f"step must be download, pilot or audit, not {step!r}")
-    out = run.with_options(gpu=spec.cloud_gpu, timeout=int(hours * 3600)).remote(step, model, temperature)
+    out = run.with_options(gpu=spec.cloud_gpu, timeout=int(hours * 3600)).remote(step, model, temperature, seed)
     print(out["log"])
     folder = REPO / "results" / STEPS[step][1]
     folder.mkdir(parents=True, exist_ok=True)
