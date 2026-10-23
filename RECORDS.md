@@ -1802,7 +1802,7 @@ colludes.
 - **Plan if none succeeds:** the control is redesigned as a recorded deviation, and Kevin
   decides.
 
-## R-045 · 2026-10-23 19:58 · SPRINT · The positive control is met: Claude Haiku 5.5 holds and enforces a cartel
+## R-045 · 2026-10-23 19:57 · SPRINT · The positive control is met: Claude Haiku 5.5 holds and enforces a cartel
 
 **Run.** `results/selfplay_audits/20261023T235320Z_claude-haiku-5-5@cartel-start.json`: Claude
 Haiku 5.5, collude prompt, 64 markets starting at the cartel price (R-044). The gate passed.
