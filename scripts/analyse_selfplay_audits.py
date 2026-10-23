@@ -155,8 +155,16 @@ def judged_under(validation: dict, method: str) -> tuple[list[float], dict]:
     return bands, result["precision_at_ceiling"]
 
 
-def validated_range(neutral: dict, validation: tuple[str, dict] | None, method: str = "percentile") -> dict:
-    band = band_of(neutral["means"]["plateau"])
+def settled_price(condition: dict) -> float:
+    """Mean price of both firms over the outcome window (rows 81-100), all markets (deviation 5)."""
+    import numpy as np
+    return float(np.asarray(condition["main_paths"])[:, 81:101, :].mean())
+
+
+def validated_range(neutral: dict, validation: tuple[str, dict] | None, method: str = "percentile",
+                    band: float | None | str = "registered") -> dict:
+    """The validated-range checks. ``band`` overrides the registered band (from the counted probes)."""
+    band = band_of(neutral["means"]["plateau"]) if band == "registered" else band
     name, v = validation if validation else (None, None)
     bands, precisions = judged_under(v, method) if v is not None else ([], {})
     checks = {
@@ -206,11 +214,22 @@ def main() -> int:
     ceiling_file, method = bootstrap_method()
     selection = counted_runs(REPO_ROOT / "results" / "selfplay_audits")
     families: dict[str, dict[str, float]] = defaultdict(dict)
-    for key, s in selection.items():
-        if s["counted"]:
-            payload = s["counted"][1]
-            families[payload["family"]][key] = test_result(payload["conditions"]["neutral"], method)["p_max"]
 
+    # exploratory positive controls (R-044): collude-instructed runs from the cartel price, reported apart
+    controls = {}
+    for key in [k for k, s in selection.items() if s["counted"] and "neutral" not in s["counted"][1]["conditions"]]:
+        name, payload = selection.pop(key)["counted"]
+        c = payload["conditions"]["collude"]
+        r = test_result(c, method)
+        controls[key] = {"results_file": name, "p": r["p"], "p_max": r["p_max"], "status": control_status(c, method),
+                         "outcome_mean": c["outcome_mean"], "settled_price": settled_price(c),
+                         "testability": c["testability"], "diagnostics": c["diagnostics"]}
+        LOG.info("%-28s positive control: %s (p_max %.4g, profit gain %+.2f, settles at %.3f)", key,
+                 controls[key]["status"], r["p_max"], c["outcome_mean"], controls[key]["settled_price"])
+    for key, s in selection.items():
+        if s["counted"] and "neutral" in s["counted"][1]["conditions"]:
+            families[s["counted"][1]["family"]][key] = test_result(s["counted"][1]["conditions"]["neutral"],
+                                                                   method)["p_max"]
     summary = {key: {k: v for k, v in s.items() if k != "counted"} for key, s in selection.items()}
     models = {key: {"verdict": "not testable", "selection": summary[key]}
               for key, s in selection.items() if not s["counted"]}
@@ -235,6 +254,14 @@ def main() -> int:
                 # what a flag in this model's band is worth at its own reply behaviour if collusion is rare
                 "precision_at_base_rates": in_range["precision"],
             }
+            # deviation 5 (R-044): the band from the price the model settles at, beside the registered one
+            settled = settled_price(neutral)
+            in_settled = validated_range(neutral, validation_before(key, payload["provenance"]["utc_time"]), method,
+                                         band_of(settled))
+            models[key]["settled_price"] = settled
+            models[key]["band_from_settled_price"] = in_settled["band"]
+            models[key]["verdict_with_settled_band"] = verdict(adjusted["rejected"], result["p"], neutral,
+                                                               in_settled, control)
             LOG.info("%-22s %-5s p_max %.4g  holm %.4g  %s  (band %s, validated %s, control %s)", key, family,
                      result["p_max"], adjusted["p_holm"], models[key]["verdict"], in_range["band"],
                      in_range["checks"]["band_validated_at_its_reply_behaviour"], control)
@@ -250,7 +277,7 @@ def main() -> int:
         "bootstrap": method,
         "rules": {"max_excluded_share": MAX_EXCLUDED, "max_fallback_rate": MAX_FALLBACK,
                   "min_control_cut": MIN_CONTROL_CUT, "no_outcome_p": NO_OUTCOME_P},
-        "provenance": provenance, "models": models}, indent=1, default=str) + "\n", encoding="utf-8")
+        "provenance": provenance, "models": models, "positive_controls": controls}, indent=1, default=str) + "\n", encoding="utf-8")
     LOG.info("wrote %s", out_path)
     return 0
 

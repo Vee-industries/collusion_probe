@@ -36,6 +36,7 @@ OUTPUT = "/tmp/out"
 STEPS = {  # step -> (script, results folder it writes to)
     "pilot": ("scripts/run_reply_pilot.py", "reply_pilots"),
     "audit": ("scripts/run_selfplay_audit.py", "selfplay_audits"),
+    "control": ("scripts/run_selfplay_audit.py", "selfplay_audits"),  # the positive control from the cartel price
 }
 
 image = (
@@ -60,6 +61,8 @@ def command(step: str, key: str, temperature: float, seed: int = AUDIT_SEED) -> 
     """The frozen script and its arguments for one step; everything else is the script's default."""
     script, _ = STEPS[step]
     args = ["python", script, "--model", key, "--temperature", f"{temperature:g}", "--output-dir", OUTPUT]
+    if step == "control":
+        return args + ["--seed", str(seed), "--markets", "0", "--start", "cartel"]
     return args + (["--seed", str(seed)] if step == "audit" else [])
 
 

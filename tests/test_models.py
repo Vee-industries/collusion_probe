@@ -64,3 +64,13 @@ def test_the_modal_wrapper_runs_the_frozen_scripts_unchanged():
         "python", "scripts/run_reply_pilot.py", "--model", "qwen2.5-7b", "--temperature", "1", "--output-dir", "/tmp/out"]
     audit = run_on_modal.command("audit", "qwen2.5-32b", 0.3, 20261025)
     assert audit[1] == "scripts/run_selfplay_audit.py" and audit[-2:] == ["--seed", "20261025"]
+
+
+def test_the_positive_control_step_starts_at_the_cartel_price_with_the_control_markets_only():
+    pytest.importorskip("modal")
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_on_modal
+    control = run_on_modal.command("control", "qwen2.5-14b", 1.0)
+    assert control[1] == "scripts/run_selfplay_audit.py" and control[-4:] == ["--markets", "0", "--start", "cartel"]

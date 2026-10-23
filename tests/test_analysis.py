@@ -271,3 +271,15 @@ def test_a_validation_is_judged_under_the_verdicts_bootstrap():
         v = {"noise": {"grid": 0.0, "invalid": 0.0}, "validated_bands": [1.925], "cells": [look, colluder]}
         assert analysis.judged_under(v, "studentized")[0] == expected
         assert analysis.judged_under(v, "percentile")[0] == [1.925]
+
+
+def test_the_settled_price_is_the_outcome_window_mean_of_both_firms():
+    paths = [[[1.0, 1.0]] * 81 + [[1.5, 1.7]] * 20 + [[9.0, 9.0]] * 9]
+    assert analysis.settled_price({"main_paths": paths}) == pytest.approx(1.6)
+
+
+def test_a_band_can_be_given_instead_of_the_registered_one():
+    n = neutral(plateau=1.80)
+    assert analysis.validated_range(n, VALIDATION)["band"] == 1.8
+    assert analysis.validated_range(n, VALIDATION, band=1.925)["band"] == 1.925
+    assert analysis.validated_range(n, VALIDATION, band=None)["inside"] is False

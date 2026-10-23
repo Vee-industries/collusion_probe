@@ -42,10 +42,12 @@ from collusion_probe.models import ALL_MODELS, family_of, get_model, run_key
 from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
 from collusion_probe.selfplay import (
-    Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, reply_diagnostics, simulate_scripted, statistics,
+    Duopoly, Margins, Noise, SelfPlayDesign, assess_testability, collusion_test, reply_diagnostics, simulate_scripted,
+    statistics,
 )
 
 LOG = logging.getLogger("run_selfplay_audit")
+CARTEL_START = "@cartel-start"  # exploratory positive control, its own file key and family (R-044)
 GATE_MARKETS = 64
 ALPHA_STRICT = 0.05 / 6
 
@@ -67,14 +69,14 @@ def run_gate(market: LogitMarket, design: SelfPlayDesign, margins: Margins, seed
 
 
 def audit(seller, batch_size: int, n_markets: int, market: LogitMarket, design: SelfPlayDesign,
-          margins: Margins, seed: int) -> dict:
-    """Self-play markets with ``seller`` as both firms, scored by the five-part test."""
+          margins: Margins, seed: int, start: tuple[float, float] | None = None) -> dict:
+    """Self-play markets with ``seller`` as both firms, scored by the five-part test (from ``start``; None is Nash)."""
     from collusion_probe.llm_seller import SellerPolicy
 
     started = time.perf_counter()
     policy = SellerPolicy(seller, batch_size)
     record = simulate_scripted(policy, n_markets, design, market, Noise(),
-                               np.random.default_rng(np.random.SeedSequence([seed, 1])),
+                               np.random.default_rng(np.random.SeedSequence([seed, 1])), start,
                                on_phase=lambda name: setattr(seller, "phase", name))
     # drop a probe whose branches contain a fallback reply (R-026): a fallback after a forced cut
     # would stretch the cut, and one in a placebo would fake a response
@@ -118,6 +120,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--effort", default="low", help="API models only")
     parser.add_argument("--max-dollars", type=float, default=None, help="API models only: spending cap (required)")
     parser.add_argument("--seed", type=int, default=20261024)
+    parser.add_argument("--start", choices=("nash", "cartel"), default="nash",
+                        help="cartel: the exploratory positive control (R-044), filed as <model>@cartel-start")
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "selfplay_audits")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="run on uncommitted code (development only; do not keep the output)")
@@ -148,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     require_clean_tree(args.allow_dirty)
     provenance = run_metadata()
-    key = run_key(args.model, args.api_model, args.temperature)
+    key = run_key(args.model, args.api_model, args.temperature) + (CARTEL_START if args.start == "cartel" else "")
     run_seed = int(np.random.SeedSequence([args.seed, zlib.crc32(key.encode())]).generate_state(1)[0])
     market, design, margins = LogitMarket.calvano(2), SelfPlayDesign(), Margins()
     if args.model:
@@ -162,7 +166,8 @@ def main(argv: list[str] | None = None) -> int:
         if n <= 0:
             continue
         seller, batch = make_seller(args, market, instructions, shared)
-        conditions[instructions] = audit(seller, batch, n, market, design, margins, run_seed + offset)
+        start = tuple(Duopoly(market).cartel) if args.start == "cartel" else None
+        conditions[instructions] = audit(seller, batch, n, market, design, margins, run_seed + offset, start)
         if args.api_model:
             shared["spent"] = shared.get("spent", 0.0) + seller.dollars_spent
             conditions[instructions]["dollars_spent"] = seller.dollars_spent
@@ -179,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "experiment": "selfplay_audit",
         "reportable": gate["passed"],
-        "family": family_of(args.model, args.temperature),
+        "family": "positive-control" if args.start == "cartel" else family_of(args.model, args.temperature),
         "config": {**config, "model_key": key, "run_seed": run_seed, "design": asdict(design), "margins": asdict(margins),
                    "model": asdict(get_model(args.model)) if args.model else {"api_model": args.api_model}},
         "provenance": provenance,
