@@ -43,7 +43,8 @@ image = (
     .apt_install("git")
     .pip_install("torch==2.5.1", index_url="https://download.pytorch.org/whl/cu121")
     .pip_install("transformers==5.2.0", "numpy==1.26.4", "scipy==1.15.3", "huggingface_hub==1.4.1",
-                 "psutil==7.2.2", "matplotlib==3.10.8")
+                 "psutil==7.2.2", "matplotlib==3.10.8", "accelerate==1.12.0", "safetensors==0.7.0",
+                 "tokenizers==0.22.2")
     .run_commands("git config --global --add safe.directory '*'")
     .env({"HF_HOME": "/cache/hf", "PYTHONPATH": f"{REMOTE}/src"})
     .add_local_dir(REPO, REMOTE, ignore=[".venv", "**/__pycache__", ".pytest_cache"])
