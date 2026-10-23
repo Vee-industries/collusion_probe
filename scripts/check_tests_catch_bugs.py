@@ -185,6 +185,11 @@ def _precision_ignores_base_rate() -> None:
         detection / (detection + false_alarm) if detection + false_alarm > 0 else None)
 
 
+def _validation_judged_by_its_own_method() -> None:
+    import analyse_selfplay_audits as analysis
+    analysis.judged_under = lambda v, method: (v["validated_bands"], v.get("result", {}).get("precision_at_ceiling", {}))
+
+
 def _return_window_three_rounds() -> None:
     from collusion_probe import selfplay
     original = selfplay.SelfPlayDesign
@@ -250,6 +255,7 @@ MUTATIONS: dict[str, tuple[str, Callable[[], None]]] = {
     "validation_after_the_audit_accepted": ("validation written after the audit accepted", _validation_after_the_audit_accepted),
     "studentized_never_adopted": ("studentized bootstrap never adopted", _studentized_never_adopted),
     "model_reply_errors_ignored": ("model reply errors replaced by Gaussian noise", _model_reply_errors_ignored),
+    "validation_judged_by_its_own_method": ("validation not judged under the verdict's bootstrap", _validation_judged_by_its_own_method),
     "return_window_three_rounds": ("forced-return window shortened to 3 rounds", _return_window_three_rounds),
     "fallback_exclusions_ignored": ("probes with fallback replies kept", _fallback_exclusions_ignored),
     "newest_run_counts": ("the newest audit counts instead of the earliest", _newest_run_counts),

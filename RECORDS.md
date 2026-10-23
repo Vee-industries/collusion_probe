@@ -1632,3 +1632,32 @@ minus whatever the pilot spent. The estimated cost is unchanged: $15–20 for a 
 **What does not change:** every rule, margin, seed, market count, prompt and decoding setting.
 The cap only stops a run before it overspends. It cannot change a result, so the raise is
 recorded for completeness and changes no frozen file.
+
+## R-040 · 2026-10-23 05:21 · SPRINT · Model runs started; deviation 2: validations judged under the verdict's bootstrap
+
+**Runs.** Kevin: "the card is yours". At 04:59 the driver started; its log is outside the
+repository, in `run_logs/run_models.sh` and `run_models.log`. It calls only the frozen
+scripts, with their defaults, in the order R-037 fixes:
+1. the reply pilots for the six models on the GPU, all done by 05:06;
+2. each model's validation on the CPU, as soon as its pilot exists;
+3. each audit on the GPU, as soon as its validation exists. A gate failure gets one rerun
+   on seed 20261025.
+
+Then the low-temperature arm runs the same way (R-038).
+- The LLE card queue is paused for the run (its `.short_stop`).
+- Kevin: "easy on the system though i'd like to use it". Validation processes run at idle
+  priority on 6 of the 12 cores, and the GPU processes at below-normal priority
+  (`run_logs/throttle.ps1`). This changes speed only.
+- A first launch at 04:57 was stopped after a few seconds: the detached shell had no PATH. It
+  wrote no results file.
+
+**Deviation 2 (before any audit result existed).** Qwen2.5-0.5B's validation, written at
+05:18, judged its bands with the percentile bootstrap. Its own size check found no flag inside
+its range, so its rule kept the registered method. The verdict, however, uses the method the
+grid chose for every model at once: studentized (R-034). A band should be validated under the
+method that produces the verdict. Otherwise the check could overstate what the test sees.
+- `analyse_selfplay_audits.py` now recomputes each validation's bands and precision tables
+  from its stored cells under the verdict's method. Every cell keeps both methods' counts, so
+  no validation is rerun.
+- A new test and a planted bug cover it; 184 tests pass.
+- No audit had finished, and no model result had been seen, when the change was made.

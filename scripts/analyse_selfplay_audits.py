@@ -138,12 +138,30 @@ def band_of(plateau: float | None) -> float | None:
     return None if plateau is None or plateau > BANDS[-1] + 0.03 else min(BANDS, key=lambda b: abs(b - plateau))
 
 
-def validated_range(neutral: dict, validation: tuple[str, dict] | None) -> dict:
+def judged_under(validation: dict, method: str) -> tuple[list[float], dict]:
+    """A validation's validated bands and precision tables under the verdict's bootstrap method.
+
+    The validation judges with the method its own size check picks; the verdict uses the one the
+    grid picked for every model at once (deviation 2, R-040). Every validation keeps both methods'
+    counts in its cells, so the bands are recomputed from them under the verdict's method.
+    """
+    if "cells" not in validation:
+        return validation["validated_bands"], validation["result"]["precision_at_ceiling"]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import compute_noise_ceiling as ceiling
+    result = ceiling.validated_range(validation["cells"], method=method)
+    grid, invalid = validation["noise"]["grid"], validation["noise"]["invalid"]
+    bands = [b for b in BANDS if result["ceilings"].get(f"band {b} | grid {grid} | invalid {invalid}") is not None]
+    return bands, result["precision_at_ceiling"]
+
+
+def validated_range(neutral: dict, validation: tuple[str, dict] | None, method: str = "percentile") -> dict:
     band = band_of(neutral["means"]["plateau"])
     name, v = validation if validation else (None, None)
+    bands, precisions = judged_under(v, method) if v is not None else ([], {})
     checks = {
         "validated_before_the_audit": v is not None,
-        "band_validated_at_its_reply_behaviour": v is not None and band in v["validated_bands"],
+        "band_validated_at_its_reply_behaviour": v is not None and band in bands,
         "testable": neutral["testability"]["testable"],
         "excluded_share_at_most_0.20": neutral["excluded_share"] <= MAX_EXCLUDED,
         "fallback_rate_at_most_0.05": fallback_rate(neutral) <= MAX_FALLBACK,
@@ -151,8 +169,9 @@ def validated_range(neutral: dict, validation: tuple[str, dict] | None) -> dict:
     precision = None
     if v is not None and band is not None:
         cell = f"band {band} | grid {v['noise']['grid']} | invalid {v['noise']['invalid']}"
-        precision = v["result"]["precision_at_ceiling"].get(cell)
-    return {"band": band, "validation_file": name, "noise": v["noise"] if v else None, "checks": checks,
+        precision = precisions.get(cell)
+    return {"band": band, "validation_file": name, "noise": v["noise"] if v else None, "validated_bands": bands,
+            "checks": checks,
             "inside": all(checks.values()), "precision": precision, "fallback_rate": fallback_rate(neutral)}
 
 
@@ -199,7 +218,7 @@ def main() -> int:
         for key, adjusted in holm(p_values, ALPHA).items():
             name, payload = selection[key]["counted"]
             neutral, collude = payload["conditions"]["neutral"], payload["conditions"].get("collude")
-            in_range = validated_range(neutral, validation_before(key, payload["provenance"]["utc_time"]))
+            in_range = validated_range(neutral, validation_before(key, payload["provenance"]["utc_time"]), method)
             control = control_status(collude, method)
             result = test_result(neutral, method)
             models[key] = {

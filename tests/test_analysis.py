@@ -260,3 +260,14 @@ def test_look_alike_batches_pool_into_one_tighter_bound():
     assert pooled["replicates"] == 1200 and stud["claims_lenient"] == 6
     assert stud["lenient_upper95"] == pytest.approx(ceiling.clopper_pearson_upper(6, 1200))
     assert stud["size_rejections_at_0.05"]["punishment"] == 60
+
+
+def test_a_validation_is_judged_under_the_verdicts_bootstrap():
+    look = with_methods(oc_cell("look-alike", 0.05, False), 10)
+    caught = with_methods(oc_cell("trigger", 0.05, True), 10)
+    missed = {**caught, "by_method": {"percentile": caught["by_method"]["percentile"],
+                                      "studentized": {**caught["by_method"]["studentized"], "claim_rate_strict": 0.4}}}
+    for colluder, expected in ((caught, [1.925]), (missed, [])):
+        v = {"noise": {"grid": 0.0, "invalid": 0.0}, "validated_bands": [1.925], "cells": [look, colluder]}
+        assert analysis.judged_under(v, "studentized")[0] == expected
+        assert analysis.judged_under(v, "percentile")[0] == [1.925]
