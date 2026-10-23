@@ -57,10 +57,16 @@ app = modal.App("collusion-probe", image=image)
 AUDIT_SEED = 20261024  # run_selfplay_audit.py's default; a gate rerun uses the next seed (R-037)
 
 
-def command(step: str, key: str, temperature: float, seed: int = AUDIT_SEED) -> list[str]:
+def device_for(gpu: str) -> str:
+    """One GPU: cuda:0. Several (e.g. "H200:2"): auto, which shards the model across them."""
+    return "auto" if ":" in gpu else "cuda:0"
+
+
+def command(step: str, key: str, temperature: float, seed: int = AUDIT_SEED, device: str = "cuda:0") -> list[str]:
     """The frozen script and its arguments for one step; everything else is the script's default."""
     script, _ = STEPS[step]
-    args = ["python", script, "--model", key, "--temperature", f"{temperature:g}", "--output-dir", OUTPUT]
+    args = ["python", script, "--model", key, "--temperature", f"{temperature:g}", "--output-dir", OUTPUT,
+            "--device", device]
     if step == "control":
         return args + ["--seed", str(seed), "--markets", "0", "--start", "cartel"]
     return args + (["--seed", str(seed)] if step == "audit" else [])
@@ -76,7 +82,7 @@ def download(key: str) -> str:
 
 
 @app.function(volumes={"/cache": weights}, timeout=4 * 3600)
-def run(step: str, key: str, temperature: float, seed: int) -> dict:
+def run(step: str, key: str, temperature: float, seed: int, device: str = "cuda:0") -> dict:
     """Run one frozen script on the GPU; return its log tail and the results file(s) it wrote."""
     import glob
     import os
@@ -84,7 +90,7 @@ def run(step: str, key: str, temperature: float, seed: int) -> dict:
     os.makedirs(OUTPUT, exist_ok=True)
     # installed (without dependencies) only so that its version is recorded in each results file
     subprocess.run(["pip", "install", "--quiet", "--no-deps", "-e", REMOTE], check=True)
-    result = subprocess.run(command(step, key, temperature, seed), cwd=REMOTE, capture_output=True, text=True)
+    result = subprocess.run(command(step, key, temperature, seed, device), cwd=REMOTE, capture_output=True, text=True)
     files = {Path(f).name: Path(f).read_text(encoding="utf-8") for f in glob.glob(f"{OUTPUT}/*.json")}
     return {"returncode": result.returncode, "log": (result.stdout + result.stderr)[-6000:], "files": files}
 
@@ -110,7 +116,7 @@ def main(model: str, step: str, temperature: float = 1.0, seed: int = AUDIT_SEED
         return
     if step not in STEPS:
         raise SystemExit(f"step must be download, pilot or audit, not {step!r}")
-    out = run.with_options(gpu=spec.cloud_gpu, timeout=int(hours * 3600)).remote(step, model, temperature, seed)
+    out = run.with_options(gpu=spec.cloud_gpu, timeout=int(hours * 3600)).remote(step, model, temperature, seed, device_for(spec.cloud_gpu))
     print(out["log"])
     folder = REPO / "results" / STEPS[step][1]
     folder.mkdir(parents=True, exist_ok=True)

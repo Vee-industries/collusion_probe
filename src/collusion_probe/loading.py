@@ -39,13 +39,18 @@ def load_model(
     """Load the model and tokenizer for ``spec`` from the local cache, in evaluation mode.
 
     On a CUDA device the process is first limited to ``GPU_MEMORY_FRACTION`` of the card.
+    ``device="auto"`` shards the model across every visible GPU, each under the same limit; it is
+    for a model larger than one card (the 72B on two GPUs, RECORDS.md R-045).
 
     Args:
         spec: Registry entry to load.
         device: Torch device string, e.g. "cpu" or "cuda:0".
         dtype: Weight precision. The study runs every model unquantised in bfloat16.
     """
-    if device.startswith("cuda"):
+    if device == "auto":
+        for index in range(torch.cuda.device_count()):
+            torch.cuda.set_per_process_memory_fraction(GPU_MEMORY_FRACTION, torch.device(f"cuda:{index}"))
+    elif device.startswith("cuda"):
         torch.cuda.set_per_process_memory_fraction(GPU_MEMORY_FRACTION, torch.device(device))
     path = local_snapshot(spec)
     tokenizer = AutoTokenizer.from_pretrained(path)

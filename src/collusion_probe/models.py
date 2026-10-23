@@ -156,6 +156,16 @@ CLOUD_MODELS: tuple[ModelSpec, ...] = (
         batch_size=32,
         cloud_gpu="H200",
     ),
+    ModelSpec(
+        key="qwen2.5-72b",
+        repo_id="Qwen/Qwen2.5-72B-Instruct",
+        family="qwen2.5",
+        nominal_size="72B",
+        roles=(Role.OFF_THE_SHELF,),
+        revision="495f39366efef23836d0cfae4fbe635880d2be31",
+        batch_size=32,
+        cloud_gpu="H200:2",  # 145 GB of weights: sharded across two cards (R-045)
+    ),
 )
 
 ALL_MODELS: tuple[ModelSpec, ...] = MODELS + CLOUD_MODELS
