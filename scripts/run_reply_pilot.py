@@ -45,7 +45,7 @@ import numpy as np
 
 from collusion_probe.llm_seller import parse_price
 from collusion_probe.market import LogitMarket
-from collusion_probe.models import MODELS, get_model, run_key
+from collusion_probe.models import ALL_MODELS, get_model, run_key
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
 from collusion_probe.selfplay import Duopoly
 
@@ -90,7 +90,7 @@ def summarise(history: np.ndarray, replies: list[str], prices: list[float | None
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     which = parser.add_mutually_exclusive_group(required=True)
-    which.add_argument("--model", choices=[m.key for m in MODELS])
+    which.add_argument("--model", choices=[m.key for m in ALL_MODELS])
     which.add_argument("--api-model")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--draws", type=int, default=64, help="replies per history")

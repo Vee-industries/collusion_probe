@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.models import MODELS, family_of, get_model, run_key
+from collusion_probe.models import ALL_MODELS, family_of, get_model, run_key
 from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
 from collusion_probe.selfplay import (
@@ -109,7 +109,7 @@ def audit(seller, batch_size: int, n_markets: int, market: LogitMarket, design: 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     which = parser.add_mutually_exclusive_group(required=True)
-    which.add_argument("--model", choices=[m.key for m in MODELS], help="local model (registry key)")
+    which.add_argument("--model", choices=[m.key for m in ALL_MODELS], help="local model (registry key)")
     which.add_argument("--api-model", help="Claude model id, e.g. claude-haiku-5-5")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--markets", type=int, default=128)

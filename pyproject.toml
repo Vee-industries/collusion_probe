@@ -23,6 +23,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=9"]
 api = ["anthropic>=1.15"]
+cloud = ["modal>=1.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

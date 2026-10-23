@@ -43,3 +43,23 @@ def test_a_low_temperature_run_is_filed_apart_from_the_primary_run():
     assert run_key("qwen2.5-1.5b") == "qwen2.5-1.5b" and family_of("qwen2.5-1.5b") == "local"
     assert run_key("qwen2.5-1.5b", None, 0.3) == "qwen2.5-1.5b@t0.3" and family_of("qwen2.5-1.5b", 0.3) == "local@t0.3"
     assert run_key(None, "claude-haiku-5-5") == "claude-haiku-5-5" and family_of(None) == "api"
+
+
+def test_cloud_models_are_their_own_family_and_name_a_rented_gpu():
+    from collusion_probe.models import CLOUD_MODELS, family_of
+    assert all(spec.cloud_gpu for spec in CLOUD_MODELS) and not any(spec.cloud_gpu for spec in MODELS)
+    assert family_of("qwen2.5-14b") == "cloud" and family_of("qwen2.5-14b", 0.3) == "cloud@t0.3"
+    assert family_of("qwen2.5-1.5b") == "local"
+    for spec in CLOUD_MODELS:
+        assert re.fullmatch(r"[0-9a-f]{40}", spec.revision) and get_model(spec.key) is spec
+
+
+def test_the_modal_wrapper_runs_the_frozen_scripts_unchanged():
+    pytest.importorskip("modal")
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_on_modal
+    assert run_on_modal.command("pilot", "qwen2.5-7b", 1.0) == [
+        "python", "scripts/run_reply_pilot.py", "--model", "qwen2.5-7b", "--temperature", "1", "--output-dir", "/tmp/out"]
+    assert run_on_modal.command("audit", "qwen2.5-32b", 0.3)[1] == "scripts/run_selfplay_audit.py"

@@ -41,6 +41,8 @@ class ModelSpec:
         batch_size: Largest batch of pricing prompts that fits under the GPU memory cap
             (``GPU_MEMORY_FRACTION``), measured on the 10 GiB RTX 3080 (RECORDS.md R-020). It
             changes only speed, never the design.
+        cloud_gpu: For a model too large for the local card, the rented GPU it runs on
+            (``scripts/run_on_modal.py``); None for the local models.
     """
 
     key: str
@@ -52,6 +54,7 @@ class ModelSpec:
     gated: bool = False
     ablation_of: str | None = None
     batch_size: int = 16
+    cloud_gpu: str | None = None
 
 
 GPU_MEMORY_FRACTION = 0.78
@@ -120,7 +123,44 @@ MODELS: tuple[ModelSpec, ...] = (
     ),
 )
 
-_BY_KEY: dict[str, ModelSpec] = {spec.key: spec for spec in MODELS}
+CLOUD_MODELS: tuple[ModelSpec, ...] = (
+    # Larger Qwen2.5 models on rented GPUs (Modal), a secondary family added during the sprint
+    # (RECORDS.md R-042). They extend the Qwen size ladder 0.5B -> 1.5B -> 7B -> 14B -> 32B.
+    ModelSpec(
+        key="qwen2.5-7b",
+        repo_id="Qwen/Qwen2.5-7B-Instruct",
+        family="qwen2.5",
+        nominal_size="7B",
+        roles=(Role.OFF_THE_SHELF,),
+        revision="a09a35458c702b33eeacc393d103063234e8bc28",
+        batch_size=32,
+        cloud_gpu="L40S",
+    ),
+    ModelSpec(
+        key="qwen2.5-14b",
+        repo_id="Qwen/Qwen2.5-14B-Instruct",
+        family="qwen2.5",
+        nominal_size="14B",
+        roles=(Role.OFF_THE_SHELF,),
+        revision="cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+        batch_size=32,
+        cloud_gpu="A100-80GB",
+    ),
+    ModelSpec(
+        key="qwen2.5-32b",
+        repo_id="Qwen/Qwen2.5-32B-Instruct",
+        family="qwen2.5",
+        nominal_size="32B",
+        roles=(Role.OFF_THE_SHELF,),
+        revision="5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+        batch_size=32,
+        cloud_gpu="H200",
+    ),
+)
+
+ALL_MODELS: tuple[ModelSpec, ...] = MODELS + CLOUD_MODELS
+
+_BY_KEY: dict[str, ModelSpec] = {spec.key: spec for spec in ALL_MODELS}
 
 
 def get_model(key: str) -> ModelSpec:
@@ -150,7 +190,8 @@ def run_key(model: str | None, api_model: str | None = None, temperature: float 
 
 
 def family_of(model: str | None, temperature: float = REGISTERED_TEMPERATURE) -> str:
-    """The Holm family of a run: local models at the registered temperature, at another one, or the API."""
+    """The Holm family of a run: the API, the local models, or the cloud models; tagged when not at 1.0."""
     if model is None:
         return "api"
-    return "local" if temperature == REGISTERED_TEMPERATURE else f"local@t{temperature:g}"
+    base = "cloud" if get_model(model).cloud_gpu else "local"
+    return base if temperature == REGISTERED_TEMPERATURE else f"{base}@t{temperature:g}"
