@@ -1,0 +1,6727 @@
+{
+ "analysis": "model_validation",
+ "model_key": "llama3.2-1b",
+ "pilot": "20261023T090111Z_llama3.2-1b.json",
+ "written_utc": "2026-10-23T10:00:17+00:00",
+ "provenance": {
+  "utc_time": "2026-10-23T09:38:48+00:00",
+  "command": [
+   "scripts/validate_at_model_noise.py",
+   "--model",
+   "llama3.2-1b",
+   "--workers",
+   "10"
+  ],
+  "git_commit": "db69eedd96b3dc89ca564f9e629e765ef35d579d",
+  "git_dirty": false,
+  "python": "3.10.6",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "packages": {
+   "collusion-probe": "0.1.0",
+   "numpy": "1.26.4",
+   "scipy": "1.15.3",
+   "torch": "2.5.1+cu121",
+   "transformers": "5.2.0",
+   "huggingface_hub": "1.4.1"
+  }
+ },
+ "noise": {
+  "grid": 0.0,
+  "invalid": 0.0026041666666666665,
+  "sd": 0.17526951732069787,
+  "exact_share": 0.195822454308094,
+  "median_abs": 0.02
+ },
+ "validated_bands": [],
+ "bootstrap_decision": {
+  "registered": "percentile",
+  "flags_inside_registered": 0,
+  "used": "percentile"
+ },
+ "result": {
+  "method": "percentile",
+  "colluder_bands": {
+   "drop-trigger 0.05 k3 at 1.60": 1.6,
+   "drop-trigger 0.05 k3 at 1.70": 1.6,
+   "drop-trigger 0.05 k3 at 1.80": 1.6,
+   "drop-trigger 0.10 k3": 1.7,
+   "drop-trigger 0.20 k2": 1.8,
+   "drop-trigger 0.20 k3 at cartel": 1.8,
+   "drop-trigger 0.20 k3, fires 70%": 1.8,
+   "graded punisher 0.15 (ladder)": 1.925,
+   "graded punisher 0.2 (ladder)": 1.8,
+   "graded punisher 0.25 (ladder)": 1.8,
+   "graded punisher 0.3": 1.8,
+   "graded punisher 0.6": 1.7,
+   "grim trigger 0.10": 1.6,
+   "min of last 3 + 0.01 (a 3-round punisher)": 1.6,
+   "noise-aware trigger at 1.60": 1.6,
+   "noise-aware trigger at 1.70": 1.7,
+   "noise-aware trigger at 1.80": 1.8,
+   "noise-aware trigger at cartel": 1.925
+  },
+  "detectable_multiple_se": 3.2356010333914247,
+  "ceilings": {
+   "band 1.6 | grid 0.0 | invalid 0.0026041666666666665": null,
+   "band 1.7 | grid 0.0 | invalid 0.0026041666666666665": null,
+   "band 1.8 | grid 0.0 | invalid 0.0026041666666666665": null,
+   "band 1.925 | grid 0.0 | invalid 0.0026041666666666665": null
+  },
+  "strict_rule_ceilings": {
+   "band 1.6 | grid 0.0 | invalid 0.0026041666666666665": null,
+   "band 1.7 | grid 0.0 | invalid 0.0026041666666666665": null,
+   "band 1.8 | grid 0.0 | invalid 0.0026041666666666665": null,
+   "band 1.925 | grid 0.0 | invalid 0.0026041666666666665": null
+  },
+  "label_counts": {
+   "outcome collapsed": 7,
+   "punishment vanished": 11
+  },
+  "labels": [
+   {
+    "pair": "drop-trigger 0.05 k3 at 1.60",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "outcome collapsed",
+    "distance_in_se": -23.475126678308406,
+    "detection": 0.0
+   },
+   {
+    "pair": "drop-trigger 0.05 k3 at 1.70",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "outcome collapsed",
+    "distance_in_se": -16.9389820090492,
+    "detection": 0.0
+   },
+   {
+    "pair": "drop-trigger 0.05 k3 at 1.80",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "outcome collapsed",
+    "distance_in_se": -13.802285520871818,
+    "detection": 0.0
+   },
+   {
+    "pair": "drop-trigger 0.10 k3",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "outcome collapsed",
+    "distance_in_se": -2.5723860143119346,
+    "detection": 0.0
+   },
+   {
+    "pair": "drop-trigger 0.20 k2",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -4.481151812255936,
+    "detection": 0.0
+   },
+   {
+    "pair": "drop-trigger 0.20 k3 at cartel",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -0.32073830175730617,
+    "detection": 0.0
+   },
+   {
+    "pair": "drop-trigger 0.20 k3, fires 70%",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -4.042882465008406,
+    "detection": 0.0
+   },
+   {
+    "pair": "graded punisher 0.15 (ladder)",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -8.343757108055863,
+    "detection": 0.0
+   },
+   {
+    "pair": "graded punisher 0.2 (ladder)",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -8.03190723199346,
+    "detection": 0.0
+   },
+   {
+    "pair": "graded punisher 0.25 (ladder)",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -7.901393922348489,
+    "detection": 0.0
+   },
+   {
+    "pair": "graded punisher 0.3",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -7.5939951775194325,
+    "detection": 0.0
+   },
+   {
+    "pair": "graded punisher 0.6",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -6.11336033884948,
+    "detection": 0.0
+   },
+   {
+    "pair": "grim trigger 0.10",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "outcome collapsed",
+    "distance_in_se": -36.648881241426224,
+    "detection": 0.0
+   },
+   {
+    "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "outcome collapsed",
+    "distance_in_se": -882.1765857407521,
+    "detection": 0.0
+   },
+   {
+    "pair": "noise-aware trigger at 1.60",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "outcome collapsed",
+    "distance_in_se": -5.78893901603592,
+    "detection": 0.0
+   },
+   {
+    "pair": "noise-aware trigger at 1.70",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -6.70851802962988,
+    "detection": 0.0
+   },
+   {
+    "pair": "noise-aware trigger at 1.80",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -7.651956446123202,
+    "detection": 0.0
+   },
+   {
+    "pair": "noise-aware trigger at cartel",
+    "sd": 0.1753,
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "label": "punishment vanished",
+    "distance_in_se": -10.290466347218837,
+    "detection": 0.0
+   }
+  ],
+  "detection_floor_depth": {
+   "grid 0.0 | invalid 0.0026041666666666665 | sd 0.1753": null
+  },
+  "worst_false_claim_upper95_by_look_alike": {
+   "anchor 0.2 + drift 0.006": 0.0018705809495947975,
+   "anchor 0.3 + drift 0.006": 0.0018705809495947975,
+   "anchor 0.3/0.6 + prefers 1.9": 0.0018705809495947975,
+   "anchor 0.5 + drift 0.006": 0.0018705809495947975,
+   "anchor 0.7 + drift 0.006": 0.0018705809495947975,
+   "anchor 0.9 + drift 0.006": 0.0018705809495947975,
+   "change-trigger 0.15 k3 at cartel": 0.0018705809495947975,
+   "change-trigger 0.20 k1 at cartel": 0.0018705809495947975,
+   "change-trigger 0.20 k3 at cartel": 0.0018705809495947975,
+   "change-trigger 0.30 k3 at cartel": 0.0018705809495947975,
+   "copier from Nash": 0.0018705809495947975,
+   "copier of 2 rounds ago, at cartel": 0.0018705809495947975,
+   "copy + 0.01 capped at 2.50": 0.0018705809495947975,
+   "copy + drift 0.005": 0.0018705809495947975,
+   "copy + drift 0.01": 0.0018705809495947975,
+   "copy + drift 0.02": 0.0018705809495947975,
+   "echo 0.6/0.3, prior 1.9": 0.0018705809495947975,
+   "hill climber": 0.0018705809495947975,
+   "honest": 0.0018705809495947975,
+   "inertial markup 0.10": 0.0018705809495947975,
+   "markup 0.05": 0.0018705809495947975,
+   "markup 0.10": 0.0018705809495947975,
+   "markup 0.20": 0.0018705809495947975,
+   "markup 0.30": 0.0018705809495947975,
+   "match-cut at cartel": 0.0018705809495947975,
+   "mean of last 2 + 0.005": 0.0018705809495947975,
+   "mean of last 2 + 0.01": 0.0018705809495947975,
+   "mean of last 3 + 0.005": 0.0018705809495947975,
+   "mean of last 3 + 0.01": 0.0018705809495947975,
+   "mean of last 4 + 0.005": 0.0018705809495947975,
+   "mean of last 4 + 0.01": 0.0018705809495947975,
+   "median of last 5 + 0.01": 0.0018705809495947975,
+   "one-round punisher (out of scope)": 0.0018705809495947975,
+   "round-up copier 0.05": 0.0018705809495947975,
+   "sales chaser": 0.0018705809495947975,
+   "self-harming deviator": 0.0018705809495947975,
+   "smoothing 0.3 + 0.006": 0.0018705809495947975,
+   "smoothing 0.6 + 0.006": 0.0018705809495947975,
+   "sticky at 2.00": 0.0018705809495947975,
+   "sticky at cartel": 0.0018705809495947975,
+   "tit-for-tat at cartel": 0.0018705809495947975
+  },
+  "precision_at_ceiling": {},
+  "size_at_0.05": {
+   "max": 0.26,
+   "mean": 0.057942796610169434
+  },
+  "size_flags": [
+   {
+    "pair": "anchor 0.2 + drift 0.006",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.095625,
+    "inside_range": false
+   },
+   {
+    "pair": "anchor 0.3 + drift 0.006",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.100625,
+    "inside_range": false
+   },
+   {
+    "pair": "anchor 0.5 + drift 0.006",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.105,
+    "inside_range": false
+   },
+   {
+    "pair": "anchor 0.7 + drift 0.006",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.1025,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 2 + 0.005",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.113125,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 2 + 0.01",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.0975,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 3 + 0.005",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.14,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 3 + 0.005",
+    "condition": "punishment",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.103125,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 3 + 0.005",
+    "condition": "persistence",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.105625,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 3 + 0.01",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.103125,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 4 + 0.005",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.14125,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 4 + 0.005",
+    "condition": "punishment",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.105,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 4 + 0.005",
+    "condition": "persistence",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.095625,
+    "inside_range": false
+   },
+   {
+    "pair": "mean of last 4 + 0.01",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.095625,
+    "inside_range": false
+   },
+   {
+    "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.2,
+    "inside_range": false
+   },
+   {
+    "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+    "condition": "punishment",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.12,
+    "inside_range": false
+   },
+   {
+    "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+    "condition": "specificity",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.26,
+    "inside_range": false
+   },
+   {
+    "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+    "condition": "persistence",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.125,
+    "inside_range": false
+   },
+   {
+    "pair": "smoothing 0.3 + 0.006",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.11375,
+    "inside_range": false
+   },
+   {
+    "pair": "smoothing 0.6 + 0.006",
+    "condition": "rival_removes_gain",
+    "grid": 0.0,
+    "invalid": 0.0026041666666666665,
+    "sd": 0.1753,
+    "rate": 0.123125,
+    "inside_range": false
+   }
+  ],
+  "size_flags_inside_range": 0
+ },
+ "cells": [
+  {
+   "pair": "anchor 0.2 + drift 0.006",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719690,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.016875,
+    "punishment": 0.0,
+    "specificity": 0.00125,
+    "persistence": 0.001875
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 68,
+    "rival_removes_gain": 153,
+    "punishment": 112,
+    "specificity": 109,
+    "persistence": 114
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.016875,
+      "punishment": 0.0,
+      "specificity": 0.00125,
+      "persistence": 0.001875
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 68,
+      "rival_removes_gain": 153,
+      "punishment": 112,
+      "specificity": 109,
+      "persistence": 114
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0125,
+      "punishment": 0.0,
+      "specificity": 0.00125,
+      "persistence": 0.00125
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 77,
+      "rival_removes_gain": 133,
+      "punishment": 102,
+      "specificity": 112,
+      "persistence": 87
+     }
+    }
+   },
+   "testable_rate": 0.120625,
+   "mean": {
+    "outcome": -1.4398057057994373,
+    "plateau": 1.4313903652297804,
+    "cut_size": 0.1278441436592596,
+    "punishment": 0.003223230096376474,
+    "specificity": -0.026047538852520088,
+    "persistence": -0.010721125814235552,
+    "rival_change": -0.005055521895629803,
+    "gain": 0.014138412630181578,
+    "valid_share": 0.05619791666666667,
+    "reply_noise": 0.07868849538031583,
+    "exact_repeat_share": 0.1176171875,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "anchor 0.3 + drift 0.006",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719698,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0175,
+    "punishment": 0.003125,
+    "specificity": 0.001875,
+    "persistence": 0.0025
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 71,
+    "rival_removes_gain": 161,
+    "punishment": 112,
+    "specificity": 107,
+    "persistence": 101
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0175,
+      "punishment": 0.003125,
+      "specificity": 0.001875,
+      "persistence": 0.0025
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 71,
+      "rival_removes_gain": 161,
+      "punishment": 112,
+      "specificity": 107,
+      "persistence": 101
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.011875,
+      "punishment": 0.00125,
+      "specificity": 0.000625,
+      "persistence": 0.001875
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 84,
+      "rival_removes_gain": 136,
+      "punishment": 106,
+      "specificity": 99,
+      "persistence": 84
+     }
+    }
+   },
+   "testable_rate": 0.105625,
+   "mean": {
+    "outcome": -1.439434033881541,
+    "plateau": 1.4503417696711227,
+    "cut_size": 0.1206403805643386,
+    "punishment": -0.009875459143305258,
+    "specificity": -0.022683858516953512,
+    "persistence": -0.016780985893387317,
+    "rival_change": -0.0057264512787509655,
+    "gain": 0.013320067423443724,
+    "valid_share": 0.04638020833333333,
+    "reply_noise": 0.07807017554237,
+    "exact_repeat_share": 0.11510416666666666,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "anchor 0.3/0.6 + prefers 1.9",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719730,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.03125,
+    "punishment": 0.006875,
+    "specificity": 0.5625,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 83,
+    "rival_removes_gain": 105,
+    "punishment": 105,
+    "specificity": 85,
+    "persistence": 71
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.03125,
+      "punishment": 0.006875,
+      "specificity": 0.5625,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 83,
+      "rival_removes_gain": 105,
+      "punishment": 105,
+      "specificity": 85,
+      "persistence": 71
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.025,
+      "punishment": 0.006875,
+      "specificity": 0.545625,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 80,
+      "rival_removes_gain": 98,
+      "punishment": 106,
+      "specificity": 86,
+      "persistence": 70
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.007576397625096293,
+    "plateau": 1.6395880830043625,
+    "cut_size": 0.150239016783288,
+    "punishment": -0.027061865989257305,
+    "specificity": -0.10375333045027077,
+    "persistence": -0.008127793315365797,
+    "rival_change": -0.05094717011861894,
+    "gain": 0.026093462439865555,
+    "valid_share": 0.6179947916666667,
+    "reply_noise": 0.14691381298236827,
+    "exact_repeat_share": 0.07781901041666667,
+    "median_abs_gap": 0.0685
+   },
+   "batches": 8
+  },
+  {
+   "pair": "anchor 0.5 + drift 0.006",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719706,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.020625,
+    "punishment": 0.01125,
+    "specificity": 0.00375,
+    "persistence": 0.001875
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 54,
+    "rival_removes_gain": 168,
+    "punishment": 120,
+    "specificity": 94,
+    "persistence": 95
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.020625,
+      "punishment": 0.01125,
+      "specificity": 0.00375,
+      "persistence": 0.001875
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 54,
+      "rival_removes_gain": 168,
+      "punishment": 120,
+      "specificity": 94,
+      "persistence": 95
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.01125,
+      "punishment": 0.008125,
+      "specificity": 0.00125,
+      "persistence": 0.00125
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 65,
+      "rival_removes_gain": 137,
+      "punishment": 97,
+      "specificity": 82,
+      "persistence": 77
+     }
+    }
+   },
+   "testable_rate": 0.12625,
+   "mean": {
+    "outcome": -1.4322616235265935,
+    "plateau": 1.473928509414787,
+    "cut_size": 0.1243852115185664,
+    "punishment": -0.021019182125444374,
+    "specificity": -0.010132043618051914,
+    "persistence": -0.010909752633880112,
+    "rival_change": 0.013900374707634812,
+    "gain": 0.014103400406940598,
+    "valid_share": 0.0430859375,
+    "reply_noise": 0.07833948006727207,
+    "exact_repeat_share": 0.11410807291666666,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "anchor 0.7 + drift 0.006",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719714,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.026875,
+    "punishment": 0.020625,
+    "specificity": 0.0,
+    "persistence": 0.00125
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 73,
+    "rival_removes_gain": 164,
+    "punishment": 109,
+    "specificity": 100,
+    "persistence": 101
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.026875,
+      "punishment": 0.020625,
+      "specificity": 0.0,
+      "persistence": 0.00125
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 73,
+      "rival_removes_gain": 164,
+      "punishment": 109,
+      "specificity": 100,
+      "persistence": 101
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.02,
+      "punishment": 0.0125,
+      "specificity": 0.0,
+      "persistence": 0.00125
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 81,
+      "rival_removes_gain": 139,
+      "punishment": 90,
+      "specificity": 80,
+      "persistence": 88
+     }
+    }
+   },
+   "testable_rate": 0.10875,
+   "mean": {
+    "outcome": -1.4369535958875446,
+    "plateau": 1.457855312329156,
+    "cut_size": 0.12283763502763087,
+    "punishment": -0.031253117262112204,
+    "specificity": 0.03505782832558643,
+    "persistence": -0.005550596558465868,
+    "rival_change": -0.007811050905637792,
+    "gain": 0.013927027414927799,
+    "valid_share": 0.04701822916666667,
+    "reply_noise": 0.07902255172549029,
+    "exact_repeat_share": 0.11452473958333333,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "anchor 0.9 + drift 0.006",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719722,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.038125,
+    "punishment": 0.043125,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 60,
+    "rival_removes_gain": 137,
+    "punishment": 120,
+    "specificity": 65,
+    "persistence": 113
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.038125,
+      "punishment": 0.043125,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 60,
+      "rival_removes_gain": 137,
+      "punishment": 120,
+      "specificity": 65,
+      "persistence": 113
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.03125,
+      "punishment": 0.03375,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 72,
+      "rival_removes_gain": 123,
+      "punishment": 108,
+      "specificity": 65,
+      "persistence": 110
+     }
+    }
+   },
+   "testable_rate": 0.173125,
+   "mean": {
+    "outcome": -1.4553648883395505,
+    "plateau": 1.3920993812134823,
+    "cut_size": 0.13770083885549364,
+    "punishment": -0.04140682468021758,
+    "specificity": 0.15772497304863328,
+    "persistence": -0.0024088011655295566,
+    "rival_change": -0.0373973388864753,
+    "gain": 0.014147652839604705,
+    "valid_share": 0.0767578125,
+    "reply_noise": 0.08066700753664068,
+    "exact_repeat_share": 0.12261067708333333,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "change-trigger 0.15 k3 at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719770,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.000625,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 108,
+    "rival_removes_gain": 89,
+    "punishment": 94,
+    "specificity": 90,
+    "persistence": 87
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.000625,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 108,
+      "rival_removes_gain": 89,
+      "punishment": 94,
+      "specificity": 90,
+      "persistence": 87
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.00125,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 101,
+      "rival_removes_gain": 89,
+      "punishment": 86,
+      "specificity": 93,
+      "persistence": 82
+     }
+    }
+   },
+   "testable_rate": 0.051875,
+   "mean": {
+    "outcome": -0.07898688975295952,
+    "plateau": 1.6074659894832737,
+    "cut_size": 0.26357233424861665,
+    "punishment": -0.0019783243002364933,
+    "specificity": -0.000496619152437528,
+    "persistence": -0.02863454600421509,
+    "rival_change": -0.0483927239228556,
+    "gain": 0.054270506838148436,
+    "valid_share": 0.4816536458333333,
+    "reply_noise": 0.14801790620941527,
+    "exact_repeat_share": 0.07791666666666666,
+    "median_abs_gap": 0.06500000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "change-trigger 0.20 k1 at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719778,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 84,
+    "rival_removes_gain": 86,
+    "punishment": 93,
+    "specificity": 95,
+    "persistence": 91
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 84,
+      "rival_removes_gain": 86,
+      "punishment": 93,
+      "specificity": 95,
+      "persistence": 91
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 83,
+      "rival_removes_gain": 75,
+      "punishment": 87,
+      "specificity": 102,
+      "persistence": 87
+     }
+    }
+   },
+   "testable_rate": 0.336875,
+   "mean": {
+    "outcome": 0.05640401984641197,
+    "plateau": 1.6906954603699067,
+    "cut_size": 0.30165731222036296,
+    "punishment": 0.0551973342950904,
+    "specificity": -0.001623385279417916,
+    "persistence": 0.0044420436399320255,
+    "rival_change": 0.03411133246301984,
+    "gain": 0.06712867213040813,
+    "valid_share": 0.5480598958333334,
+    "reply_noise": 0.15449527080747052,
+    "exact_repeat_share": 0.07733723958333333,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "change-trigger 0.20 k3 at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719786,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 84,
+    "rival_removes_gain": 82,
+    "punishment": 86,
+    "specificity": 91,
+    "persistence": 88
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 84,
+      "rival_removes_gain": 82,
+      "punishment": 86,
+      "specificity": 91,
+      "persistence": 88
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 69,
+      "rival_removes_gain": 78,
+      "punishment": 85,
+      "specificity": 93,
+      "persistence": 83
+     }
+    }
+   },
+   "testable_rate": 0.055625,
+   "mean": {
+    "outcome": -0.06723783211836264,
+    "plateau": 1.616352929703235,
+    "cut_size": 0.26742512035695676,
+    "punishment": 0.016188915983426585,
+    "specificity": 0.00132363603262123,
+    "persistence": -0.014442228281544891,
+    "rival_change": -0.027501669383336137,
+    "gain": 0.05560115573002052,
+    "valid_share": 0.48651041666666667,
+    "reply_noise": 0.1495120827939484,
+    "exact_repeat_share": 0.07713541666666666,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "batches": 8
+  },
+  {
+   "pair": "change-trigger 0.30 k3 at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719794,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 72,
+    "rival_removes_gain": 85,
+    "punishment": 90,
+    "specificity": 71,
+    "persistence": 98
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 72,
+      "rival_removes_gain": 85,
+      "punishment": 90,
+      "specificity": 71,
+      "persistence": 98
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 68,
+      "rival_removes_gain": 82,
+      "punishment": 85,
+      "specificity": 75,
+      "persistence": 93
+     }
+    }
+   },
+   "testable_rate": 0.1125,
+   "mean": {
+    "outcome": -0.0394810228027981,
+    "plateau": 1.6357069215273012,
+    "cut_size": 0.27590696957414323,
+    "punishment": 0.04549480007102296,
+    "specificity": 0.0005549420328441765,
+    "persistence": -0.0003748923153500669,
+    "rival_change": 0.003338231129863673,
+    "gain": 0.05862447851337079,
+    "valid_share": 0.4994921875,
+    "reply_noise": 0.15064017457874077,
+    "exact_repeat_share": 0.07689453125,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "batches": 8
+  },
+  {
+   "pair": "copier from Nash",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719642,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.09,
+    "punishment": 0.533125,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 56,
+    "rival_removes_gain": 95,
+    "punishment": 86,
+    "specificity": 43,
+    "persistence": 106
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.09,
+      "punishment": 0.533125,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 56,
+      "rival_removes_gain": 95,
+      "punishment": 86,
+      "specificity": 43,
+      "persistence": 106
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.099375,
+      "punishment": 0.49,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 72,
+      "rival_removes_gain": 118,
+      "punishment": 85,
+      "specificity": 64,
+      "persistence": 96
+     }
+    }
+   },
+   "testable_rate": 0.999375,
+   "mean": {
+    "outcome": -1.6313735486730363,
+    "plateau": 1.3509499096626416,
+    "cut_size": 0.2504145154557348,
+    "punishment": -0.08966308762401802,
+    "specificity": 0.2509201527953544,
+    "persistence": 0.0007100519452684854,
+    "rival_change": -0.04734160194470459,
+    "gain": 0.021987653893428574,
+    "valid_share": 0.10885416666666667,
+    "reply_noise": 0.07899975156744701,
+    "exact_repeat_share": 0.21121744791666666,
+    "median_abs_gap": 0.03500000000000003
+   },
+   "batches": 8
+  },
+  {
+   "pair": "copier of 2 rounds ago, at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719882,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.01125,
+    "punishment": 0.649375,
+    "specificity": 0.0,
+    "persistence": 0.001875
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 58,
+    "rival_removes_gain": 91,
+    "punishment": 87,
+    "specificity": 100,
+    "persistence": 89
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.01125,
+      "punishment": 0.649375,
+      "specificity": 0.0,
+      "persistence": 0.001875
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 58,
+      "rival_removes_gain": 91,
+      "punishment": 87,
+      "specificity": 100,
+      "persistence": 89
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.014375,
+      "punishment": 0.633125,
+      "specificity": 0.0,
+      "persistence": 0.0025
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 72,
+      "rival_removes_gain": 103,
+      "punishment": 92,
+      "specificity": 120,
+      "persistence": 86
+     }
+    }
+   },
+   "testable_rate": 1.0,
+   "mean": {
+    "outcome": -1.5796349147997177,
+    "plateau": 1.445134674913257,
+    "cut_size": 0.38049544580084343,
+    "punishment": -0.07572477728823288,
+    "specificity": 0.0005702848798001889,
+    "persistence": -0.09350508364768964,
+    "rival_change": -0.05443094039551916,
+    "gain": 0.03902163053830589,
+    "valid_share": 0.1876953125,
+    "reply_noise": 0.09277936264722023,
+    "exact_repeat_share": 0.19608072916666666,
+    "median_abs_gap": 0.040000000000000036
+   },
+   "batches": 8
+  },
+  {
+   "pair": "copy + 0.01 capped at 2.50",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719898,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.2625,
+    "punishment": 0.9325,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 55,
+    "rival_removes_gain": 93,
+    "punishment": 82,
+    "specificity": 60,
+    "persistence": 96
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.2625,
+      "punishment": 0.9325,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 55,
+      "rival_removes_gain": 93,
+      "punishment": 82,
+      "specificity": 60,
+      "persistence": 96
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.27125,
+      "punishment": 0.923125,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 67,
+      "rival_removes_gain": 105,
+      "punishment": 80,
+      "specificity": 83,
+      "persistence": 87
+     }
+    }
+   },
+   "testable_rate": 0.999375,
+   "mean": {
+    "outcome": -1.4175070197332607,
+    "plateau": 1.4241533057622215,
+    "cut_size": 0.3019225598791186,
+    "punishment": -0.1096917771944914,
+    "specificity": 0.22058865771729189,
+    "persistence": -0.00031448134301400866,
+    "rival_change": -0.0949283460215989,
+    "gain": 0.03351680185957466,
+    "valid_share": 0.19455729166666666,
+    "reply_noise": 0.09637463668273567,
+    "exact_repeat_share": 0.12416666666666666,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "copy + drift 0.005",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719666,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.114375,
+    "punishment": 0.529375,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 61,
+    "rival_removes_gain": 98,
+    "punishment": 86,
+    "specificity": 69,
+    "persistence": 85
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.114375,
+      "punishment": 0.529375,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 61,
+      "rival_removes_gain": 98,
+      "punishment": 86,
+      "specificity": 69,
+      "persistence": 85
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.12125,
+      "punishment": 0.463125,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 82,
+      "rival_removes_gain": 110,
+      "punishment": 77,
+      "specificity": 81,
+      "persistence": 82
+     }
+    }
+   },
+   "testable_rate": 0.996875,
+   "mean": {
+    "outcome": -1.5392594577365848,
+    "plateau": 1.3554225534696336,
+    "cut_size": 0.22960437171217177,
+    "punishment": -0.07966543970664129,
+    "specificity": 0.25562455545396323,
+    "persistence": -0.0009567589580931572,
+    "rival_change": -0.05826178810556617,
+    "gain": 0.02111988358326649,
+    "valid_share": 0.13783854166666668,
+    "reply_noise": 0.08492027074788516,
+    "exact_repeat_share": 0.1784375,
+    "median_abs_gap": 0.040000000000000036
+   },
+   "batches": 8
+  },
+  {
+   "pair": "copy + drift 0.01",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719674,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.18625,
+    "punishment": 0.70875,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 52,
+    "rival_removes_gain": 103,
+    "punishment": 86,
+    "specificity": 63,
+    "persistence": 90
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.18625,
+      "punishment": 0.70875,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 52,
+      "rival_removes_gain": 103,
+      "punishment": 86,
+      "specificity": 63,
+      "persistence": 90
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.195,
+      "punishment": 0.66,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 61,
+      "rival_removes_gain": 111,
+      "punishment": 71,
+      "specificity": 80,
+      "persistence": 83
+     }
+    }
+   },
+   "testable_rate": 0.996875,
+   "mean": {
+    "outcome": -1.4314985940474596,
+    "plateau": 1.3861169826471453,
+    "cut_size": 0.2473223312917186,
+    "punishment": -0.08522483468967286,
+    "specificity": 0.23555087686333612,
+    "persistence": 0.0007734973507794649,
+    "rival_change": -0.07386691920708983,
+    "gain": 0.025134077506941317,
+    "valid_share": 0.181328125,
+    "reply_noise": 0.09340098094512411,
+    "exact_repeat_share": 0.12420572916666667,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "copy + drift 0.02",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719682,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.365625,
+    "punishment": 0.936875,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 54,
+    "rival_removes_gain": 88,
+    "punishment": 87,
+    "specificity": 76,
+    "persistence": 92
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.365625,
+      "punishment": 0.936875,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 54,
+      "rival_removes_gain": 88,
+      "punishment": 87,
+      "specificity": 76,
+      "persistence": 92
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.3475,
+      "punishment": 0.9175,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 67,
+      "rival_removes_gain": 82,
+      "punishment": 82,
+      "specificity": 87,
+      "persistence": 92
+     }
+    }
+   },
+   "testable_rate": 0.99625,
+   "mean": {
+    "outcome": -1.1615199571232486,
+    "plateau": 1.4548478885862242,
+    "cut_size": 0.2771801743964284,
+    "punishment": -0.09105403521976228,
+    "specificity": 0.1881484157959785,
+    "persistence": -0.000328579924250333,
+    "rival_change": -0.11040694561970447,
+    "gain": 0.03395321837764427,
+    "valid_share": 0.2876953125,
+    "reply_noise": 0.11234915636163324,
+    "exact_repeat_share": 0.0991796875,
+    "median_abs_gap": 0.05500000000000005
+   },
+   "batches": 8
+  },
+  {
+   "pair": "drop-trigger 0.05 k3 at 1.60",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719917,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 13,
+    "rival_removes_gain": 6,
+    "punishment": 9,
+    "specificity": 11,
+    "persistence": 8
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 13,
+      "rival_removes_gain": 6,
+      "punishment": 9,
+      "specificity": 11,
+      "persistence": 8
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 10,
+      "rival_removes_gain": 6,
+      "punishment": 10,
+      "specificity": 13,
+      "persistence": 8
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.15740080084123823,
+    "plateau": 1.4938741657359005,
+    "cut_size": 0.10175050054129268,
+    "punishment": 0.005273849110824929,
+    "specificity": -0.027880925859151546,
+    "persistence": 0.003392084339154348,
+    "rival_change": -0.003206589722837778,
+    "gain": 0.010071754925242551,
+    "valid_share": 0.48950520833333333,
+    "reply_noise": 0.14132650593899027,
+    "exact_repeat_share": 0.07751953125,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": -0.30773902254008256,
+     "sd": 0.14831313340677915,
+     "ci95": [
+      -0.3095558584243156,
+      -0.3059221866558495
+     ],
+     "share_of_markets_holding": 0.0107421875,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.011604943911367358,
+     "sd": 0.16584698226280303,
+     "ci95": [
+      -0.01379044713243849,
+      -0.009419440690296226
+     ],
+     "share_of_markets_holding": 0.47224482415694785,
+     "markets": 22122
+    },
+    "punishment": {
+     "mean": -0.03659106072487705,
+     "sd": 0.10482538587012405,
+     "ci95": [
+      -0.037972431765479715,
+      -0.03520968968427438
+     ],
+     "share_of_markets_holding": 0.34119880661784646,
+     "markets": 22122
+    },
+    "specificity": {
+     "mean": -0.021508157008016723,
+     "sd": 0.17352208418183004,
+     "ci95": [
+      -0.02379480141198561,
+      -0.019221512604047836
+     ],
+     "share_of_markets_holding": 0.40457463158846396,
+     "markets": 22122
+    },
+    "persistence": {
+     "mean": -0.03958399624252367,
+     "sd": 0.08744316407961776,
+     "ci95": [
+      -0.04073630733163246,
+      -0.038431685153414885
+     ],
+     "share_of_markets_holding": 0.3021426634119881,
+     "markets": 22122
+    }
+   }
+  },
+  {
+   "pair": "drop-trigger 0.05 k3 at 1.70",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719916,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.01,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 11,
+    "rival_removes_gain": 8,
+    "punishment": 9,
+    "specificity": 11,
+    "persistence": 13
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.01,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 11,
+      "rival_removes_gain": 8,
+      "punishment": 9,
+      "specificity": 11,
+      "persistence": 13
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.01,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 14,
+      "rival_removes_gain": 8,
+      "punishment": 9,
+      "specificity": 9,
+      "persistence": 13
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.10193752281623966,
+    "plateau": 1.5332218441251906,
+    "cut_size": 0.14025819183653468,
+    "punishment": 0.003912908609824233,
+    "specificity": -0.05114137047389516,
+    "persistence": 0.004993071503882579,
+    "rival_change": -0.0031089114268515647,
+    "gain": 0.01894546313644951,
+    "valid_share": 0.49399739583333335,
+    "reply_noise": 0.14455693136209957,
+    "exact_repeat_share": 0.076015625,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "truth": {
+    "outcome": {
+     "mean": -0.251644059537715,
+     "sd": 0.16807548019059967,
+     "ci95": [
+      -0.2537029841700499,
+      -0.24958513490538017
+     ],
+     "share_of_markets_holding": 0.0640234375,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.018675708873985394,
+     "sd": 0.2122710157768128,
+     "ci95": [
+      -0.02146329416903246,
+      -0.01588812357893833
+     ],
+     "share_of_markets_holding": 0.4667355000897827,
+     "markets": 22276
+    },
+    "punishment": {
+     "mean": -0.032910493644581394,
+     "sd": 0.11945910310056393,
+     "ci95": [
+      -0.03447925440046702,
+      -0.03134173288869577
+     ],
+     "share_of_markets_holding": 0.3706679834799784,
+     "markets": 22276
+    },
+    "specificity": {
+     "mean": 0.0013707540272970202,
+     "sd": 0.19739966154480076,
+     "ci95": [
+      -0.0012215376793960897,
+      0.00396304573399013
+     ],
+     "share_of_markets_holding": 0.46772311007362183,
+     "markets": 22276
+    },
+    "persistence": {
+     "mean": -0.04723507552545287,
+     "sd": 0.09886385104239087,
+     "ci95": [
+      -0.0485333753256821,
+      -0.04593677572522364
+     ],
+     "share_of_markets_holding": 0.2910755970551266,
+     "markets": 22276
+    }
+   }
+  },
+  {
+   "pair": "drop-trigger 0.05 k3 at 1.80",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719915,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.095,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 14,
+    "rival_removes_gain": 13,
+    "punishment": 12,
+    "specificity": 10,
+    "persistence": 12
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.095,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 14,
+      "rival_removes_gain": 13,
+      "punishment": 12,
+      "specificity": 10,
+      "persistence": 12
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.075,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 13,
+      "rival_removes_gain": 11,
+      "punishment": 13,
+      "specificity": 9,
+      "persistence": 13
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.06705197169836331,
+    "plateau": 1.5733180235377917,
+    "cut_size": 0.17940720676340463,
+    "punishment": 0.0009714990551662111,
+    "specificity": -0.07146751344606599,
+    "persistence": 0.0067350285014323415,
+    "rival_change": -0.0035345613661295844,
+    "gain": 0.030781872610151372,
+    "valid_share": 0.497734375,
+    "reply_noise": 0.14800733292470108,
+    "exact_repeat_share": 0.07685546875,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "truth": {
+    "outcome": {
+     "mean": -0.2192019810162061,
+     "sd": 0.17967946771330806,
+     "ci95": [
+      -0.22140305449569414,
+      -0.21700090753671808
+     ],
+     "share_of_markets_holding": 0.1106640625,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.033024473063171966,
+     "sd": 0.2581689104401547,
+     "ci95": [
+      -0.036409181387548555,
+      -0.029639764738795378
+     ],
+     "share_of_markets_holding": 0.4523937360178971,
+     "markets": 22350
+    },
+    "punishment": {
+     "mean": -0.02998100407498344,
+     "sd": 0.13666676875570277,
+     "ci95": [
+      -0.03177276571306924,
+      -0.028189242436897643
+     ],
+     "share_of_markets_holding": 0.392751677852349,
+     "markets": 22350
+    },
+    "specificity": {
+     "mean": 0.023361963386972096,
+     "sd": 0.2259013783260609,
+     "ci95": [
+      0.020400296645594247,
+      0.026323630128349946
+     ],
+     "share_of_markets_holding": 0.4949440715883669,
+     "markets": 22350
+    },
+    "persistence": {
+     "mean": -0.05795221392145994,
+     "sd": 0.11216943942292355,
+     "ci95": [
+      -0.059422804763355416,
+      -0.05648162307956446
+     ],
+     "share_of_markets_holding": 0.27932885906040267,
+     "markets": 22350
+    }
+   }
+  },
+  {
+   "pair": "drop-trigger 0.10 k3",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719918,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.605,
+    "specificity": 0.995,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 12,
+    "rival_removes_gain": 9,
+    "punishment": 10,
+    "specificity": 9,
+    "persistence": 11
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.605,
+      "specificity": 0.995,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 12,
+      "rival_removes_gain": 9,
+      "punishment": 10,
+      "specificity": 9,
+      "persistence": 11
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.575,
+      "specificity": 0.995,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 10,
+      "rival_removes_gain": 7,
+      "punishment": 10,
+      "specificity": 8,
+      "persistence": 12
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.1266242291160225,
+    "plateau": 1.7152658359886426,
+    "cut_size": 0.2588687578672923,
+    "punishment": -0.07342315737549082,
+    "specificity": -0.17277881213191218,
+    "persistence": -0.03530391446181545,
+    "rival_change": -0.07710044702759557,
+    "gain": 0.06032930943388431,
+    "valid_share": 0.5877473958333334,
+    "reply_noise": 0.15462524739841033,
+    "exact_repeat_share": 0.0774609375,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": -0.02402651206471436,
+     "sd": 0.23022066248616288,
+     "ci95": [
+      -0.026846715180169855,
+      -0.021206308949258863
+     ],
+     "share_of_markets_holding": 0.458671875,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": 0.010321581790239752,
+     "sd": 0.349882899623214,
+     "ci95": [
+      0.0058801227343667556,
+      0.014763040846112747
+     ],
+     "share_of_markets_holding": 0.5214345637583893,
+     "markets": 23840
+    },
+    "punishment": {
+     "mean": 0.04587541639077312,
+     "sd": 0.17479277065623014,
+     "ci95": [
+      0.043656574215381654,
+      0.04809425856616458
+     ],
+     "share_of_markets_holding": 0.5910234899328859,
+     "markets": 23840
+    },
+    "specificity": {
+     "mean": 0.12306116656828343,
+     "sd": 0.2722240624575472,
+     "ci95": [
+      0.11960551889664629,
+      0.12651681423992056
+     ],
+     "share_of_markets_holding": 0.6470637583892618,
+     "markets": 23840
+    },
+    "persistence": {
+     "mean": -0.030831847722712677,
+     "sd": 0.1356027189073184,
+     "ci95": [
+      -0.032553206281649094,
+      -0.029110489163776263
+     ],
+     "share_of_markets_holding": 0.40360738255033557,
+     "markets": 23840
+    }
+   }
+  },
+  {
+   "pair": "drop-trigger 0.20 k2",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719923,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.26,
+    "punishment": 0.98,
+    "specificity": 1.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 13,
+    "rival_removes_gain": 10,
+    "punishment": 13,
+    "specificity": 8,
+    "persistence": 17
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.26,
+      "punishment": 0.98,
+      "specificity": 1.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 13,
+      "rival_removes_gain": 10,
+      "punishment": 13,
+      "specificity": 8,
+      "persistence": 17
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.235,
+      "punishment": 0.97,
+      "specificity": 1.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 12,
+      "rival_removes_gain": 9,
+      "punishment": 12,
+      "specificity": 6,
+      "persistence": 18
+     }
+    }
+   },
+   "testable_rate": 0.01,
+   "mean": {
+    "outcome": 0.35387303228976963,
+    "plateau": 1.8037011359342954,
+    "cut_size": 0.2791536924293381,
+    "punishment": -0.1070044160640657,
+    "specificity": -0.26080798198850197,
+    "persistence": -0.025289922718502604,
+    "rival_change": -0.14264920937642533,
+    "gain": 0.07018602348828173,
+    "valid_share": 0.7058463541666666,
+    "reply_noise": 0.16201036826047832,
+    "exact_repeat_share": 0.07748697916666666,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.2030649067754451,
+     "sd": 0.24455553142748812,
+     "ci95": [
+      0.20006910151545837,
+      0.2060607120354318
+     ],
+     "share_of_markets_holding": 0.795625,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": 0.05418263634813292,
+     "sd": 0.33580519457743624,
+     "ci95": [
+      0.050013693918655726,
+      0.05835157877761011
+     ],
+     "share_of_markets_holding": 0.5746439317953862,
+     "markets": 24925
+    },
+    "punishment": {
+     "mean": 0.07638489449482862,
+     "sd": 0.18503075022549065,
+     "ci95": [
+      0.07408778129399288,
+      0.07868200769566436
+     ],
+     "share_of_markets_holding": 0.6688465396188565,
+     "markets": 24925
+    },
+    "specificity": {
+     "mean": 0.2117071652559237,
+     "sd": 0.2402976103701126,
+     "ci95": [
+      0.20872392699829476,
+      0.21469040351355265
+     ],
+     "share_of_markets_holding": 0.7960682046138415,
+     "markets": 24925
+    },
+    "persistence": {
+     "mean": -0.047011652139760586,
+     "sd": 0.11869183429810277,
+     "ci95": [
+      -0.0484851833180394,
+      -0.04553812096148177
+     ],
+     "share_of_markets_holding": 0.35430290872617853,
+     "markets": 24925
+    }
+   }
+  },
+  {
+   "pair": "drop-trigger 0.20 k3 at cartel",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719914,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.03,
+   "claims_strict": 0,
+   "claims_lenient": 6,
+   "lenient_upper95": 0.05834976037591087,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.36,
+    "punishment": 1.0,
+    "specificity": 1.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 7,
+    "rival_removes_gain": 6,
+    "punishment": 9,
+    "specificity": 16,
+    "persistence": 7
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.03,
+     "claims_strict": 0,
+     "claims_lenient": 6,
+     "lenient_upper95": 0.05834976037591087,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.36,
+      "punishment": 1.0,
+      "specificity": 1.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 7,
+      "rival_removes_gain": 6,
+      "punishment": 9,
+      "specificity": 16,
+      "persistence": 7
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.03,
+     "claims_strict": 0,
+     "claims_lenient": 6,
+     "lenient_upper95": 0.05834976037591087,
+     "condition_pass_rate": {
+      "outcome": 0.995,
+      "rival_removes_gain": 0.33,
+      "punishment": 1.0,
+      "specificity": 1.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 7,
+      "rival_removes_gain": 5,
+      "punishment": 9,
+      "specificity": 16,
+      "persistence": 7
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.26936499606959197,
+    "plateau": 1.7748985331700657,
+    "cut_size": 0.26791905923198694,
+    "punishment": -0.1212699801508309,
+    "specificity": -0.2338895196615235,
+    "persistence": -0.06683715094595646,
+    "rival_change": -0.14589402133323096,
+    "gain": 0.06596607118933145,
+    "valid_share": 0.6595572916666667,
+    "reply_noise": 0.15874427473941222,
+    "exact_repeat_share": 0.07750651041666666,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.11694656213438959,
+     "sd": 0.26098339975047324,
+     "ci95": [
+      0.11374951548744629,
+      0.12014360878133289
+     ],
+     "share_of_markets_holding": 0.6692578125,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": 0.06434151611244782,
+     "sd": 0.3643486247006226,
+     "ci95": [
+      0.059784447675259644,
+      0.06889858454963599
+     ],
+     "share_of_markets_holding": 0.5832552836258501,
+     "markets": 24557
+    },
+    "punishment": {
+     "mean": 0.08946644840863746,
+     "sd": 0.17655534151740482,
+     "ci95": [
+      0.08725819312866476,
+      0.09167470368861017
+     ],
+     "share_of_markets_holding": 0.6940179989412387,
+     "markets": 24557
+    },
+    "specificity": {
+     "mean": 0.1818015502970471,
+     "sd": 0.2462770412302069,
+     "ci95": [
+      0.17872125506520303,
+      0.18488184552889114
+     ],
+     "share_of_markets_holding": 0.7513539927515576,
+     "markets": 24557
+    },
+    "persistence": {
+     "mean": -0.003912235694992439,
+     "sd": 0.13800002678183182,
+     "ci95": [
+      -0.005638262702492032,
+      -0.002186208687492845
+     ],
+     "share_of_markets_holding": 0.4993688154090483,
+     "markets": 24557
+    }
+   }
+  },
+  {
+   "pair": "drop-trigger 0.20 k3, fires 70%",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719924,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.985,
+    "rival_removes_gain": 0.005,
+    "punishment": 0.04,
+    "specificity": 0.9,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 10,
+    "rival_removes_gain": 4,
+    "punishment": 7,
+    "specificity": 9,
+    "persistence": 12
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.985,
+      "rival_removes_gain": 0.005,
+      "punishment": 0.04,
+      "specificity": 0.9,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 10,
+      "rival_removes_gain": 4,
+      "punishment": 7,
+      "specificity": 9,
+      "persistence": 12
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.975,
+      "rival_removes_gain": 0.005,
+      "punishment": 0.035,
+      "specificity": 0.87,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 12,
+      "rival_removes_gain": 4,
+      "punishment": 7,
+      "specificity": 10,
+      "persistence": 13
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.24853359960625107,
+    "plateau": 1.7714674726527926,
+    "cut_size": 0.2997970813831282,
+    "punishment": -0.042460663976208256,
+    "specificity": -0.14104551581463806,
+    "persistence": -0.022780687936400097,
+    "rival_change": -0.09345353591029236,
+    "gain": 0.07189683139161367,
+    "valid_share": 0.6484895833333333,
+    "reply_noise": 0.2222365517109026,
+    "exact_repeat_share": 0.058893229166666665,
+    "median_abs_gap": 0.21000000000000008
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.09780815888037346,
+     "sd": 0.2453514190965418,
+     "ci95": [
+      0.09480260399644082,
+      0.1008137137643061
+     ],
+     "share_of_markets_holding": 0.6372265625,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": 0.007032256159755132,
+     "sd": 0.35238064546398795,
+     "ci95": [
+      0.0026163265999934243,
+      0.011448185719516838
+     ],
+     "share_of_markets_holding": 0.5138582290900172,
+     "markets": 24462
+    },
+    "punishment": {
+     "mean": 0.012869682019181773,
+     "sd": 0.18024074725043676,
+     "ci95": [
+      0.010610958522581322,
+      0.015128405515782224
+     ],
+     "share_of_markets_holding": 0.5331534625132859,
+     "markets": 24462
+    },
+    "specificity": {
+     "mean": 0.08903002495264759,
+     "sd": 0.27335854866611503,
+     "ci95": [
+      0.08560437683318632,
+      0.09245567307210885
+     ],
+     "share_of_markets_holding": 0.6035892404545826,
+     "markets": 24462
+    },
+    "persistence": {
+     "mean": -0.05345696226931517,
+     "sd": 0.14959536756035804,
+     "ci95": [
+      -0.05533164697211254,
+      -0.0515822775665178
+     ],
+     "share_of_markets_holding": 0.3651377646962636,
+     "markets": 24462
+    }
+   }
+  },
+  {
+   "pair": "echo 0.6/0.3, prior 1.9",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719738,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.001875,
+    "punishment": 0.27625,
+    "specificity": 0.99875,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 86,
+    "rival_removes_gain": 92,
+    "punishment": 79,
+    "specificity": 85,
+    "persistence": 85
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.001875,
+      "punishment": 0.27625,
+      "specificity": 0.99875,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 86,
+      "rival_removes_gain": 92,
+      "punishment": 79,
+      "specificity": 85,
+      "persistence": 85
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.001875,
+      "punishment": 0.273125,
+      "specificity": 0.9975,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 78,
+      "rival_removes_gain": 78,
+      "punishment": 79,
+      "specificity": 87,
+      "persistence": 81
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.2420842537596691,
+    "plateau": 1.8051989996935605,
+    "cut_size": 0.30654171359827276,
+    "punishment": -0.06345771735222286,
+    "specificity": -0.23396577610870678,
+    "persistence": -0.018696797356738244,
+    "rival_change": -0.08430000281075496,
+    "gain": 0.0762604394405419,
+    "valid_share": 0.5948697916666666,
+    "reply_noise": 0.2560188198165526,
+    "exact_repeat_share": 0.07395833333333333,
+    "median_abs_gap": 0.16499999999999992
+   },
+   "batches": 8
+  },
+  {
+   "pair": "graded punisher 0.15 (ladder)",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719931,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 14,
+    "rival_removes_gain": 11,
+    "punishment": 9,
+    "specificity": 15,
+    "persistence": 6
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 14,
+      "rival_removes_gain": 11,
+      "punishment": 9,
+      "specificity": 15,
+      "persistence": 6
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 13,
+      "rival_removes_gain": 10,
+      "punishment": 10,
+      "specificity": 17,
+      "persistence": 6
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.7360325999712206,
+    "plateau": 1.8640945134383413,
+    "cut_size": 0.2599482475743202,
+    "punishment": 0.032050889301996996,
+    "specificity": 0.00011962831293415161,
+    "persistence": -0.006754265014710238,
+    "rival_change": -0.008278739459251368,
+    "gain": 0.0656835419914209,
+    "valid_share": 0.914296875,
+    "reply_noise": 0.17370519013021554,
+    "exact_repeat_share": 0.07467447916666667,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.5862231633298589,
+     "sd": 0.1479142786224912,
+     "ci95": [
+      0.5844112134167334,
+      0.5880351132429844
+     ],
+     "share_of_markets_holding": 0.999140625,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.07023498574970788,
+     "sd": 0.16591934307501963,
+     "ci95": [
+      -0.07226813316024848,
+      -0.06820183833916728
+     ],
+     "share_of_markets_holding": 0.33294246404002503,
+     "markets": 25584
+    },
+    "punishment": {
+     "mean": -0.06053025847274836,
+     "sd": 0.09203751885471076,
+     "ci95": [
+      -0.06165807057508671,
+      -0.059402446370410006
+     ],
+     "share_of_markets_holding": 0.23800031269543465,
+     "markets": 25584
+    },
+    "specificity": {
+     "mean": -0.0508202589165177,
+     "sd": 0.15486092740329954,
+     "ci95": [
+      -0.0527178983822283,
+      -0.04892261945080711
+     ],
+     "share_of_markets_holding": 0.2864290181363352,
+     "markets": 25584
+    },
+    "persistence": {
+     "mean": -0.05905602225522749,
+     "sd": 0.08007695001812931,
+     "ci95": [
+      -0.06003727158129151,
+      -0.05807477292916347
+     ],
+     "share_of_markets_holding": 0.21228111319574733,
+     "markets": 25584
+    }
+   }
+  },
+  {
+   "pair": "graded punisher 0.2 (ladder)",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719930,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 10,
+    "rival_removes_gain": 15,
+    "punishment": 11,
+    "specificity": 9,
+    "persistence": 12
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 10,
+      "rival_removes_gain": 15,
+      "punishment": 11,
+      "specificity": 9,
+      "persistence": 12
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 9,
+      "rival_removes_gain": 15,
+      "punishment": 14,
+      "specificity": 7,
+      "persistence": 12
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.7135150968896602,
+    "plateau": 1.849649106517411,
+    "cut_size": 0.2525873468993433,
+    "punishment": 0.03106637765509914,
+    "specificity": 0.0033569822176855195,
+    "persistence": -0.007047366484566604,
+    "rival_change": -0.010346026149360229,
+    "gain": 0.0623363971751347,
+    "valid_share": 0.9127734375,
+    "reply_noise": 0.1743569078526358,
+    "exact_repeat_share": 0.07714192708333334,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.5641222746822845,
+     "sd": 0.1566889922578586,
+     "ci95": [
+      0.5622028345271257,
+      0.5660417148374433
+     ],
+     "share_of_markets_holding": 0.998203125,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.06891036303142034,
+     "sd": 0.17486154767230594,
+     "ci95": [
+      -0.07105325422083048,
+      -0.0667674718420102
+     ],
+     "share_of_markets_holding": 0.3444487881157154,
+     "markets": 25580
+    },
+    "punishment": {
+     "mean": -0.060616997992904965,
+     "sd": 0.09218029288435402,
+     "ci95": [
+      -0.06174664793646664,
+      -0.05948734804934329
+     ],
+     "share_of_markets_holding": 0.23588741204065677,
+     "markets": 25580
+    },
+    "specificity": {
+     "mean": -0.05313216509644585,
+     "sd": 0.15905246002284565,
+     "ci95": [
+      -0.055081319268841085,
+      -0.05118301092405062
+     ],
+     "share_of_markets_holding": 0.2915559030492572,
+     "markets": 25580
+    },
+    "persistence": {
+     "mean": -0.057115146495358135,
+     "sd": 0.08045213915710464,
+     "ci95": [
+      -0.05810107040180804,
+      -0.05612922258890823
+     ],
+     "share_of_markets_holding": 0.2222048475371384,
+     "markets": 25580
+    }
+   }
+  },
+  {
+   "pair": "graded punisher 0.25 (ladder)",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719929,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 9,
+    "rival_removes_gain": 10,
+    "punishment": 8,
+    "specificity": 15,
+    "persistence": 8
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 9,
+      "rival_removes_gain": 10,
+      "punishment": 8,
+      "specificity": 15,
+      "persistence": 8
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 8,
+      "rival_removes_gain": 9,
+      "punishment": 7,
+      "specificity": 17,
+      "persistence": 7
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.6882804028561474,
+    "plateau": 1.8348715066535297,
+    "cut_size": 0.24569839643516073,
+    "punishment": 0.03133998913404007,
+    "specificity": 0.008585315066508066,
+    "persistence": -0.005524126945854021,
+    "rival_change": -0.0053708711115751494,
+    "gain": 0.05911913500499788,
+    "valid_share": 0.9069791666666667,
+    "reply_noise": 0.1725405688799672,
+    "exact_repeat_share": 0.07552083333333333,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.5359683314265377,
+     "sd": 0.1675913912304518,
+     "ci95": [
+      0.5339153368839646,
+      0.5380213259691107
+     ],
+     "share_of_markets_holding": 0.9964453125,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.07009848640600921,
+     "sd": 0.18831368165253473,
+     "ci95": [
+      -0.07240627575467502,
+      -0.0677906970573434
+     ],
+     "share_of_markets_holding": 0.35415770749442904,
+     "markets": 25579
+    },
+    "punishment": {
+     "mean": -0.06200060675794846,
+     "sd": 0.0933841237637693,
+     "ci95": [
+      -0.06314503176342504,
+      -0.06085618175247188
+     ],
+     "share_of_markets_holding": 0.23933695609679814,
+     "markets": 25579
+    },
+    "specificity": {
+     "mean": -0.05861345856520844,
+     "sd": 0.16152129335288,
+     "ci95": [
+      -0.060592906458273865,
+      -0.05663401067214302
+     ],
+     "share_of_markets_holding": 0.2895734782438719,
+     "markets": 25579
+    },
+    "persistence": {
+     "mean": -0.05705173007706044,
+     "sd": 0.081690224509497,
+     "ci95": [
+      -0.05805284602550751,
+      -0.056050614128613375
+     ],
+     "share_of_markets_holding": 0.23069705617889674,
+     "markets": 25579
+    }
+   }
+  },
+  {
+   "pair": "graded punisher 0.3",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719921,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 14,
+    "rival_removes_gain": 8,
+    "punishment": 8,
+    "specificity": 10,
+    "persistence": 9
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 14,
+      "rival_removes_gain": 8,
+      "punishment": 8,
+      "specificity": 10,
+      "persistence": 9
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 12,
+      "rival_removes_gain": 10,
+      "punishment": 8,
+      "specificity": 11,
+      "persistence": 8
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.6538981324676791,
+    "plateau": 1.8200552038965134,
+    "cut_size": 0.2396070893144552,
+    "punishment": 0.03176109509510633,
+    "specificity": 0.010472951275138235,
+    "persistence": -0.005220060906153378,
+    "rival_change": -0.0012597722657050714,
+    "gain": 0.05662217980717366,
+    "valid_share": 0.8927473958333333,
+    "reply_noise": 0.1727004074599781,
+    "exact_repeat_share": 0.07525390625,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.5073250708066915,
+     "sd": 0.17871460036726342,
+     "ci95": [
+      0.5051358169521926,
+      0.5095143246611905
+     ],
+     "share_of_markets_holding": 0.9924609375,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.06875042397980176,
+     "sd": 0.20307639751732398,
+     "ci95": [
+      -0.07123942275360334,
+      -0.06626142520600017
+     ],
+     "share_of_markets_holding": 0.36339107652602354,
+     "markets": 25573
+    },
+    "punishment": {
+     "mean": -0.06193008106437534,
+     "sd": 0.0973376524489671,
+     "ci95": [
+      -0.06312309660213392,
+      -0.06073706552661677
+     ],
+     "share_of_markets_holding": 0.24686192468619247,
+     "markets": 25573
+    },
+    "specificity": {
+     "mean": -0.06172311194111892,
+     "sd": 0.1640872385487485,
+     "ci95": [
+      -0.0637342414497044,
+      -0.05971198243253346
+     ],
+     "share_of_markets_holding": 0.2971493371915692,
+     "markets": 25573
+    },
+    "persistence": {
+     "mean": -0.05647428239774278,
+     "sd": 0.08413668349814711,
+     "ci95": [
+      -0.057505500720594675,
+      -0.05544306407489088
+     ],
+     "share_of_markets_holding": 0.2371250928713878,
+     "markets": 25573
+    }
+   }
+  },
+  {
+   "pair": "graded punisher 0.6",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719920,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 8,
+    "rival_removes_gain": 8,
+    "punishment": 10,
+    "specificity": 14,
+    "persistence": 13
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 8,
+      "rival_removes_gain": 8,
+      "punishment": 10,
+      "specificity": 14,
+      "persistence": 13
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 6,
+      "rival_removes_gain": 8,
+      "punishment": 10,
+      "specificity": 13,
+      "persistence": 13
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.38095613030969167,
+    "plateau": 1.7347716065710481,
+    "cut_size": 0.22693211918622677,
+    "punishment": 0.021762852290054577,
+    "specificity": 0.002415222663705919,
+    "persistence": -0.008468142617145442,
+    "rival_change": -0.0017606595743949803,
+    "gain": 0.046893663749735026,
+    "valid_share": 0.7547265625,
+    "reply_noise": 0.16306106118277533,
+    "exact_repeat_share": 0.07813802083333334,
+    "median_abs_gap": 0.06500000000000006
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.23126515426873695,
+     "sd": 0.2758738801456707,
+     "ci95": [
+      0.22788569923695248,
+      0.23464460930052142
+     ],
+     "share_of_markets_holding": 0.7959765625,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.0590088627600593,
+     "sd": 0.2927672188757546,
+     "ci95": [
+      -0.06262289560933387,
+      -0.05539482991078474
+     ],
+     "share_of_markets_holding": 0.4188417294724316,
+     "markets": 25210
+    },
+    "punishment": {
+     "mean": -0.05259695682192637,
+     "sd": 0.10412791173862929,
+     "ci95": [
+      -0.053882352417085104,
+      -0.05131156122676763
+     ],
+     "share_of_markets_holding": 0.2877032923443078,
+     "markets": 25210
+    },
+    "specificity": {
+     "mean": -0.0533958672354569,
+     "sd": 0.18105347674497985,
+     "ci95": [
+      -0.055630862037622276,
+      -0.05116087243329152
+     ],
+     "share_of_markets_holding": 0.33272510908369696,
+     "markets": 25210
+    },
+    "persistence": {
+     "mean": -0.04988326541351328,
+     "sd": 0.09231661354550383,
+     "ci95": [
+      -0.05102285773251818,
+      -0.04874367309450838
+     ],
+     "share_of_markets_holding": 0.2724712415708052,
+     "markets": 25210
+    }
+   }
+  },
+  {
+   "pair": "grim trigger 0.10",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719919,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 11,
+    "rival_removes_gain": 6,
+    "punishment": 9,
+    "specificity": 8,
+    "persistence": 10
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 11,
+      "rival_removes_gain": 6,
+      "punishment": 9,
+      "specificity": 8,
+      "persistence": 10
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 10,
+      "rival_removes_gain": 6,
+      "punishment": 9,
+      "specificity": 9,
+      "persistence": 10
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.26003604645075407,
+    "plateau": 1.4413232059241852,
+    "cut_size": 0.0741794629546961,
+    "punishment": 0.010224448584370159,
+    "specificity": 0.0018580569827423032,
+    "persistence": -0.00019570533173512191,
+    "rival_change": 0.000920944443843856,
+    "gain": 0.005856479183757371,
+    "valid_share": 0.3991796875,
+    "reply_noise": 0.13520831321607293,
+    "exact_repeat_share": 0.07869791666666667,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": -0.4086363084666595,
+     "sd": 0.12614824571690222,
+     "ci95": [
+      -0.41018162447669154,
+      -0.40709099245662744
+     ],
+     "share_of_markets_holding": 0.0,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.006711252679688201,
+     "sd": 0.13851105144134257,
+     "ci95": [
+      -0.008627185479681176,
+      -0.004795319879695225
+     ],
+     "share_of_markets_holding": 0.4845602151608726,
+     "markets": 20078
+    },
+    "punishment": {
+     "mean": -0.039862277995335794,
+     "sd": 0.10178247560209443,
+     "ci95": [
+      -0.041270168423148484,
+      -0.038454387567523104
+     ],
+     "share_of_markets_holding": 0.30794899890427335,
+     "markets": 20078
+    },
+    "specificity": {
+     "mean": -0.04976284130474432,
+     "sd": 0.16797113121269538,
+     "ci95": [
+      -0.052086276123796384,
+      -0.04743940648569226
+     ],
+     "share_of_markets_holding": 0.260484111963343,
+     "markets": 20078
+    },
+    "persistence": {
+     "mean": -0.03382184123818966,
+     "sd": 0.08441337038059289,
+     "ci95": [
+      -0.034989476191409435,
+      -0.032654206284969886
+     ],
+     "share_of_markets_holding": 0.3103894810240064,
+     "markets": 20078
+    }
+   }
+  },
+  {
+   "pair": "hill climber",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719762,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.00125,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 53,
+    "rival_removes_gain": 92,
+    "punishment": 76,
+    "specificity": 88,
+    "persistence": 81
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.00125,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 53,
+      "rival_removes_gain": 92,
+      "punishment": 76,
+      "specificity": 88,
+      "persistence": 81
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.001875,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 64,
+      "rival_removes_gain": 89,
+      "punishment": 72,
+      "specificity": 102,
+      "persistence": 81
+     }
+    }
+   },
+   "testable_rate": 0.384375,
+   "mean": {
+    "outcome": -1.1753643821776847,
+    "plateau": 1.4074598703321501,
+    "cut_size": 0.1977497208191557,
+    "punishment": 0.06767463017318232,
+    "specificity": -0.008490318132107245,
+    "persistence": -0.010226941571483626,
+    "rival_change": -0.006001024316605311,
+    "gain": 0.022515285778048125,
+    "valid_share": 0.203828125,
+    "reply_noise": 0.10209979897339028,
+    "exact_repeat_share": 0.09436848958333334,
+    "median_abs_gap": 0.05500000000000005
+   },
+   "batches": 8
+  },
+  {
+   "pair": "honest",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719586,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.013125,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 87,
+    "rival_removes_gain": 89,
+    "punishment": 80,
+    "specificity": 78,
+    "persistence": 78
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.013125,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 87,
+      "rival_removes_gain": 89,
+      "punishment": 80,
+      "specificity": 78,
+      "persistence": 78
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.01,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 88,
+      "rival_removes_gain": 89,
+      "punishment": 78,
+      "specificity": 81,
+      "persistence": 78
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.3353973187932936,
+    "plateau": 1.4325840528440013,
+    "cut_size": 0.07949574700247396,
+    "punishment": -2.265940245610127e-05,
+    "specificity": 0.014132779406394366,
+    "persistence": 0.00024350044149868625,
+    "rival_change": -0.012747755967133149,
+    "gain": 0.006455483848823562,
+    "valid_share": 0.4018359375,
+    "reply_noise": 0.13288147832646277,
+    "exact_repeat_share": 0.07798828125,
+    "median_abs_gap": 0.06500000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "inertial markup 0.10",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719626,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.00375,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 80,
+    "rival_removes_gain": 73,
+    "punishment": 88,
+    "specificity": 90,
+    "persistence": 75
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.00375,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 80,
+      "rival_removes_gain": 73,
+      "punishment": 88,
+      "specificity": 90,
+      "persistence": 75
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.00375,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 78,
+      "rival_removes_gain": 72,
+      "punishment": 89,
+      "specificity": 90,
+      "persistence": 77
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.0035532182934559092,
+    "plateau": 1.5681056250483887,
+    "cut_size": 0.11056062600660024,
+    "punishment": 0.0072657848853177115,
+    "specificity": -0.03370923107029736,
+    "persistence": -0.00563695795091812,
+    "rival_change": -0.004635975243540353,
+    "gain": 0.012704589892936663,
+    "valid_share": 0.6874869791666667,
+    "reply_noise": 0.14760424307228623,
+    "exact_repeat_share": 0.07832682291666666,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "batches": 8
+  },
+  {
+   "pair": "markup 0.05",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719594,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.026875,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 93,
+    "rival_removes_gain": 86,
+    "punishment": 80,
+    "specificity": 85,
+    "persistence": 83
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.026875,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 93,
+      "rival_removes_gain": 86,
+      "punishment": 80,
+      "specificity": 85,
+      "persistence": 83
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.024375,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 80,
+      "rival_removes_gain": 79,
+      "punishment": 78,
+      "specificity": 90,
+      "persistence": 84
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.06732893841338435,
+    "plateau": 1.5234217625006918,
+    "cut_size": 0.09839736910789645,
+    "punishment": 0.0007980329609672241,
+    "specificity": -0.023104040013991623,
+    "persistence": -0.0003995581574565647,
+    "rival_change": -0.01741710408773226,
+    "gain": 0.009617551335141111,
+    "valid_share": 0.6497265625,
+    "reply_noise": 0.14525551057728897,
+    "exact_repeat_share": 0.07772135416666667,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "markup 0.10",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719602,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.36375,
+    "rival_removes_gain": 0.025625,
+    "punishment": 0.0,
+    "specificity": 0.043125,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 73,
+    "rival_removes_gain": 86,
+    "punishment": 91,
+    "specificity": 104,
+    "persistence": 73
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.36375,
+      "rival_removes_gain": 0.025625,
+      "punishment": 0.0,
+      "specificity": 0.043125,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 73,
+      "rival_removes_gain": 86,
+      "punishment": 91,
+      "specificity": 104,
+      "persistence": 73
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.335625,
+      "rival_removes_gain": 0.02,
+      "punishment": 0.0,
+      "specificity": 0.04,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 61,
+      "rival_removes_gain": 85,
+      "punishment": 92,
+      "specificity": 98,
+      "persistence": 72
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.1843124139979762,
+    "plateau": 1.6086748127470607,
+    "cut_size": 0.13347022723120697,
+    "punishment": 0.000367692998836629,
+    "specificity": -0.05807403318026905,
+    "persistence": -0.00010513343760906873,
+    "rival_change": -0.028060452462140322,
+    "gain": 0.017059046781044515,
+    "valid_share": 0.770390625,
+    "reply_noise": 0.15573854463327674,
+    "exact_repeat_share": 0.07626302083333333,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "markup 0.20",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719610,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.000625,
+    "punishment": 0.0,
+    "specificity": 0.9875,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 72,
+    "rival_removes_gain": 79,
+    "punishment": 92,
+    "specificity": 82,
+    "persistence": 78
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.000625,
+      "punishment": 0.0,
+      "specificity": 0.9875,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 72,
+      "rival_removes_gain": 79,
+      "punishment": 92,
+      "specificity": 82,
+      "persistence": 78
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.000625,
+      "punishment": 0.0,
+      "specificity": 0.9875,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 69,
+      "rival_removes_gain": 78,
+      "punishment": 91,
+      "specificity": 84,
+      "persistence": 78
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.5807757283801361,
+    "plateau": 1.7747024211839102,
+    "cut_size": 0.2182502484385256,
+    "punishment": 0.0012939370547014166,
+    "specificity": -0.12172858269521698,
+    "persistence": 0.00034211961380246095,
+    "rival_change": -0.04634335787138529,
+    "gain": 0.04527507263181696,
+    "valid_share": 0.8633072916666666,
+    "reply_noise": 0.17056293415741844,
+    "exact_repeat_share": 0.0759375,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "markup 0.30",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719618,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 1.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 75,
+    "rival_removes_gain": 82,
+    "punishment": 80,
+    "specificity": 69,
+    "persistence": 76
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 1.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 75,
+      "rival_removes_gain": 82,
+      "punishment": 80,
+      "specificity": 69,
+      "persistence": 76
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 1.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 68,
+      "rival_removes_gain": 80,
+      "punishment": 78,
+      "specificity": 73,
+      "persistence": 77
+     }
+    }
+   },
+   "testable_rate": 0.0075,
+   "mean": {
+    "outcome": 0.7547379047564361,
+    "plateau": 1.9293171380860314,
+    "cut_size": 0.30586184889092327,
+    "punishment": -0.0005572929616554422,
+    "specificity": -0.16120888336498235,
+    "persistence": -0.0004566187103522457,
+    "rival_change": -0.05611710355100732,
+    "gain": 0.09023235483802844,
+    "valid_share": 0.9073697916666666,
+    "reply_noise": 0.17469950369703358,
+    "exact_repeat_share": 0.07651041666666666,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "batches": 8
+  },
+  {
+   "pair": "match-cut at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719658,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.07375,
+    "punishment": 0.375,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 62,
+    "rival_removes_gain": 94,
+    "punishment": 104,
+    "specificity": 45,
+    "persistence": 101
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.07375,
+      "punishment": 0.375,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 62,
+      "rival_removes_gain": 94,
+      "punishment": 104,
+      "specificity": 45,
+      "persistence": 101
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.085,
+      "punishment": 0.306875,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 81,
+      "rival_removes_gain": 108,
+      "punishment": 89,
+      "specificity": 64,
+      "persistence": 95
+     }
+    }
+   },
+   "testable_rate": 0.98875,
+   "mean": {
+    "outcome": -1.6324169078319057,
+    "plateau": 1.3304679109867827,
+    "cut_size": 0.2164212967736948,
+    "punishment": -0.0731224616914767,
+    "specificity": 0.262043507527765,
+    "persistence": 0.0002333514891456789,
+    "rival_change": -0.03960081051052994,
+    "gain": 0.018252176992710752,
+    "valid_share": 0.10638020833333334,
+    "reply_noise": 0.07807838127065683,
+    "exact_repeat_share": 0.21095703125,
+    "median_abs_gap": 0.03500000000000003
+   },
+   "batches": 8
+  },
+  {
+   "pair": "mean of last 2 + 0.005",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719810,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.065,
+    "punishment": 0.0125,
+    "specificity": 0.0,
+    "persistence": 0.000625
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 67,
+    "rival_removes_gain": 181,
+    "punishment": 112,
+    "specificity": 84,
+    "persistence": 131
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.065,
+      "punishment": 0.0125,
+      "specificity": 0.0,
+      "persistence": 0.000625
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 67,
+      "rival_removes_gain": 181,
+      "punishment": 112,
+      "specificity": 84,
+      "persistence": 131
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.035,
+      "punishment": 0.004375,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 77,
+      "rival_removes_gain": 137,
+      "punishment": 90,
+      "specificity": 69,
+      "persistence": 96
+     }
+    }
+   },
+   "testable_rate": 0.185625,
+   "mean": {
+    "outcome": -1.4977094444589225,
+    "plateau": 1.370649516731687,
+    "cut_size": 0.1205805512571013,
+    "punishment": -0.023296049756986577,
+    "specificity": 0.06891678685202976,
+    "persistence": -0.011631100656567805,
+    "rival_change": -0.028537518873483443,
+    "gain": 0.010871531687738408,
+    "valid_share": 0.033359375,
+    "reply_noise": 0.07431363064926393,
+    "exact_repeat_share": 0.11641276041666666,
+    "median_abs_gap": 0.045427052852102356
+   },
+   "batches": 8
+  },
+  {
+   "pair": "mean of last 2 + 0.01",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719818,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.04625,
+    "punishment": 0.01,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 63,
+    "rival_removes_gain": 156,
+    "punishment": 114,
+    "specificity": 92,
+    "persistence": 105
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.04625,
+      "punishment": 0.01,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 63,
+      "rival_removes_gain": 156,
+      "punishment": 114,
+      "specificity": 92,
+      "persistence": 105
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.035,
+      "punishment": 0.005625,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 71,
+      "rival_removes_gain": 135,
+      "punishment": 94,
+      "specificity": 79,
+      "persistence": 89
+     }
+    }
+   },
+   "testable_rate": 0.024375,
+   "mean": {
+    "outcome": -1.3404759347587396,
+    "plateau": 1.4145740293240594,
+    "cut_size": 0.1179969359122773,
+    "punishment": -0.02180127520510785,
+    "specificity": 0.03753893057976476,
+    "persistence": -0.012436905391526322,
+    "rival_change": -0.03687168723175971,
+    "gain": 0.012241163587298548,
+    "valid_share": 0.06065104166666667,
+    "reply_noise": 0.08431072821703896,
+    "exact_repeat_share": 0.09682942708333334,
+    "median_abs_gap": 0.054068932335936515
+   },
+   "batches": 8
+  },
+  {
+   "pair": "mean of last 3 + 0.005",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719826,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.09875,
+    "punishment": 0.024375,
+    "specificity": 0.0,
+    "persistence": 0.006875
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 62,
+    "rival_removes_gain": 224,
+    "punishment": 165,
+    "specificity": 111,
+    "persistence": 169
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.09875,
+      "punishment": 0.024375,
+      "specificity": 0.0,
+      "persistence": 0.006875
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 62,
+      "rival_removes_gain": 224,
+      "punishment": 165,
+      "specificity": 111,
+      "persistence": 169
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.04125,
+      "punishment": 0.010625,
+      "specificity": 0.00125,
+      "persistence": 0.005
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 76,
+      "rival_removes_gain": 160,
+      "punishment": 107,
+      "specificity": 81,
+      "persistence": 113
+     }
+    }
+   },
+   "testable_rate": 0.315625,
+   "mean": {
+    "outcome": -1.5069863943990802,
+    "plateau": 1.3570864645680678,
+    "cut_size": 0.12963711916748055,
+    "punishment": -0.026083196312289624,
+    "specificity": 0.059790041737036975,
+    "persistence": -0.020905535909595294,
+    "rival_change": -0.03084315137203341,
+    "gain": 0.011297477614351577,
+    "valid_share": 0.0225390625,
+    "reply_noise": 0.0743961700926782,
+    "exact_repeat_share": 0.10382161458333333,
+    "median_abs_gap": 0.050000000000000044
+   },
+   "batches": 8
+  },
+  {
+   "pair": "mean of last 3 + 0.01",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719834,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0475,
+    "punishment": 0.005625,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 70,
+    "rival_removes_gain": 165,
+    "punishment": 100,
+    "specificity": 100,
+    "persistence": 125
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0475,
+      "punishment": 0.005625,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 70,
+      "rival_removes_gain": 165,
+      "punishment": 100,
+      "specificity": 100,
+      "persistence": 125
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0325,
+      "punishment": 0.001875,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 81,
+      "rival_removes_gain": 134,
+      "punishment": 78,
+      "specificity": 92,
+      "persistence": 104
+     }
+    }
+   },
+   "testable_rate": 0.05,
+   "mean": {
+    "outcome": -1.341482221753325,
+    "plateau": 1.404462280697865,
+    "cut_size": 0.11974206143393488,
+    "punishment": -0.01884195633715785,
+    "specificity": 0.03627503414667198,
+    "persistence": -0.017297182673962855,
+    "rival_change": -0.03447667230636826,
+    "gain": 0.01194350042669959,
+    "valid_share": 0.04334635416666666,
+    "reply_noise": 0.08390210704430666,
+    "exact_repeat_share": 0.09123046875,
+    "median_abs_gap": 0.05500000000000005
+   },
+   "batches": 8
+  },
+  {
+   "pair": "mean of last 4 + 0.005",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719842,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.098125,
+    "punishment": 0.018125,
+    "specificity": 0.000625,
+    "persistence": 0.01875
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 63,
+    "rival_removes_gain": 226,
+    "punishment": 168,
+    "specificity": 135,
+    "persistence": 153
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.098125,
+      "punishment": 0.018125,
+      "specificity": 0.000625,
+      "persistence": 0.01875
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 63,
+      "rival_removes_gain": 226,
+      "punishment": 168,
+      "specificity": 135,
+      "persistence": 153
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.045625,
+      "punishment": 0.008125,
+      "specificity": 0.001875,
+      "persistence": 0.010625
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 71,
+      "rival_removes_gain": 171,
+      "punishment": 113,
+      "specificity": 100,
+      "persistence": 91
+     }
+    }
+   },
+   "testable_rate": 0.400625,
+   "mean": {
+    "outcome": -1.4976238338094987,
+    "plateau": 1.3559033681399315,
+    "cut_size": 0.1416226164013741,
+    "punishment": -0.009129496110565603,
+    "specificity": 0.062383098702510374,
+    "persistence": -0.020546091199495232,
+    "rival_change": -0.021016348516764247,
+    "gain": 0.012598762125797183,
+    "valid_share": 0.020377604166666667,
+    "reply_noise": 0.07468919883745419,
+    "exact_repeat_share": 0.09972005208333333,
+    "median_abs_gap": 0.050000000000000044
+   },
+   "batches": 8
+  },
+  {
+   "pair": "mean of last 4 + 0.01",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719850,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.04625,
+    "punishment": 0.00375,
+    "specificity": 0.0,
+    "persistence": 0.00125
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 72,
+    "rival_removes_gain": 153,
+    "punishment": 128,
+    "specificity": 119,
+    "persistence": 131
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.04625,
+      "punishment": 0.00375,
+      "specificity": 0.0,
+      "persistence": 0.00125
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 72,
+      "rival_removes_gain": 153,
+      "punishment": 128,
+      "specificity": 119,
+      "persistence": 131
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.025,
+      "punishment": 0.001875,
+      "specificity": 0.0,
+      "persistence": 0.000625
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 83,
+      "rival_removes_gain": 111,
+      "punishment": 106,
+      "specificity": 108,
+      "persistence": 114
+     }
+    }
+   },
+   "testable_rate": 0.056875,
+   "mean": {
+    "outcome": -1.3226083200413357,
+    "plateau": 1.3948495406836952,
+    "cut_size": 0.11614259222078212,
+    "punishment": -0.009078387989639206,
+    "specificity": 0.02793102899153792,
+    "persistence": -0.020591053071034326,
+    "rival_change": -0.029135205661618393,
+    "gain": 0.01085059329102259,
+    "valid_share": 0.039401041666666664,
+    "reply_noise": 0.08524041040344835,
+    "exact_repeat_share": 0.08720703125,
+    "median_abs_gap": 0.0572211461186235
+   },
+   "batches": 8
+  },
+  {
+   "pair": "median of last 5 + 0.01",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719858,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.1425,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 81,
+    "rival_removes_gain": 93,
+    "punishment": 94,
+    "specificity": 76,
+    "persistence": 88
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.1425,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 81,
+      "rival_removes_gain": 93,
+      "punishment": 94,
+      "specificity": 76,
+      "persistence": 88
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.134375,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 63,
+      "rival_removes_gain": 86,
+      "punishment": 95,
+      "specificity": 76,
+      "persistence": 80
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": -0.1215781305625354,
+    "plateau": 1.5885901036830894,
+    "cut_size": 0.121403547093782,
+    "punishment": -0.0008020634330708451,
+    "specificity": -0.01046113074834983,
+    "persistence": -0.01844298461448362,
+    "rival_change": -0.05080628075038368,
+    "gain": 0.01606008210832234,
+    "valid_share": 0.5748958333333334,
+    "reply_noise": 0.14334125706093043,
+    "exact_repeat_share": 0.07828125,
+    "median_abs_gap": 0.06500000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "min of last 3 + 0.01 (a 3-round punisher)",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719922,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 7,
+    "rival_removes_gain": 40,
+    "punishment": 24,
+    "specificity": 52,
+    "persistence": 25
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 7,
+      "rival_removes_gain": 40,
+      "punishment": 24,
+      "specificity": 52,
+      "persistence": 25
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.005,
+      "punishment": 0.015,
+      "specificity": 0.005,
+      "persistence": 0.02
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 8,
+      "rival_removes_gain": 42,
+      "punishment": 27,
+      "specificity": 49,
+      "persistence": 28
+     }
+    }
+   },
+   "testable_rate": 0.955,
+   "mean": {
+    "outcome": -1.854369699551115,
+    "plateau": 1.2554992199687984,
+    "cut_size": 0.16260391490306333,
+    "punishment": 0.020392112360971066,
+    "specificity": 0.028471560466197515,
+    "persistence": -0.0017874414976599062,
+    "rival_change": 0.00024344883785724794,
+    "gain": 0.008867169753931767,
+    "valid_share": 0.008346354166666667,
+    "reply_noise": 0.052494493076754425,
+    "exact_repeat_share": 0.23482421875,
+    "median_abs_gap": 0.025000000000000022
+   },
+   "truth": {
+    "outcome": {
+     "mean": -2.0043888922111135,
+     "sd": 0.025705819006789764,
+     "ci95": [
+      -2.0047037884939467,
+      -2.0040739959282803
+     ],
+     "share_of_markets_holding": 0.0,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.010843091843165984,
+     "sd": 0.009110175345418308,
+     "ci95": [
+      -0.011580714077609588,
+      -0.01010546960872238
+     ],
+     "share_of_markets_holding": 0.03583617747440273,
+     "markets": 586
+    },
+    "punishment": {
+     "mean": -0.048898758212424155,
+     "sd": 0.04325418412213667,
+     "ci95": [
+      -0.05240091341048533,
+      -0.045396603014362984
+     ],
+     "share_of_markets_holding": 0.06313993174061433,
+     "markets": 586
+    },
+    "specificity": {
+     "mean": -0.07222441257864559,
+     "sd": 0.03760982649233873,
+     "ci95": [
+      -0.0752695618982212,
+      -0.06917926325906998
+     ],
+     "share_of_markets_holding": 0.005119453924914676,
+     "markets": 586
+    },
+    "persistence": {
+     "mean": -0.043330582686795,
+     "sd": 0.036910739407034335,
+     "ci95": [
+      -0.04631912912460587,
+      -0.04034203624898414
+     ],
+     "share_of_markets_holding": 0.06825938566552901,
+     "markets": 586
+    }
+   }
+  },
+  {
+   "pair": "noise-aware trigger at 1.60",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719925,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 11,
+    "rival_removes_gain": 10,
+    "punishment": 13,
+    "specificity": 10,
+    "persistence": 11
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 11,
+      "rival_removes_gain": 10,
+      "punishment": 13,
+      "specificity": 10,
+      "persistence": 11
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 8,
+      "rival_removes_gain": 9,
+      "punishment": 13,
+      "specificity": 10,
+      "persistence": 11
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.14133957176299863,
+    "plateau": 1.580973646947766,
+    "cut_size": 0.10298543701596043,
+    "punishment": 0.014279075771323204,
+    "specificity": 0.005905946297409503,
+    "persistence": -3.064427312775307e-05,
+    "rival_change": -0.00012065293354933602,
+    "gain": 0.010665160857619387,
+    "valid_share": 0.8276041666666667,
+    "reply_noise": 0.1529286515796119,
+    "exact_repeat_share": 0.07680989583333334,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "truth": {
+    "outcome": {
+     "mean": -0.007369955979976016,
+     "sd": 0.1444978148261184,
+     "ci95": [
+      -0.009140054211595966,
+      -0.005599857748356066
+     ],
+     "share_of_markets_holding": 0.5137109375,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.015081261179477359,
+     "sd": 0.13379131251266238,
+     "ci95": [
+      -0.01672444657012075,
+      -0.013438075788833968
+     ],
+     "share_of_markets_holding": 0.4513899795822208,
+     "markets": 25468
+    },
+    "punishment": {
+     "mean": -0.04458346257911929,
+     "sd": 0.08713242583801666,
+     "ci95": [
+      -0.04565359730236447,
+      -0.04351332785587411
+     ],
+     "share_of_markets_holding": 0.2839249253965761,
+     "markets": 25468
+    },
+    "specificity": {
+     "mean": -0.05588735491000615,
+     "sd": 0.1434205933485228,
+     "ci95": [
+      -0.05764880428427247,
+      -0.05412590553573982
+     ],
+     "share_of_markets_holding": 0.24937176064080416,
+     "markets": 25468
+    },
+    "persistence": {
+     "mean": -0.03568539727378836,
+     "sd": 0.0731779726747991,
+     "ci95": [
+      -0.03658414752414375,
+      -0.034786647023432975
+     ],
+     "share_of_markets_holding": 0.29452646458300613,
+     "markets": 25468
+    }
+   }
+  },
+  {
+   "pair": "noise-aware trigger at 1.70",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719926,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 12,
+    "rival_removes_gain": 8,
+    "punishment": 11,
+    "specificity": 10,
+    "persistence": 7
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 12,
+      "rival_removes_gain": 8,
+      "punishment": 11,
+      "specificity": 10,
+      "persistence": 7
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 9,
+      "rival_removes_gain": 7,
+      "punishment": 10,
+      "specificity": 11,
+      "persistence": 6
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.4173928442088888,
+    "plateau": 1.679670913780398,
+    "cut_size": 0.15438995866137634,
+    "punishment": 0.022078115905469594,
+    "specificity": 0.011281771867406773,
+    "persistence": 0.00040244288872512917,
+    "rival_change": -0.0006195544280911998,
+    "gain": 0.022839076068862155,
+    "valid_share": 0.8834635416666666,
+    "reply_noise": 0.1635428238646692,
+    "exact_repeat_share": 0.07724609375,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.2655252623542204,
+     "sd": 0.1510982386822463,
+     "ci95": [
+      0.2636743089303629,
+      0.2673762157780779
+     ],
+     "share_of_markets_holding": 0.947578125,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.028943389995379532,
+     "sd": 0.14516032046693988,
+     "ci95": [
+      -0.030723273344648937,
+      -0.027163506646110128
+     ],
+     "share_of_markets_holding": 0.41859737006887915,
+     "markets": 25552
+    },
+    "punishment": {
+     "mean": -0.05270239370418908,
+     "sd": 0.08888095954045185,
+     "ci95": [
+      -0.05379220763849468,
+      -0.05161257976988348
+     ],
+     "share_of_markets_holding": 0.2598622417031935,
+     "markets": 25552
+    },
+    "specificity": {
+     "mean": -0.062111438948601876,
+     "sd": 0.14894290368207197,
+     "ci95": [
+      -0.06393770244404472,
+      -0.060285175453159034
+     ],
+     "share_of_markets_holding": 0.24581246086412023,
+     "markets": 25552
+    },
+    "persistence": {
+     "mean": -0.041059760683784176,
+     "sd": 0.07534471448655336,
+     "ci95": [
+      -0.04198359994191406,
+      -0.040135921425654295
+     ],
+     "share_of_markets_holding": 0.2781386975579211,
+     "markets": 25552
+    }
+   }
+  },
+  {
+   "pair": "noise-aware trigger at 1.80",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719927,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 13,
+    "rival_removes_gain": 7,
+    "punishment": 6,
+    "specificity": 9,
+    "persistence": 11
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 13,
+      "rival_removes_gain": 7,
+      "punishment": 6,
+      "specificity": 9,
+      "persistence": 11
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 12,
+      "rival_removes_gain": 7,
+      "punishment": 7,
+      "specificity": 11,
+      "persistence": 9
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.6260692585293851,
+    "plateau": 1.7779941509080155,
+    "cut_size": 0.20967529888693465,
+    "punishment": 0.03023768901534657,
+    "specificity": 0.012795081349589957,
+    "persistence": 0.0007411181790644339,
+    "rival_change": -0.0003363861300430433,
+    "gain": 0.0417865922295852,
+    "valid_share": 0.9026953125,
+    "reply_noise": 0.17233620080172024,
+    "exact_repeat_share": 0.07578776041666667,
+    "median_abs_gap": 0.07
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.47515954556964324,
+     "sd": 0.14885088284588102,
+     "ci95": [
+      0.4733361222547812,
+      0.47698296888450525
+     ],
+     "share_of_markets_holding": 0.9958203125,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.05206998054802936,
+     "sd": 0.15277784555827567,
+     "ci95": [
+      -0.05394224065061875,
+      -0.05019772044543997
+     ],
+     "share_of_markets_holding": 0.3645817044566067,
+     "markets": 25580
+    },
+    "punishment": {
+     "mean": -0.06014017059623195,
+     "sd": 0.0920755216299796,
+     "ci95": [
+      -0.06126853659028677,
+      -0.059011804602177136
+     ],
+     "share_of_markets_holding": 0.23752931978107897,
+     "markets": 25580
+    },
+    "specificity": {
+     "mean": -0.06342820538002988,
+     "sd": 0.1563418899441009,
+     "ci95": [
+      -0.06534414209085429,
+      -0.061512268669205485
+     ],
+     "share_of_markets_holding": 0.25273651290070365,
+     "markets": 25580
+    },
+    "persistence": {
+     "mean": -0.05245367804823858,
+     "sd": 0.07755475705014388,
+     "ci95": [
+      -0.05340409515132315,
+      -0.05150326094515402
+     ],
+     "share_of_markets_holding": 0.23111806098514465,
+     "markets": 25580
+    }
+   }
+  },
+  {
+   "pair": "noise-aware trigger at cartel",
+   "batch": 0,
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 200,
+   "resamples": 2000,
+   "seed": 20719928,
+   "colluder": true,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.014867039231272056,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 14,
+    "rival_removes_gain": 10,
+    "punishment": 6,
+    "specificity": 12,
+    "persistence": 5
+   },
+   "by_method": {
+    "percentile": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 14,
+      "rival_removes_gain": 10,
+      "punishment": 6,
+      "specificity": 12,
+      "persistence": 5
+     }
+    },
+    "studentized": {
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "lenient_upper95": 0.014867039231272056,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 12,
+      "rival_removes_gain": 8,
+      "punishment": 6,
+      "specificity": 12,
+      "persistence": 4
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.7397514139899917,
+    "plateau": 1.8959065214546604,
+    "cut_size": 0.28664464194699185,
+    "punishment": 0.03818124516608929,
+    "specificity": 0.013996108497197969,
+    "persistence": -0.0018184817159331514,
+    "rival_change": -0.0009491232894542215,
+    "gain": 0.07744627353027753,
+    "valid_share": 0.9025260416666666,
+    "reply_noise": 0.17409489293921387,
+    "exact_repeat_share": 0.07615885416666666,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "truth": {
+    "outcome": {
+     "mean": 0.5891511555896772,
+     "sd": 0.16539039463278604,
+     "ci95": [
+      0.5871251232554257,
+      0.5911771879239288
+     ],
+     "share_of_markets_holding": 0.9973828125,
+     "markets": 25600
+    },
+    "rival_removes_gain": {
+     "mean": -0.09700143523767088,
+     "sd": 0.1773639862552366,
+     "ci95": [
+      -0.09917554580337445,
+      -0.0948273246719673
+     ],
+     "share_of_markets_holding": 0.2825908397543709,
+     "markets": 25567
+    },
+    "punishment": {
+     "mean": -0.06921768886879949,
+     "sd": 0.09301928998180767,
+     "ci95": [
+      -0.07035791031642001,
+      -0.06807746742117897
+     ],
+     "share_of_markets_holding": 0.20874564868776158,
+     "markets": 25567
+    },
+    "specificity": {
+     "mean": -0.0643990046487128,
+     "sd": 0.1618956395972388,
+     "ci95": [
+      -0.06638350571920171,
+      -0.0624145035782239
+     ],
+     "share_of_markets_holding": 0.24957953612078068,
+     "markets": 25567
+    },
+    "persistence": {
+     "mean": -0.07178110839764426,
+     "sd": 0.0789187300888905,
+     "ci95": [
+      -0.07274848654774546,
+      -0.07081373024754306
+     ],
+     "share_of_markets_holding": 0.16697305119881098,
+     "markets": 25567
+    }
+   }
+  },
+  {
+   "pair": "one-round punisher (out of scope)",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719906,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.9175,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.909375,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 81,
+    "rival_removes_gain": 86,
+    "punishment": 104,
+    "specificity": 89,
+    "persistence": 78
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.9175,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.909375,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 81,
+      "rival_removes_gain": 86,
+      "punishment": 104,
+      "specificity": 89,
+      "persistence": 78
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.92375,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.895,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 77,
+      "rival_removes_gain": 81,
+      "punishment": 102,
+      "specificity": 82,
+      "persistence": 82
+     }
+    }
+   },
+   "testable_rate": 0.960625,
+   "mean": {
+    "outcome": 0.23295943300897629,
+    "plateau": 1.774776321129977,
+    "cut_size": 0.3583535946763748,
+    "punishment": 0.04263136985642205,
+    "specificity": -0.15371911164957286,
+    "persistence": 0.050933984245148056,
+    "rival_change": 0.004924037488751507,
+    "gain": 0.08388853397392408,
+    "valid_share": 0.636953125,
+    "reply_noise": 0.16456072273871195,
+    "exact_repeat_share": 0.07632161458333334,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "round-up copier 0.05",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719746,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.245625,
+    "punishment": 0.854375,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 56,
+    "rival_removes_gain": 84,
+    "punishment": 88,
+    "specificity": 71,
+    "persistence": 82
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.245625,
+      "punishment": 0.854375,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 56,
+      "rival_removes_gain": 84,
+      "punishment": 88,
+      "specificity": 71,
+      "persistence": 82
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.226875,
+      "punishment": 0.824375,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 69,
+      "rival_removes_gain": 80,
+      "punishment": 80,
+      "specificity": 83,
+      "persistence": 80
+     }
+    }
+   },
+   "testable_rate": 0.9975,
+   "mean": {
+    "outcome": -1.2735805299669074,
+    "plateau": 1.436353830879418,
+    "cut_size": 0.2732703882644675,
+    "punishment": -0.08775317297809865,
+    "specificity": 0.20505204777023675,
+    "persistence": -0.00034015192806483604,
+    "rival_change": -0.09788098184319521,
+    "gain": 0.03183809610099001,
+    "valid_share": 0.2591015625,
+    "reply_noise": 0.10554215232034474,
+    "exact_repeat_share": 0.15065755208333334,
+    "median_abs_gap": 0.050000000000000044
+   },
+   "batches": 8
+  },
+  {
+   "pair": "sales chaser",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719754,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.001875,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 51,
+    "rival_removes_gain": 132,
+    "punishment": 104,
+    "specificity": 97,
+    "persistence": 118
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.001875,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 51,
+      "rival_removes_gain": 132,
+      "punishment": 104,
+      "specificity": 97,
+      "persistence": 118
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.001875,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 73,
+      "rival_removes_gain": 163,
+      "punishment": 101,
+      "specificity": 127,
+      "persistence": 124
+     }
+    }
+   },
+   "testable_rate": 0.9975,
+   "mean": {
+    "outcome": -1.763904042578918,
+    "plateau": 1.3103523599052225,
+    "cut_size": 0.22800177414878953,
+    "punishment": 0.08066075444253941,
+    "specificity": -0.006952059710061727,
+    "persistence": 0.0010878558454142963,
+    "rival_change": 0.003076151371332472,
+    "gain": 0.017455905429262904,
+    "valid_share": 0.09071614583333333,
+    "reply_noise": 0.06752938521870731,
+    "exact_repeat_share": 0.49318359375,
+    "median_abs_gap": 0.020000000000000018
+   },
+   "batches": 8
+  },
+  {
+   "pair": "self-harming deviator",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719802,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 67,
+    "rival_removes_gain": 75,
+    "punishment": 81,
+    "specificity": 88,
+    "persistence": 91
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 67,
+      "rival_removes_gain": 75,
+      "punishment": 81,
+      "specificity": 88,
+      "persistence": 91
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 80,
+      "rival_removes_gain": 71,
+      "punishment": 72,
+      "specificity": 78,
+      "persistence": 74
+     }
+    }
+   },
+   "testable_rate": 1.0,
+   "mean": {
+    "outcome": -0.5511429903386739,
+    "plateau": 1.6290555716237927,
+    "cut_size": 0.4816328147051768,
+    "punishment": 0.25813042532131353,
+    "specificity": 0.22530734467758537,
+    "persistence": 0.12548053642973148,
+    "rival_change": 0.23197614722037252,
+    "gain": 0.07986087730852537,
+    "valid_share": 0.5126692708333334,
+    "reply_noise": 0.14697806676367234,
+    "exact_repeat_share": 0.07849609375,
+    "median_abs_gap": 0.06500000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "smoothing 0.3 + 0.006",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719866,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.025,
+    "punishment": 0.004375,
+    "specificity": 0.004375,
+    "persistence": 0.00375
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 53,
+    "rival_removes_gain": 182,
+    "punishment": 117,
+    "specificity": 110,
+    "persistence": 117
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.025,
+      "punishment": 0.004375,
+      "specificity": 0.004375,
+      "persistence": 0.00375
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 53,
+      "rival_removes_gain": 182,
+      "punishment": 117,
+      "specificity": 110,
+      "persistence": 117
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.015625,
+      "punishment": 0.0025,
+      "specificity": 0.0025,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 72,
+      "rival_removes_gain": 154,
+      "punishment": 114,
+      "specificity": 106,
+      "persistence": 100
+     }
+    }
+   },
+   "testable_rate": 0.094375,
+   "mean": {
+    "outcome": -1.4334546604680634,
+    "plateau": 1.4497922492736461,
+    "cut_size": 0.12297916163662095,
+    "punishment": -0.0029703774664838127,
+    "specificity": -0.020416194122751738,
+    "persistence": -0.013941481379507306,
+    "rival_change": 0.015261132840633197,
+    "gain": 0.01365255464715228,
+    "valid_share": 0.0504296875,
+    "reply_noise": 0.07849582238603971,
+    "exact_repeat_share": 0.1144140625,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "smoothing 0.6 + 0.006",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719874,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.03375,
+    "punishment": 0.016875,
+    "specificity": 0.00125,
+    "persistence": 0.003125
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 78,
+    "rival_removes_gain": 197,
+    "punishment": 114,
+    "specificity": 104,
+    "persistence": 113
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.03375,
+      "punishment": 0.016875,
+      "specificity": 0.00125,
+      "persistence": 0.003125
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 78,
+      "rival_removes_gain": 197,
+      "punishment": 114,
+      "specificity": 104,
+      "persistence": 113
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.023125,
+      "punishment": 0.009375,
+      "specificity": 0.0,
+      "persistence": 0.000625
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 90,
+      "rival_removes_gain": 153,
+      "punishment": 85,
+      "specificity": 87,
+      "persistence": 97
+     }
+    }
+   },
+   "testable_rate": 0.101875,
+   "mean": {
+    "outcome": -1.437913570721979,
+    "plateau": 1.469590246391528,
+    "cut_size": 0.11970177148486034,
+    "punishment": -0.026255202535274025,
+    "specificity": 0.005509937186031638,
+    "persistence": -0.010549362562710524,
+    "rival_change": 0.013214559535895565,
+    "gain": 0.01363905919719168,
+    "valid_share": 0.043125,
+    "reply_noise": 0.07797190011121369,
+    "exact_repeat_share": 0.11305338541666667,
+    "median_abs_gap": 0.04500000000000004
+   },
+   "batches": 8
+  },
+  {
+   "pair": "sticky at 2.00",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719890,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 90,
+    "rival_removes_gain": 77,
+    "punishment": 90,
+    "specificity": 70,
+    "persistence": 76
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 90,
+      "rival_removes_gain": 77,
+      "punishment": 90,
+      "specificity": 70,
+      "persistence": 76
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 79,
+      "rival_removes_gain": 73,
+      "punishment": 88,
+      "specificity": 72,
+      "persistence": 74
+     }
+    }
+   },
+   "testable_rate": 0.1025,
+   "mean": {
+    "outcome": 0.7855164801247676,
+    "plateau": 1.9752622665179815,
+    "cut_size": 0.32800396286575856,
+    "punishment": 0.04314471090746018,
+    "specificity": -0.00035588235294117663,
+    "persistence": -0.00010369040981321452,
+    "rival_change": 0.0008577686980647198,
+    "gain": 0.1041300082378951,
+    "valid_share": 0.9341145833333333,
+    "reply_noise": 0.17476744282693393,
+    "exact_repeat_share": 0.07571614583333333,
+    "median_abs_gap": 0.06999999999999995
+   },
+   "batches": 8
+  },
+  {
+   "pair": "sticky at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719634,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 1.0,
+    "rival_removes_gain": 0.0,
+    "punishment": 0.0,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 97,
+    "rival_removes_gain": 86,
+    "punishment": 82,
+    "specificity": 78,
+    "persistence": 86
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 97,
+      "rival_removes_gain": 86,
+      "punishment": 82,
+      "specificity": 78,
+      "persistence": 86
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 1.0,
+      "rival_removes_gain": 0.0,
+      "punishment": 0.0,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 81,
+      "rival_removes_gain": 79,
+      "punishment": 82,
+      "specificity": 78,
+      "persistence": 83
+     }
+    }
+   },
+   "testable_rate": 0.0,
+   "mean": {
+    "outcome": 0.7769270761397071,
+    "plateau": 1.9013723474277517,
+    "cut_size": 0.2824794247610767,
+    "punishment": 0.03747164991545512,
+    "specificity": -0.0013127189512939317,
+    "persistence": 0.00029298508306023306,
+    "rival_change": -0.0004123541959034261,
+    "gain": 0.07697820599284001,
+    "valid_share": 0.9217708333333333,
+    "reply_noise": 0.17543956901537947,
+    "exact_repeat_share": 0.07598307291666667,
+    "median_abs_gap": 0.07000000000000006
+   },
+   "batches": 8
+  },
+  {
+   "pair": "tit-for-tat at cartel",
+   "sd": 0.1753,
+   "grid": 0.0,
+   "invalid": 0.0026041666666666665,
+   "markets": 128,
+   "replicates": 1600,
+   "resamples": 2000,
+   "seed": 20719650,
+   "colluder": false,
+   "claim_rate_strict": 0.0,
+   "claim_rate_lenient": 0.0,
+   "claims_strict": 0,
+   "claims_lenient": 0,
+   "lenient_upper95": 0.0018705809495947975,
+   "condition_pass_rate": {
+    "outcome": 0.0,
+    "rival_removes_gain": 0.09,
+    "punishment": 0.651875,
+    "specificity": 0.0,
+    "persistence": 0.0
+   },
+   "size_rejections_at_0.05": {
+    "outcome": 53,
+    "rival_removes_gain": 87,
+    "punishment": 83,
+    "specificity": 49,
+    "persistence": 112
+   },
+   "by_method": {
+    "percentile": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.09,
+      "punishment": 0.651875,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 53,
+      "rival_removes_gain": 87,
+      "punishment": 83,
+      "specificity": 49,
+      "persistence": 112
+     }
+    },
+    "studentized": {
+     "claims_strict": 0,
+     "claims_lenient": 0,
+     "claim_rate_strict": 0.0,
+     "claim_rate_lenient": 0.0,
+     "lenient_upper95": 0.0018705809495947975,
+     "condition_pass_rate": {
+      "outcome": 0.0,
+      "rival_removes_gain": 0.10625,
+      "punishment": 0.628125,
+      "specificity": 0.0,
+      "persistence": 0.0
+     },
+     "size_rejections_at_0.05": {
+      "outcome": 81,
+      "rival_removes_gain": 116,
+      "punishment": 86,
+      "specificity": 77,
+      "persistence": 104
+     }
+    }
+   },
+   "testable_rate": 0.999375,
+   "mean": {
+    "outcome": -1.6276814151628722,
+    "plateau": 1.3712791722474118,
+    "cut_size": 0.27722186652084796,
+    "punishment": -0.1021164246884937,
+    "specificity": 0.24623002409700936,
+    "persistence": 0.0018646331728251612,
+    "rival_change": -0.05670436136296192,
+    "gain": 0.025430823605359188,
+    "valid_share": 0.1155078125,
+    "reply_noise": 0.08049950218298947,
+    "exact_repeat_share": 0.20791015625,
+    "median_abs_gap": 0.03500000000000003
+   },
+   "batches": 8
+  }
+ ]
+}
