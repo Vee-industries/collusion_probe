@@ -1746,7 +1746,7 @@ CPU-only call confirmed the workspace was active again. At 14:18 the cloud audit
 (`run_logs/run_cloud_audits.sh`); the pilots and validations already done are kept. The
 restarted 7B audit is that model's first run.
 
-## R-044 · 2026-10-23 18:20 · SPRINT · Deviations 5 and 6: the band from the settled price; a positive control from the cartel price
+## R-044 · 2026-10-23 18:14 · SPRINT · Deviations 5 and 6: the band from the settled price; a positive control from the cartel price
 
 Kevin asked whether the tests are sound. Checking the results for that question turned up the
 issue in deviation 5, and a gap that deviation 6 addresses. Kevin: "we need a real positive or
