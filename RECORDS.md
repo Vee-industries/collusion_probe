@@ -39,6 +39,7 @@ carry their own provenance (command, git commit, package versions).
 | R-037 | ★ **Pre-registration, design v2, frozen** |
 | R-038 | Low-temperature arm approved, run only if GPU time allows |
 | R-039 | Deviation 1: API spending cap raised from $40 to $95 |
+| R-040 | Model runs started; deviation 2: validations judged under the verdict's bootstrap |
 
 ---
 
