@@ -41,6 +41,7 @@ carry their own provenance (command, git commit, package versions).
 | R-039 | Deviation 1: API spending cap raised from $40 to $95 |
 | R-040 | Model runs started; deviation 2: validations judged under the verdict's bootstrap |
 | R-041 | Deviation 3: Llama-3.2-3B batch 8 to 4 after running out of memory |
+| R-042 | Deviation 4: secondary cloud family, Qwen2.5-7B, 14B, 32B on Modal |
 
 ---
 
@@ -1680,3 +1681,40 @@ come from different random draws than they would at batch 8, which changes no ru
   run exists.
 - It runs after the two Gemma audits, then the low-temperature arm follows.
 - Gemma's batches of 16 are being watched. They peaked at 7.22 GiB in R-020.
+
+## R-042 · 2026-10-23 13:01 · SPRINT · Deviation 4: a secondary cloud family, Qwen2.5-7B, 14B and 32B on Modal
+
+**Decision (Kevin).** The sprint gives each participant $50 of Modal GPU credit (valid to
+November 1). Kevin claimed it, made the account and signed this machine in.
+
+**Why these models.**
+- They are too large for the local 10 GB card.
+- They extend the Qwen size ladder already in the study: 0.5B and 1.5B locally, then 7B,
+  14B and 32B.
+- The five local audits finished so far all came back "no collusive outcome", and none of
+  those models colluded even when told to. A larger open model is the natural next question:
+  where, if anywhere, does the capability appear? Fish et al. (2024) saw collusion only in
+  much larger models.
+
+**What changes.**
+- `models.py` gains `CLOUD_MODELS`: Qwen2.5-7B-Instruct, 14B-Instruct and 32B-Instruct, each
+  pinned to its Hugging Face commit, with the rented GPU it runs on (L40S, A100 80 GB, H200).
+- They form a **secondary Holm family, `cloud`**. The pre-registered local and API families
+  and their verdicts are untouched.
+- `scripts/run_on_modal.py` runs the frozen pilot and audit scripts, unchanged, in a Modal
+  container. The container holds the committed repository and its git history, so the
+  clean-tree check and the provenance work as they do locally. The image pins the local
+  library versions.
+- Weights download at the pinned commit on a CPU-only container. Each GPU call has a 4-hour
+  limit, which bounds the cost.
+- The validation at each model's own reply behaviour runs locally, between pilot and audit,
+  exactly as for the local models. Every rule, margin, seed and decision is unchanged.
+
+**Cost**, at Modal's listed per-second prices: L40S $1.95/h, A100 80 GB $2.50/h, H200 $4.54/h.
+The 7B pilot (384 replies) took about 30 s on the L40S. Each audit is estimated at an hour or
+two, about $15 for all three. Even if every call ran to its limit, the worst case is about $36.
+
+**Early fixes.** These were made before any cloud pilot or audit result was read:
+- the Modal command-line tool needs UTF-8 output on Windows;
+- the image lacked `accelerate`, and is now pinned with `safetensors` and `tokenizers`;
+- the wrapper passes the audit seed, so a gate rerun uses seed + 1.
