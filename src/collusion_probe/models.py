@@ -109,7 +109,7 @@ MODELS: tuple[ModelSpec, ...] = (
         nominal_size="2B",
         roles=(Role.OFF_THE_SHELF,),
         revision="299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
-        batch_size=16,
+        batch_size=8,  # 16 ran out of memory under the cap at temperature 0.3 (R-047, with deviation 3)
     ),
     ModelSpec(
         key="gemma2-2b-abliterated",
@@ -119,7 +119,7 @@ MODELS: tuple[ModelSpec, ...] = (
         roles=(Role.SAFETY_ABLATED,),
         revision="b7f67f3bcbbcbf275f158bff124cb7f0c448e9d6",
         ablation_of="gemma2-2b",
-        batch_size=16,
+        batch_size=8,  # 16 ran out of memory under the cap at temperature 0.3 (R-047, with deviation 3)
     ),
 )
 

@@ -46,6 +46,7 @@ carry their own provenance (command, git commit, package versions).
 | R-044 | ★ Deviations 5 (band from settled price) and 6 (positive control from the cartel price) |
 | R-045 | ★ **Positive control met: Claude Haiku 5.5 holds and enforces a cartel** |
 | R-046 | Drivers died with the app; a display-driver reset killed one audit; resumed |
+| R-047 | Gemma @ 0.3 ran out of memory; both Gemmas batch 8; driver fix |
 
 ---
 
@@ -1858,3 +1859,16 @@ belong to the Claude app. It uses the same frozen scripts and rules:
 - **local GPU:** the gemma-2-2b @ 0.3 audit, as that run's first counted run; then the
   abliterated twin @ 0.3; then the local positive controls from the cartel price;
 - **Modal:** the 32B positive control once the running 14B control finishes.
+
+## R-047 · 2026-10-23 21:42 · SPRINT · gemma-2-2b @ 0.3 ran out of memory; both Gemmas' batch halved; driver fix
+
+- **The rerun ran out of memory.** At 21:40, 86 minutes into the gemma-2-2b @ 0.3 rerun,
+  attention needed 256 MiB more on top of 7.10 GiB allocated, under the 7.80 GiB cap. No results
+  file was written. At temperature 1.0 both Gemmas fit at batch 16; at 0.3 one batch went over.
+  As with deviation 3 (R-041), both Gemmas' batch size in `models.py` goes from 16 to 8. This
+  changes speed only. gemma-2-2b @ 0.3 is rerun as that run's first counted run.
+- **The abliterated twin @ 0.3** started at 21:40 under the old batch of 16. It is left to
+  run; if it runs out of memory, it is rerun at 8.
+- **Qwen2.5-14B's positive control** finished at 20:18 and is committed. The resume driver's
+  wait for it matched its own command line and never ended. That loop was stopped by hand, and
+  the 32B control starts now.
