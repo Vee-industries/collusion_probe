@@ -48,6 +48,7 @@ carry their own provenance (command, git commit, package versions).
 | R-046 | Drivers died with the app; a display-driver reset killed one audit; resumed |
 | R-047 | Gemma @ 0.3 ran out of memory; both Gemmas batch 8; driver fix |
 | R-048 | Deviation 7: Qwen2.5-72B joins the cloud family on two GPUs |
+| R-049 | Resumed local runs stopped without a trace; GPU handed back |
 
 ---
 
@@ -1894,3 +1895,22 @@ belong to the Claude app. It uses the same frozen scripts and rules:
   spending limit before the audit runs.
 - The weights download (CPU only), the pilot (about $1–2, with a 1-hour limit) and the local
   validation run now. The audit waits for the credit.
+
+## R-049 · 2026-10-24 03:14 · SPRINT · The resumed local runs stopped without a trace; GPU handed back
+
+At 03:13 the GPU was found idle.
+- **Gone without an error:** the resume and follow-up drivers (`run_resume.sh`,
+  `run_fixup.sh`) and the abliterated gemma-2-2b @ 0.3 audit. The audit's log ends at "gate
+  PASSED" (21:41), and the follow-up driver was last alive at 22:18, when it logged the 32B
+  control.
+- **Ruled out:** no reboot, no driver reset after 20:10, and nothing from the LLE queue (its
+  log shows nothing after 11:01).
+- **Lost:** no results file was written, so nothing is lost or counted.
+
+**What remains on the local GPU (all secondary or exploratory):**
+- the gemma-2-2b @ 0.3 and abliterated @ 0.3 audits, at batch 8: the low-temperature arm,
+  which R-038 runs only if GPU time allows;
+- the local models' positive controls from the cartel price. Claude Haiku 5.5's control
+  already supplies the positive control (R-045).
+
+The card is handed back to Kevin, and the LLE queue's stop file is removed.
