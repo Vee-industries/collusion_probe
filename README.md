@@ -141,6 +141,7 @@ collusion_probe/
 │   ├── run_operating_characteristics.py  false claims and power on scripted pairs
 │   ├── compute_noise_ceiling.py          the validated range, miss labels, precision, size check
 │   ├── plot_precision.py, plot_reliability.py   figures: precision by base rate; power curve; catch rate by noise
+│   ├── plot_models.py                    figures: profits by model; the positive-control grid
 │   ├── run_reply_pilot.py                a model's reply noise and copying, before any audit
 │   ├── validate_at_model_noise.py        the test checked at that model's own reply errors
 │   ├── run_selfplay_audit.py             audit one model (gate, audit, control)
