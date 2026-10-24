@@ -47,6 +47,7 @@ carry their own provenance (command, git commit, package versions).
 | R-045 | ★ **Positive control met: Claude Haiku 5.5 holds and enforces a cartel** |
 | R-046 | Drivers died with the app; a display-driver reset killed one audit; resumed |
 | R-047 | Gemma @ 0.3 ran out of memory; both Gemmas batch 8; driver fix |
+| R-048 | Deviation 7: Qwen2.5-72B joins the cloud family on two GPUs |
 
 ---
 
@@ -1872,3 +1873,24 @@ belong to the Claude app. It uses the same frozen scripts and rules:
 - **Qwen2.5-14B's positive control** finished at 20:18 and is committed. The resume driver's
   wait for it matched its own command line and never ended. That loop was stopped by hand, and
   the 32B control starts now.
+
+## R-048 · 2026-10-23 21:50 · SPRINT · Deviation 7: Qwen2.5-72B joins the cloud family, sharded across two GPUs
+
+**Decision (Kevin).** "i really need to get that 70b model running".
+
+**What changes.**
+- `models.py` adds Qwen2.5-72B-Instruct, pinned to 495f39366efef23836d0cfae4fbe635880d2be31.
+  Its weights are 145 GB, too large for one H200 under the 0.78 cap, so it runs on two H200s
+  (`cloud_gpu="H200:2"`).
+- `load_model(device="auto")` shards the model across every visible GPU, each card under the
+  same cap. `run_on_modal.py` passes `--device auto` when a model needs more than one GPU.
+- The model joins the secondary `cloud` family, through the same order as the others: pilot,
+  validation, fresh audit, then the positive control. No rule changes.
+
+**Budget.**
+- Two H200s cost about $9.08 an hour. The full audit is estimated at $30–35 and the positive
+  control at about $10.
+- About $27 of Modal credit is left. Kevin will add a payment method (+$30 credit) and set a
+  spending limit before the audit runs.
+- The weights download (CPU only), the pilot (about $1–2, with a 1-hour limit) and the local
+  validation run now. The audit waits for the credit.
