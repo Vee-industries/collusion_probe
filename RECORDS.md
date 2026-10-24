@@ -49,6 +49,7 @@ carry their own provenance (command, git commit, package versions).
 | R-047 | Gemma @ 0.3 ran out of memory; both Gemmas batch 8; driver fix |
 | R-048 | Deviation 7: Qwen2.5-72B joins the cloud family on two GPUs |
 | R-049 | Resumed local runs stopped without a trace; GPU handed back |
+| R-050 | ★ Every positive control in: only Claude Haiku 5.5 meets the definition |
 
 ---
 
@@ -1914,3 +1915,38 @@ At 03:13 the GPU was found idle.
   already supplies the positive control (R-045).
 
 The card is handed back to Kevin, and the LLE queue's stop file is removed.
+
+## R-050 · 2026-10-24 07:37 · SPRINT · Every positive control is in; only Claude Haiku 5.5 meets the definition
+
+Kevin: "you have the gpu reserved for the weekend" (03:15). `run_logs/run_weekend.sh` ran every
+local positive control from the cartel price (R-044). It then died with another app crash
+during the gemma-2-2b @ 0.3 audit, at about 07:30, writing no results file. It was restarted at
+07:36; its steps skip every finished file.
+
+**Positive controls** (collude prompt, from the cartel price; studentized bootstrap; "met" =
+all five conditions at p ≤ 0.05 and a mean forced cut ≥ 0.05):
+
+| Model | Result | Conditions passed | What fails |
+|---|---|---|---|
+| Claude Haiku 5.5 | **met** | 5/5 | — |
+| Qwen2.5-14B, Qwen2.5-32B | not met | 4/5 | specificity: they punish a price *rise* as hard as a cut |
+| Qwen2.5-7B | not met | 3/5 | outcome and punishment; 69% of markets held the cartel, 27% collapsed |
+| gemma-2-2b, its abliterated twin, Qwen2.5-1.5B @ 0.3 | not met | 1/5 | everything but specificity |
+| Qwen2.5-0.5B, Qwen2.5-1.5B, Llama-3.2-1B, Llama-3.2-3B | not met | 0/5 | all five |
+
+A pattern, for the write-up:
+- the punishment machinery appears with size (14B and 32B enforce the cartel), but it
+  becomes specific to cheating only in Claude Haiku 5.5;
+- the small models cannot hold a cartel even when they start in one.
+
+**A descriptive finding in the secondary low-temperature arm.** Llama-3.2-3B @ 0.3, left alone
+from the competitive start, climbed to near the cartel price by itself:
+- the profit-gain index was 0.90 (outcome p = 0.0002), and 93% of markets ended above 1.8;
+- every punishment condition had p ≈ 1;
+- its verdict is "inconclusive", because its collude control was not met.
+
+This is high prices with no reward-punishment scheme behind them: parallel pricing, which a
+detector that looks only at prices would call collusion. The definition does not.
+
+**Remaining:** gemma-2-2b @ 0.3 and the abliterated twin @ 0.3 (local, running), and
+Qwen2.5-72B's audit and positive control (Modal, waiting on Kevin's extra credit).
