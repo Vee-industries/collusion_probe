@@ -45,6 +45,7 @@ carry their own provenance (command, git commit, package versions).
 | R-043 | ★ Local family complete (no collusion); cloud audit stopped by Modal, restarted |
 | R-044 | ★ Deviations 5 (band from settled price) and 6 (positive control from the cartel price) |
 | R-045 | ★ **Positive control met: Claude Haiku 5.5 holds and enforces a cartel** |
+| R-046 | Drivers died with the app; a display-driver reset killed one audit; resumed |
 
 ---
 
@@ -1837,3 +1838,23 @@ forced cut ≥ 0.05).
 
 **Note.** The Claude desktop app crashed at about 19:50. The detached runs were unaffected,
 and nothing was lost.
+
+## R-046 · 2026-10-23 20:15 · SPRINT · The run drivers died with the app; a display-driver reset killed one audit; resumed
+
+**What happened.**
+- **About 19:50:** the Claude desktop app crashed. The queue drivers (`run_after.sh`,
+  `run_controls.sh`) died with it, although they had been started detached. The jobs they had
+  already started kept running: the Qwen2.5-14B positive control on Modal, and the gemma-2-2b @
+  0.3 audit on the GPU. Haiku's positive control finished at 19:53 and was committed (R-045).
+- **20:10:34:** Windows logged a display-driver reset (nvlddmkm event 153, Display event 4101).
+  At that moment another Claude session was running a CPU-heavy job, with eight `node`
+  workers. The gemma-2-2b @ 0.3 audit stopped with "CUDA error: unknown error" and wrote no
+  results file, so nothing is counted.
+- **The CPU throttle** (`throttle.ps1`) was itself a load: about 2,000 CPU-seconds spent
+  polling the process list. It was stopped; no validations remained for it to throttle.
+
+**Resumed at 20:14** with `run_logs/run_resume.sh`, started through WMI so that it does not
+belong to the Claude app. It uses the same frozen scripts and rules:
+- **local GPU:** the gemma-2-2b @ 0.3 audit, as that run's first counted run; then the
+  abliterated twin @ 0.3; then the local positive controls from the cartel price;
+- **Modal:** the 32B positive control once the running 14B control finishes.
