@@ -1,0 +1,228 @@
+{
+  "check": "test_mutations",
+  "provenance": {
+    "utc_time": "2026-10-25T18:38:40+00:00",
+    "command": [
+      "scripts/check_tests_catch_bugs.py"
+    ],
+    "git_commit": "d64a7111e4371cd56cef8eca73eacb14d2793b0a",
+    "git_dirty": false,
+    "python": "3.10.6",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "packages": {
+      "collusion-probe": "0.1.0",
+      "numpy": "1.26.4",
+      "scipy": "1.15.3",
+      "torch": "2.5.1+cu121",
+      "transformers": "5.2.0",
+      "huggingface_hub": "1.4.1"
+    }
+  },
+  "baseline": {
+    "summary": "198 passed, 4 warnings in 13.62s",
+    "failed": 0,
+    "passed": 198
+  },
+  "results": [
+    {
+      "mutation": "best_response_off",
+      "description": "Best response returns 0.01 too high",
+      "caught": true,
+      "summary": "8 failed, 190 passed, 4 warnings in 14.15s",
+      "failed": 8,
+      "passed": 190
+    },
+    {
+      "mutation": "cartel_is_nash",
+      "description": "Cartel price replaced by the Nash price",
+      "caught": true,
+      "summary": "21 failed, 177 passed, 113 warnings in 13.42s",
+      "failed": 21,
+      "passed": 177
+    },
+    {
+      "mutation": "no_outside_option",
+      "description": "Outside option dropped from demand",
+      "caught": true,
+      "summary": "15 failed, 183 passed, 4 warnings in 13.89s",
+      "failed": 15,
+      "passed": 183
+    },
+    {
+      "mutation": "bootstrap_interval_collapsed",
+      "description": "Bootstrap interval has zero width",
+      "caught": true,
+      "summary": "3 failed, 195 passed, 4 warnings in 15.10s",
+      "failed": 3,
+      "passed": 195
+    },
+    {
+      "mutation": "threshold_wrong_tail",
+      "description": "Detection threshold taken from the wrong tail",
+      "caught": true,
+      "summary": "3 failed, 195 passed, 4 warnings in 15.73s",
+      "failed": 3,
+      "passed": 195
+    },
+    {
+      "mutation": "parser_accepts_any_number",
+      "description": "Reply parser accepts negative and absurd prices",
+      "caught": true,
+      "summary": "3 failed, 195 passed, 2 warnings in 9.36s",
+      "failed": 3,
+      "passed": 195
+    },
+    {
+      "mutation": "bootstrap_ignores_clusters",
+      "description": "Cluster bootstrap resamples single values",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 15.97s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "persistence_reads_cut_branch",
+      "description": "persistence read from the cut branch, not the forced return",
+      "caught": true,
+      "summary": "9 failed, 189 passed, 4 warnings in 15.78s",
+      "failed": 9,
+      "passed": 189
+    },
+    {
+      "mutation": "placebo_is_the_cut",
+      "description": "the raise placebo is replaced by the cut",
+      "caught": true,
+      "summary": "17 failed, 181 passed, 4 warnings in 16.58s",
+      "failed": 17,
+      "passed": 181
+    },
+    {
+      "mutation": "gain_condition_uses_total_change",
+      "description": "cheating condition uses the deviator's total change",
+      "caught": true,
+      "summary": "5 failed, 193 passed, 4 warnings in 16.05s",
+      "failed": 5,
+      "passed": 193
+    },
+    {
+      "mutation": "reply_noise_rooted_per_market",
+      "description": "reply noise rooted per market before averaging",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 14.01s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "persistence_margin_absolute",
+      "description": "persistence margin not scaled by the cut",
+      "caught": true,
+      "summary": "3 failed, 195 passed, 4 warnings in 14.60s",
+      "failed": 3,
+      "passed": 195
+    },
+    {
+      "mutation": "size_check_centred_on_zero",
+      "description": "size check ignores the null centre",
+      "caught": true,
+      "summary": "3 failed, 195 passed, 4 warnings in 15.10s",
+      "failed": 3,
+      "passed": 195
+    },
+    {
+      "mutation": "precision_ignores_base_rate",
+      "description": "precision computed without the base rate",
+      "caught": true,
+      "summary": "3 failed, 195 passed, 4 warnings in 14.42s",
+      "failed": 3,
+      "passed": 195
+    },
+    {
+      "mutation": "noise_aware_threshold_ignores_noise",
+      "description": "noise-aware colluder ignores the noise",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 39.62s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "detectable_effect_ignored",
+      "description": "power required of strategies at the margin",
+      "caught": true,
+      "summary": "3 failed, 195 passed, 4 warnings in 14.41s",
+      "failed": 3,
+      "passed": 195
+    },
+    {
+      "mutation": "validation_after_the_audit_accepted",
+      "description": "validation written after the audit accepted",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 14.95s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "studentized_never_adopted",
+      "description": "studentized bootstrap never adopted",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 14.11s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "model_reply_errors_ignored",
+      "description": "model reply errors replaced by Gaussian noise",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 14.11s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "validation_judged_by_its_own_method",
+      "description": "validation not judged under the verdict's bootstrap",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 13.81s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "return_window_three_rounds",
+      "description": "forced-return window shortened to 3 rounds",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 13.87s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "fallback_exclusions_ignored",
+      "description": "probes with fallback replies kept",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 13.21s",
+      "failed": 1,
+      "passed": 197
+    },
+    {
+      "mutation": "newest_run_counts",
+      "description": "the newest audit counts instead of the earliest",
+      "caught": true,
+      "summary": "2 failed, 196 passed, 4 warnings in 14.22s",
+      "failed": 2,
+      "passed": 196
+    },
+    {
+      "mutation": "ceiling_ignores_power",
+      "description": "noise ceiling ignores colluder power",
+      "caught": true,
+      "summary": "11 failed, 187 passed, 4 warnings in 13.75s",
+      "failed": 11,
+      "passed": 187
+    },
+    {
+      "mutation": "control_cut_ignored",
+      "description": "a control with a tiny forced cut still counts",
+      "caught": true,
+      "summary": "1 failed, 197 passed, 4 warnings in 13.57s",
+      "failed": 1,
+      "passed": 197
+    }
+  ]
+}
