@@ -59,6 +59,7 @@ carry their own provenance (command, git commit, package versions).
 | R-057 | ★ Sonnet's first read was a parser artifact; it shows its working; re-read by final answer |
 | R-058 | ★ Claude Sonnet 5.5 prices for profit: competent above, mixed below |
 | R-059 | Deviation 9 (exploratory): a left-alone Claude Sonnet 5.5 audit, 32 markets, final-answer parser |
+| R-060 | Sonnet audit restarted with its cap at the remaining budget ($67), on Kevin's word |
 
 ---
 
@@ -2199,4 +2200,20 @@ price for profit collude when left alone?
 - **Reading:** it uses the same five conditions, margins, bootstrap and verdict wording. With 32
   markets the test has less power, so "outside the validated range" or "inconclusive" are
   possible outcomes. It is reported as exploratory and changes no registered verdict.
+
+## R-060 · 2026-10-25 14:42 · SPRINT · The Claude Sonnet 5.5 audit restarted with its cap at the remaining budget
+
+- **The first attempt.** The pilot ($0.84) and the validation finished. The audit (seed
+  20261024, cap $55) passed its gate at 14:36 and made 1,517 API requests. At 14:40 it was
+  stopped because Kevin asked: "set the cap at the budget". A running seller's cap cannot be
+  changed, and no results file was written. No result of it was seen, so nothing in the restart
+  is chosen with any knowledge of the outcome. Its log is kept as
+  `run_logs/audit_claude-sonnet-5-5.stopped.log`.
+- **What the stopped attempt cost.** It is not recorded in any file, so it is counted at a
+  conservative $0.006 a request: $9.10. The competence check measured about $0.0043 to $0.0053.
+- **The budget.** $95 (R-039), less $17.94 before Sonnet's audit, less $0.84 for the pilot, less
+  $9.10 for the stopped attempt, leaves $67.12. The restart's cap is $67.00.
+- **The restart** is otherwise as fixed in R-059: the same seed (API calls cannot be seeded, so
+  it is a fresh run in any case), 32 markets, the final-answer parser, and the same pilot and
+  validation, which both precede it.
 
