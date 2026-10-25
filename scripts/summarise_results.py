@@ -25,7 +25,7 @@ from collusion_probe.provenance import REPO_ROOT
 LOG = logging.getLogger("summarise_results")
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 FAMILY = {"local": "local", "api": "API", "cloud": "cloud (Modal)", "local@t0.3": "local, temperature 0.3",
-          "api-exploratory": "API, exploratory"}
+          "api-exploratory": "API, exploratory", "replication": "API, exploratory replication"}
 
 
 def tables(analysis: dict) -> str:

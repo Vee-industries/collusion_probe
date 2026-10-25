@@ -125,6 +125,7 @@ def bootstrap_method() -> tuple[str, str]:
 
 def validation_before(key: str, audit_start: str) -> tuple[str, dict] | None:
     """The newest validation of this model written before its audit started."""
+    key = key.removesuffix("@replication")  # a replication is judged under its model's own validation (R-062)
     before = [(n, v) for n, v in newest("model_validation", key) if v["written_utc"] < audit_start]
     return before[-1] if before else None
 

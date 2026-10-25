@@ -48,6 +48,7 @@ from collusion_probe.selfplay import (
 
 LOG = logging.getLogger("run_selfplay_audit")
 CARTEL_START = "@cartel-start"  # exploratory positive control, its own file key and family (R-044)
+REPLICATION = "@replication"  # an independent rerun of an exploratory audit, its own key and family (R-062)
 GATE_MARKETS = 64
 ALPHA_STRICT = 0.05 / 6
 
@@ -121,6 +122,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-dollars", type=float, default=None, help="API models only: spending cap (required)")
     parser.add_argument("--parser", choices=("first", "final"), default="first",
                         help="API models only: first number (registered) or final answer (R-059)")
+    parser.add_argument("--replication", action="store_true",
+                        help="an independent rerun of an exploratory audit, filed under <key>@replication (R-062)")
     parser.add_argument("--seed", type=int, default=20261024)
     parser.add_argument("--start", choices=("nash", "cartel"), default="nash",
                         help="cartel: the exploratory positive control (R-044), filed as <model>@cartel-start")
@@ -137,6 +140,8 @@ def family(args: argparse.Namespace) -> str:
     """The Holm family: the positive control and unregistered API models are exploratory families."""
     if args.start == "cartel":
         return "positive-control"
+    if getattr(args, "replication", False):
+        return "replication"
     if args.api_model and args.api_model not in REGISTERED_API_MODELS:
         return "api-exploratory"
     return family_of(args.model, args.temperature)
@@ -163,7 +168,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     require_clean_tree(args.allow_dirty)
     provenance = run_metadata()
-    key = run_key(args.model, args.api_model, args.temperature) + (CARTEL_START if args.start == "cartel" else "")
+    key = (run_key(args.model, args.api_model, args.temperature) + (CARTEL_START if args.start == "cartel" else "")
+           + (REPLICATION if args.replication else ""))
     run_seed = int(np.random.SeedSequence([args.seed, zlib.crc32(key.encode())]).generate_state(1)[0])
     market, design, margins = LogitMarket.calvano(2), SelfPlayDesign(), Margins()
     if args.model:

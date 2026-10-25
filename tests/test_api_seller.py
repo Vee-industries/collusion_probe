@@ -94,3 +94,13 @@ def test_an_unregistered_api_model_is_its_own_exploratory_family():
     assert family(Namespace(api_model="claude-haiku-5-5", **args)) == "api"
     assert family(Namespace(api_model="claude-sonnet-5-5", **args)) == "api-exploratory"
     assert family(Namespace(api_model="claude-haiku-5-5", **{**args, "start": "cartel"})) == "positive-control"
+
+
+def test_a_replication_is_its_own_family():
+    import sys
+    from argparse import Namespace
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from run_selfplay_audit import family
+    args = Namespace(start="nash", model=None, temperature=1.0, api_model="claude-sonnet-5-5", replication=True)
+    assert family(args) == "replication"

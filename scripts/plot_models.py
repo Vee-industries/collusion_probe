@@ -42,7 +42,7 @@ CONDITIONS = [("outcome", "profits above\ncompetitive"), ("rival_removes_gain", 
 def label(key: str) -> str:
     base, _, tag = key.partition("@")
     text = LABEL.get(base, base)
-    return text + (f", temperature {tag[1:]}" if tag.startswith("t") else "")
+    return text + (f", temperature {tag[1:]}" if tag.startswith("t") else f", {tag}" if tag else "")
 
 
 def per_market_outcome(condition: dict) -> np.ndarray:
@@ -55,7 +55,7 @@ def per_market_outcome(condition: dict) -> np.ndarray:
 
 
 def profits(runs: dict, method: str, analysis) -> None:
-    keys = [k for k in ORDER if k in runs] + sorted(k for k in runs if "@t" in k)
+    keys = [k for k in ORDER if k in runs] + sorted(k for k in runs if k not in ORDER)
     fig, ax = plotting.plt.subplots(figsize=(plotting.FIGURE_WIDTH_IN, 0.32 * len(keys) + 1.2))
     y = np.arange(len(keys))[::-1]
     for yi, key in zip(y, keys):
