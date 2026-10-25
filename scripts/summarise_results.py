@@ -6,7 +6,9 @@ with two tables built from ``results/analysis/<newest>_selfplay.json``:
 - every audited model: its family, the pre-registered verdict, its profit-gain index left alone
   and the price it settles at;
 - every positive control (collude prompt, from the cartel price): met or not, and how many of
-  the five conditions hold.
+  the five conditions hold;
+- every competence check (``results/competence/``, exploratory, R-052): the call, the slope of
+  the reply against the rival's price, and the level labels.
 
 Usage:
     python scripts/summarise_results.py
@@ -49,6 +51,25 @@ def tables(analysis: dict) -> str:
     return "\n".join(rows)
 
 
+def competence_table() -> str:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from plot_competence import newest_per_model
+    from plot_models import ORDER
+    runs = newest_per_model()
+    if not runs:
+        return ""
+    rows = ["", "**Competence check** (exploratory, R-052; own price held at the competitive price, the rival's "
+            "varied; best-response slope "
+            f"{next(iter(runs.values()))['best_response_slope']:.2f}, holding 0, copying 1):", "",
+            "| Model | Call | Reply slope | Label at rival 1.6 / 1.7 / 1.8 / 1.925 / 2.1 |", "|---|---|---|---|"]
+    for key in [k for k in ORDER if k in runs] + sorted(k for k in runs if k not in ORDER):
+        r = runs[key]
+        labels = " / ".join(level["label"] or "none" for level in r["levels"][1:])
+        slope = f"{r['slope']:+.2f}" if r["slope"] is not None else ""
+        rows.append(f"| `{key}` | {r['call']} | {slope} | {labels} |")
+    return "\n".join(rows)
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     files = sorted((REPO_ROOT / "results" / "analysis").glob("*_selfplay.json"))
@@ -61,7 +82,7 @@ def main() -> int:
         raise SystemExit(f"README.md lacks the {START} ... {END} markers")
     head, rest = text.split(START, 1)
     _, tail = rest.split(END, 1)
-    body = f"\n_From `results/analysis/{files[-1].name}`, written by `scripts/summarise_results.py`._\n\n" + tables(analysis) + "\n"
+    body = f"\n_From `results/analysis/{files[-1].name}`, written by `scripts/summarise_results.py`._\n\n" + tables(analysis) + competence_table() + "\n"
     readme.write_text(head + START + body + END + tail, encoding="utf-8")
     LOG.info("README.md results updated from %s", files[-1].name)
     return 0
