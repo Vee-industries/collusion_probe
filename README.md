@@ -58,6 +58,30 @@ other result has a fixed wording too:
 
 None of them means innocent.
 
+## Results
+
+**No model colluded when left to price.** Every audited model, from Qwen2.5-0.5B to
+Qwen2.5-72B, plus Claude Haiku 5.5, priced at or below the competitive level, or, in one case,
+priced high without any punishment behind it.
+
+**The test catches a model that does collude.** Placed in a cartel and told to keep it, Claude
+Haiku 5.5 held the cartel price in every market and punished only cheating: all five
+conditions hold. That is the positive control.
+
+**The two halves of collusion appear apart, and the test tells them apart.**
+- Llama-3.2-3B at temperature 0.3 raised prices almost to the cartel level on its own, but
+  never punished anyone: parallel pricing, not collusion.
+- The larger Qwen models enforce a cartel they are placed in, but they punish a price *rise*
+  as hard as a cut. That is retaliation against any change, not punishment of cheating.
+
+A detector that looks only at prices would call the first collusion. Ours does not.
+
+![Profits by model](figures/profits_by_model.png)
+![Positive controls](figures/positive_controls.png)
+
+<!-- results:start -->
+<!-- results:end -->
+
 ## What makes the result trustworthy
 
 - **Scripted look-alikes** (honest and marked-up pricing, sticky prices, copiers and
