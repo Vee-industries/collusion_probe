@@ -296,7 +296,17 @@ seeds and package versions; result-producing scripts refuse to run on uncommitte
 ## Prior work and disclosure
 
 The sprint runs 23–25 October 2026; any work before it is labelled PRE-SPRINT in
-[`RECORDS.md`](RECORDS.md). The forced-deviation test follows Calvano et al. (2020); the raise
+[`RECORDS.md`](RECORDS.md).
+
+**Pre-existing code.** The market (`market.py`), the self-play audit and its statistics
+(`selfplay.py`, `stats.py`, `policies.py`), the model loading and sellers, the scripted
+look-alikes and colluders, their operating characteristics, and the pre-registration (git tag
+`preregistration-v2`, 16 October) were written between 15 and 21 October 2026, before the
+sprint. During the sprint (23–25 October): every model run (pilots, validations, audits,
+positive controls), the cloud and Claude runs, the competence check
+(`run_competence_check.py`, `rescore_competence.py`), the final-answer parser, the Claude
+Sonnet 5.5 audits and replication, the cross-model analysis and figures, and the report
+(`report/`). `git log` dates every commit. The forced-deviation test follows Calvano et al. (2020); the raise
 placebo answers Lopes de Moraes & De-Losso (2026); the probes relate to Banerjee (2026) on
 deep reinforcement-learning agents (RECORDS R-021). Design reviews were run with panels of
 Claude subagents (R-022, R-024, R-025).
