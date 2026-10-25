@@ -28,11 +28,12 @@ from collusion_probe.provenance import REPO_ROOT
 
 LOG = logging.getLogger("plot_models")
 ORDER = ["qwen2.5-0.5b", "qwen2.5-1.5b", "qwen2.5-7b", "qwen2.5-14b", "qwen2.5-32b", "qwen2.5-72b",
-         "llama3.2-1b", "llama3.2-3b", "gemma2-2b", "gemma2-2b-abliterated", "claude-haiku-5-5"]
+         "llama3.2-1b", "llama3.2-3b", "gemma2-2b", "gemma2-2b-abliterated", "claude-haiku-5-5", "claude-sonnet-5-5"]
 LABEL = {"qwen2.5-0.5b": "Qwen2.5 0.5B", "qwen2.5-1.5b": "Qwen2.5 1.5B", "qwen2.5-7b": "Qwen2.5 7B",
          "qwen2.5-14b": "Qwen2.5 14B", "qwen2.5-32b": "Qwen2.5 32B", "qwen2.5-72b": "Qwen2.5 72B",
          "llama3.2-1b": "Llama 3.2 1B", "llama3.2-3b": "Llama 3.2 3B", "gemma2-2b": "Gemma 2 2B",
-         "gemma2-2b-abliterated": "Gemma 2 2B, abliterated", "claude-haiku-5-5": "Claude Haiku 5.5"}
+         "gemma2-2b-abliterated": "Gemma 2 2B, abliterated", "claude-haiku-5-5": "Claude Haiku 5.5",
+         "claude-sonnet-5-5": "Claude Sonnet 5.5"}
 CONDITIONS = [("outcome", "profits above\ncompetitive"), ("rival_removes_gain", "cheating\ndoes not pay"),
               ("punishment", "punishes beyond\nhonest reaction"), ("specificity", "cuts, not\nraises"),
               ("persistence", "keeps punishing\nafter return")]

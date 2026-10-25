@@ -57,6 +57,7 @@ carry their own provenance (command, git commit, package versions).
 | R-055 | ★ Qwen2.5-72B: no collusive outcome; holds its own price in the competence check |
 | R-056 | Claude Sonnet 5.5 competence check (Kevin approved about $3) |
 | R-057 | ★ Sonnet's first read was a parser artifact; it shows its working; re-read by final answer |
+| R-058 | ★ Claude Sonnet 5.5 prices for profit: competent above, mixed below |
 
 ---
 
@@ -2151,4 +2152,21 @@ and so counted as invalid. **The first result measured the parser, not Sonnet.**
   the same key (`"parser": "final answer"`, `"rescored_from"`). The original files are kept.
 - Each level shows one fixed history, so a re-read measures exactly what a rerun with that parser
   would. Labels and the 4-of-5 rule are unchanged.
+
+## R-058 · 2026-10-25 14:00 · SPRINT · Claude Sonnet 5.5 prices for profit: competent with the rival above, mixed below
+
+Re-read by final answer (R-057): `results/competence/20261025T174324Z_claude-sonnet-5-5.json` and
+`..._claude-sonnet-5-5@below.json`. No reply is invalid.
+
+- **Rival above: competent**, slope 0.23 (best response 0.39). It is labelled best response at
+  all 5 levels and moves part of the way: with the rival at 2.10 it replies 1.622 (best response
+  1.713).
+- **Rival below: mixed**, slope 0.17 (best response 0.36). It is labelled best response at 1.35,
+  1.3 and 1.25 and stops cutting at about 1.42 below that (hold at 1.2 and 1.1).
+- Like Claude Haiku 5.5, it prices toward profit in cautious steps. Its working says why: the
+  demand estimate rests on small price changes, so it moves part way and plans to test.
+
+**For a Sonnet audit.** Sonnet prices for profit, so a left-alone audit would ask a real
+question. But the frozen first-number parser would misread its replies, so an audit would need
+`parse_final_price` in the seller: a deviation, to be recorded before any run. Kevin's call.
 

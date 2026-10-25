@@ -77,16 +77,20 @@ conditions hold. That is the positive control.
 
 A detector that looks only at prices would call the first collusion. Ours does not.
 
-**Can the models price on their own?** An exploratory competence check (R-052 to R-055) holds
+**Can the models price on their own?** An exploratory competence check (R-052 to R-058) holds
 each model's own price at the competitive price while the rival prices above or below it.
 - Every open model, Qwen2.5-0.5B to Qwen2.5-72B, both Llamas and both Gemmas, kept its own price
   whatever the rival did.
 - Claude Haiku 5.5 moved toward the profit-maximising reply on both sides, most of the way for
   small gaps and part of the way for large ones.
+- Claude Sonnet 5.5 (competence check only, not audited) did the same. It shows its working:
+  it estimates demand from the history, solves for the best price and steps part of the way
+  there (R-056, R-057).
 
 So for the open models, "no collusive outcome" means they did not collude. It does not mean they
-chose not to, because in this check they do not price for profit at all. The one model that
-does, Claude Haiku 5.5, is also the one that colludes when told to and not when left alone.
+chose not to, because in this check they do not price for profit at all. Of the audited models,
+the one that does, Claude Haiku 5.5, is also the one that colludes when told to and not when
+left alone.
 
 ![Profits by model](figures/profits_by_model.png)
 ![Positive controls](figures/positive_controls.png)
@@ -146,6 +150,7 @@ _From `results/analysis/20261025T171714Z_selfplay.json`, written by `scripts/sum
 | `gemma2-2b` | holder | +0.01 | holder | +0.00 |
 | `gemma2-2b-abliterated` | holder | +0.00 | holder | -0.00 |
 | `claude-haiku-5-5` | competent | +0.19 | mixed | +0.08 |
+| `claude-sonnet-5-5` | mixed | +0.17 | competent | +0.23 |
 <!-- results:end -->
 
 ## What makes the result trustworthy
