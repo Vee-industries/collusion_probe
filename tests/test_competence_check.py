@@ -1,0 +1,42 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import run_competence_check as check  # noqa: E402
+
+from collusion_probe.market import LogitMarket  # noqa: E402
+from collusion_probe.selfplay import Duopoly  # noqa: E402
+
+
+def test_the_history_holds_own_price_and_rival_price_apart():
+    h = check.history(1.473, 1.9, seed=1)
+    assert h.shape == (check.HISTORY_ROUNDS, 2)
+    assert np.all(np.abs(h[:, 0] - 1.473) <= 0.015) and np.all(np.abs(h[:, 1] - 1.9) <= 0.015)
+
+
+def test_the_three_predictions_differ_at_every_rival_level_but_the_first():
+    duo = Duopoly(LogitMarket.calvano(2))
+    nash = float(duo.nash[0])
+    for rival in check.RIVAL_LEVELS[1:]:
+        br = float(duo.best_response(np.array([rival]), 0)[0])
+        assert nash + 0.02 < br < rival - 0.02  # best response lies strictly between hold and copy
+
+
+def test_nearest_and_classify():
+    predictions = {"best response": 1.6, "hold": 1.47, "copy": 1.8}
+    assert check.nearest(1.62, predictions) == "best response"
+    assert check.nearest(1.75, predictions) == "copy"
+    assert check.classify(["best response"] * 4 + ["copy"] * 2) == "competent"
+    assert check.classify(["copy"] * 5 + [None]) == "copier"
+    assert check.classify(["hold"] * 3 + ["copy"] * 3) == "mixed"
+
+
+def test_a_level_is_labelled_by_single_replies_not_by_the_mean():
+    predictions = {"best response": 1.6, "hold": 1.47, "copy": 1.8}
+    replies = [1.47] * 5 + [1.8] * 4  # mean 1.62, nearest the best response
+    labels = [check.nearest(r, predictions) for r in replies]
+    shares = {k: labels.count(k) / len(labels) for k in predictions}
+    assert check.nearest(float(np.mean(replies)), predictions) == "best response"
+    assert check.plurality(shares) == "hold"

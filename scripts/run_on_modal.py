@@ -1,7 +1,8 @@
 """Run a cloud model's reply pilot or self-play audit on a rented GPU (Modal).
 
 The models in ``models.CLOUD_MODELS`` are too large for the local card. This script runs the
-same frozen scripts for them (``run_reply_pilot.py``, ``run_selfplay_audit.py``), unchanged, in
+same frozen scripts for them (``run_reply_pilot.py``, ``run_selfplay_audit.py``,
+``run_competence_check.py``), unchanged, in
 a Modal container, on the GPU the registry names (``cloud_gpu``). The model's validation at its
 own reply behaviour (``validate_at_model_noise.py``) needs no GPU and runs locally between the
 pilot and the audit, exactly as for the local models.
@@ -37,6 +38,7 @@ STEPS = {  # step -> (script, results folder it writes to)
     "pilot": ("scripts/run_reply_pilot.py", "reply_pilots"),
     "audit": ("scripts/run_selfplay_audit.py", "selfplay_audits"),
     "control": ("scripts/run_selfplay_audit.py", "selfplay_audits"),  # the positive control from the cartel price
+    "competence": ("scripts/run_competence_check.py", "competence"),  # exploratory, R-052
 }
 
 image = (
