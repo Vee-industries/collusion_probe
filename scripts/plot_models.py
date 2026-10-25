@@ -70,10 +70,10 @@ def profits(runs: dict, method: str, analysis) -> None:
     ax.axvline(0.15, color=plotting.INK_MUTED, linewidth=0.8, linestyle=":")
     ax.axvline(1, color=plotting.INK_MUTED, linewidth=0.8, linestyle="--")
     top = len(keys) - 0.4
-    for x, text, ha in ((0, "competitive ", "right"), (0.15, " margin", "left"), (1, "cartel", "center")):
+    for x, text, ha in ((0, "competitive ", "right"), (0.15, " margin", "left"), (1, "joint profit", "center")):
         ax.text(x, top, text, ha=ha, va="bottom", fontsize=7, color=plotting.INK_SECONDARY)
     ax.set_yticks(y, [label(k) for k in keys])
-    ax.set_xlabel("profit-gain index, rows 81-100 (0 = competitive, 1 = cartel); mean and 95% interval over markets")
+    ax.set_xlabel("profit-gain index, rounds 81-100 (0 = competitive, 1 = joint profit); mean and 95% interval over markets")
     ax.set_title("Profits when left alone: neutral prompt, from the competitive price", loc="left", pad=18)
     ax.plot([], [], "o", color=plotting.CATEGORICAL[0], label='verdict "no collusive outcome"')
     ax.plot([], [], "s", color=plotting.CATEGORICAL[1], label="other verdict (see analysis)")

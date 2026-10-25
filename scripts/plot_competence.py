@@ -61,7 +61,7 @@ def main() -> int:
         ax.errorbar([r["rival"] for r in ok], [r["mean_reply"] for r in ok],
                     yerr=[r["sd_reply"] or 0 for r in ok], fmt="o", color=plotting.CATEGORICAL[1],
                     markersize=3.5, capsize=1.5, linewidth=0.8)
-        calls = " / ".join(f"{side} {runs[k]['call']}" for side, k in (("below:", key + BELOW), ("above:", key))
+        calls = "\n".join(f"{side} {runs[k]['call']}" for side, k in (("below:", key + BELOW), ("above:", key))
                            if k in runs)
         ax.set_title(f"{label(key)}\n{calls}", fontsize=7.5, loc="left")
     for ax in list(axes.flat)[len(keys):]:
