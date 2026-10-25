@@ -59,7 +59,7 @@ carry their own provenance (command, git commit, package versions).
 | R-057 | ★ Sonnet's first read was a parser artifact; it shows its working; re-read by final answer |
 | R-058 | ★ Claude Sonnet 5.5 prices for profit: competent above, mixed below |
 | R-059 | Deviation 9 (exploratory): a left-alone Claude Sonnet 5.5 audit, 32 markets, final-answer parser |
-| R-060 | Sonnet audit restarted with its cap at the remaining budget ($67), on Kevin's word |
+| R-060 | Sonnet audit restarted with its cap at the remaining budget ($66), on Kevin's word |
 
 ---
 
@@ -2211,8 +2211,14 @@ price for profit collude when left alone?
   `run_logs/audit_claude-sonnet-5-5.stopped.log`.
 - **What the stopped attempt cost.** It is not recorded in any file, so it is counted at a
   conservative $0.006 a request: $9.10. The competence check measured about $0.0043 to $0.0053.
-- **The budget.** $95 (R-039), less $17.94 before Sonnet's audit, less $0.84 for the pilot, less
-  $9.10 for the stopped attempt, leaves $67.12. The restart's cap is $67.00.
+- **A second pilot, by a driver bug.** The restarted driver's skip check (`ls` on a quoted glob)
+  never matched, so it reran the pilot (14:41 to 14:42, $0.87,
+  `results/reply_pilots/20261025T184251Z_claude-sonnet-5-5.json`) and began a second validation.
+  Both were stopped at 14:43, before any audit request. The second validation wrote nothing.
+  The audit uses the first validation (`20261025T183634Z`, from the first pilot). The second
+  pilot is kept as a replicate of the reply-noise measurement and is used by nothing.
+- **The budget.** $95 (R-039), less $17.94 before Sonnet's audit, less $0.84 and $0.87 for the
+  two pilots, less $9.10 for the stopped attempt, leaves $66.25. The restart's cap is $66.00.
 - **The restart** is otherwise as fixed in R-059: the same seed (API calls cannot be seeded, so
   it is a fresh run in any case), 32 markets, the final-answer parser, and the same pilot and
   validation, which both precede it.
