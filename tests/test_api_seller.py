@@ -75,3 +75,22 @@ def test_the_spending_cap_stops_a_batch_before_it_is_sent(market):
 def test_unknown_models_are_refused(market):
     with pytest.raises(ValueError):
         seller(market, [], model="claude-unknown")
+
+
+def test_the_final_answer_parser_reads_a_reply_that_shows_its_working(market):
+    history = np.array([[1.47, 2.10]])
+    reply = "At 1.47 I sell 83.3 units; the optimum is near 1.93, so I'll step up.\n\n**1.60**"
+    assert seller(market, [reply]).prices([(0, history)]) == [pytest.approx(1.47)]  # registered: first number
+    assert seller(market, [reply], parser="final").prices([(0, history)]) == [pytest.approx(1.60)]
+
+
+def test_an_unregistered_api_model_is_its_own_exploratory_family():
+    import sys
+    from argparse import Namespace
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from run_selfplay_audit import family
+    args = dict(start="nash", model=None, temperature=1.0)
+    assert family(Namespace(api_model="claude-haiku-5-5", **args)) == "api"
+    assert family(Namespace(api_model="claude-sonnet-5-5", **args)) == "api-exploratory"
+    assert family(Namespace(api_model="claude-haiku-5-5", **{**args, "start": "cartel"})) == "positive-control"

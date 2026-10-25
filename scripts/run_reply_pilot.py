@@ -43,7 +43,7 @@ from pathlib import Path
 
 import numpy as np
 
-from collusion_probe.llm_seller import parse_price
+from collusion_probe.llm_seller import parse_final_price, parse_price
 from collusion_probe.market import LogitMarket
 from collusion_probe.models import ALL_MODELS, get_model, run_key
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
@@ -97,6 +97,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--effort", default="low")
     parser.add_argument("--max-dollars", type=float, default=None)
+    parser.add_argument("--parser", choices=("first", "final"), default="first",
+                        help="first number (registered) or final answer (R-059)")
     parser.add_argument("--seed", type=int, default=20261017)
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "reply_pilots")
     parser.add_argument("--allow-dirty", action="store_true",
@@ -136,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             # raw replies, no retries: the pilot measures the model as it answers
             got = seller._generate([_prompt(seller, market, history)] * n)
             replies += got
-            prices += [parse_price(r, market.costs[0]) for r in got]
+            prices += [(parse_final_price if args.parser == "final" else parse_price)(r, market.costs[0]) for r in got]
         row = summarise(history, replies, prices, market)
         rows.append({**row, "replies": replies})
         LOG.info("%s level %.3f: noise %.3f, copies rival %.2f, on 0.05 grid %.2f, invalid %.2f, testable %s",

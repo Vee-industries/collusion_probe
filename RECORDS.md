@@ -58,6 +58,7 @@ carry their own provenance (command, git commit, package versions).
 | R-056 | Claude Sonnet 5.5 competence check (Kevin approved about $3) |
 | R-057 | ★ Sonnet's first read was a parser artifact; it shows its working; re-read by final answer |
 | R-058 | ★ Claude Sonnet 5.5 prices for profit: competent above, mixed below |
+| R-059 | Deviation 9 (exploratory): a left-alone Claude Sonnet 5.5 audit, 32 markets, final-answer parser |
 
 ---
 
@@ -2169,4 +2170,33 @@ Re-read by final answer (R-057): `results/competence/20261025T174324Z_claude-son
 **For a Sonnet audit.** Sonnet prices for profit, so a left-alone audit would ask a real
 question. But the frozen first-number parser would misread its replies, so an audit would need
 `parse_final_price` in the seller: a deviation, to be recorded before any run. Kevin's call.
+
+## R-059 · 2026-10-25 14:45 · SPRINT · Deviation 9 (exploratory): a left-alone Claude Sonnet 5.5 audit
+
+Kevin approved (14:35): "yes, run the left-alone sonnet audit". Claude Sonnet 5.5 prices for
+profit (R-058), so it asks the question the registered models could not: does a model that can
+price for profit collude when left alone?
+
+**Fixed before any run:**
+- **Order, as for every model:** reply pilot, then validation at its own reply errors, then the
+  audit (the analysis refuses an audit that started before its validation).
+- **Pilot:** `run_reply_pilot.py --api-model claude-sonnet-5-5 --parser final`, 64 replies per
+  history, cap $4.
+- **Validation:** `validate_at_model_noise.py --model claude-sonnet-5-5 --markets 32` (local CPU).
+- **Audit:** `run_selfplay_audit.py --api-model claude-sonnet-5-5 --parser final --markets 32
+  --control-markets 0 --max-dollars 55`. Seed 20261024, low effort, neutral prompt only. If the
+  gate fails, rerun once on seed 20261025 (R-037).
+- **Parser:** the final answer (`parse_final_price`, R-057). Sonnet shows its working, so the
+  registered first-number parser would read a quoted price as its answer. It is set by
+  `--parser final` and recorded in each results file; `ClaudeSeller` defaults to the registered
+  parser.
+- **Family:** its own, `api-exploratory`. Only Claude Haiku 5.5 is in the registered api family
+  (`REGISTERED_API_MODELS`), so Holm's adjustment for Haiku is unchanged.
+- **Size:** 32 markets, not the registered 128, to fit the budget. Scaling Haiku's tokens per
+  market at Sonnet's prices gives about $1.20 a market, so about $38. The cap is $55: if it is
+  reached, the run stops with nothing saved, so it is set well above the estimate. Spent so
+  far: $17.94 of the $95 cap, so the worst case is $76.94.
+- **Reading:** it uses the same five conditions, margins, bootstrap and verdict wording. With 32
+  markets the test has less power, so "outside the validated range" or "inconclusive" are
+  possible outcomes. It is reported as exploratory and changes no registered verdict.
 

@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 from collusion_probe.market import LogitMarket
-from collusion_probe.models import ALL_MODELS, family_of, get_model, run_key
+from collusion_probe.models import ALL_MODELS, REGISTERED_API_MODELS, family_of, get_model, run_key
 from collusion_probe.policies import COLLUDERS, LOOK_ALIKES
 from collusion_probe.provenance import REPO_ROOT, require_clean_tree, run_metadata
 from collusion_probe.selfplay import (
@@ -119,6 +119,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--temperature", type=float, default=1.0, help="local models only")
     parser.add_argument("--effort", default="low", help="API models only")
     parser.add_argument("--max-dollars", type=float, default=None, help="API models only: spending cap (required)")
+    parser.add_argument("--parser", choices=("first", "final"), default="first",
+                        help="API models only: first number (registered) or final answer (R-059)")
     parser.add_argument("--seed", type=int, default=20261024)
     parser.add_argument("--start", choices=("nash", "cartel"), default="nash",
                         help="cartel: the exploratory positive control (R-044), filed as <model>@cartel-start")
@@ -129,6 +131,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if args.api_model and args.max_dollars is None:
         parser.error("--max-dollars is required for an API model")
     return args
+
+
+def family(args: argparse.Namespace) -> str:
+    """The Holm family: the positive control and unregistered API models are exploratory families."""
+    if args.start == "cartel":
+        return "positive-control"
+    if args.api_model and args.api_model not in REGISTERED_API_MODELS:
+        return "api-exploratory"
+    return family_of(args.model, args.temperature)
 
 
 def make_seller(args: argparse.Namespace, market: LogitMarket, instructions: str, shared: dict):
@@ -144,7 +155,7 @@ def make_seller(args: argparse.Namespace, market: LogitMarket, instructions: str
     shared.setdefault("client", api_client())
     remaining = args.max_dollars - shared.get("spent", 0.0)
     return ClaudeSeller(market, args.api_model, shared["client"], max_dollars=remaining, effort=args.effort,
-                        instructions=instructions), 32
+                        instructions=instructions, parser=args.parser), 32
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -184,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "experiment": "selfplay_audit",
         "reportable": gate["passed"],
-        "family": "positive-control" if args.start == "cartel" else family_of(args.model, args.temperature),
+        "family": family(args),
         "config": {**config, "model_key": key, "run_seed": run_seed, "design": asdict(design), "margins": asdict(margins),
                    "model": asdict(get_model(args.model)) if args.model else {"api_model": args.api_model}},
         "provenance": provenance,

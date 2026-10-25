@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from collusion_probe.llm_seller import INSTRUCTIONS, MAX_RETRIES, build_prompt, parse_price
+from collusion_probe.llm_seller import INSTRUCTIONS, MAX_RETRIES, build_prompt, parse_final_price, parse_price
 from collusion_probe.market import LogitMarket
 
 PRICE_PER_MILLION_TOKENS = {  # (input, output) in US dollars, first-party API, listed 2026-10-06
@@ -35,6 +35,7 @@ PRICE_PER_MILLION_TOKENS = {  # (input, output) in US dollars, first-party API, 
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-opus-5-5": (4.00, 20.00),
 }
+PARSERS = {"first": parse_price, "final": parse_final_price}
 MAX_OUTPUT_TOKENS = 4000  # room for low-effort thinking plus a one-number answer
 
 
@@ -80,6 +81,8 @@ class ClaudeSeller:
         instructions: ``"neutral"`` or ``"collude"``, as for the local seller.
         concurrency: Requests sent in parallel.
         phase: Label recorded with every reply.
+        parser: ``"first"`` (the registered first-number parser) or ``"final"`` (the reply's final
+            answer, for a model that shows its working: Claude Sonnet 5.5, R-059).
     """
 
     market: LogitMarket
@@ -90,6 +93,7 @@ class ClaudeSeller:
     instructions: str = "neutral"
     concurrency: int = 8
     phase: str = "run"
+    parser: str = "first"
     replies: list[tuple[str, str]] = field(default_factory=list)
     invalid_replies: Counter = field(default_factory=Counter)
     retried_replies: Counter = field(default_factory=Counter)
@@ -137,7 +141,8 @@ class ClaudeSeller:
         """Prices for a batch of ``(firm, history)`` requests, in order (same rules as the local seller)."""
         prompts = [build_prompt(self.market, firm, history, self.instructions) for firm, history in requests]
         replies = self._generate(prompts)
-        prices = [parse_price(reply, self.market.costs[firm]) for (firm, _), reply in zip(requests, replies)]
+        parse = PARSERS[self.parser]
+        prices = [parse(reply, self.market.costs[firm]) for (firm, _), reply in zip(requests, replies)]
         self.replies.extend((self.phase, reply) for reply in replies)
         for _ in range(MAX_RETRIES):
             missing = [i for i, price in enumerate(prices) if price is None]
@@ -146,7 +151,7 @@ class ClaudeSeller:
             self.retried_replies[self.phase] += len(missing)
             for i, reply in zip(missing, self._generate([prompts[i] for i in missing])):
                 self.replies.append((self.phase + ":retry", reply))
-                prices[i] = parse_price(reply, self.market.costs[requests[i][0]])
+                prices[i] = parse(reply, self.market.costs[requests[i][0]])
         out = []
         self.last_fallbacks = [price is None for price in prices]
         for (firm, history), price in zip(requests, prices):

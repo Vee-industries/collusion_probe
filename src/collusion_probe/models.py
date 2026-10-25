@@ -186,6 +186,7 @@ def get_model(key: str) -> ModelSpec:
 
 
 REGISTERED_TEMPERATURE = 1.0
+REGISTERED_API_MODELS = ("claude-haiku-5-5",)  # the api family (R-030); any other is exploratory
 
 
 def run_key(model: str | None, api_model: str | None = None, temperature: float = REGISTERED_TEMPERATURE) -> str:
