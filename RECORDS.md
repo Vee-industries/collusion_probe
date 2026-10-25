@@ -55,6 +55,7 @@ carry their own provenance (command, git commit, package versions).
 | R-053 | Competence check, rival above: every open model holds its own price; Haiku is mixed |
 | R-054 | ★ Competence check, rival below: open models still hold; Haiku cuts toward the best response |
 | R-055 | ★ Qwen2.5-72B: no collusive outcome; holds its own price in the competence check |
+| R-056 | Claude Sonnet 5.5 competence check (Kevin approved about $3) |
 
 ---
 
@@ -2105,4 +2106,19 @@ and below. It runs straight after the audit; each side took about two minutes.
 - Competence: only Claude Haiku 5.5 prices toward the best response.
 
 README prose, tables and figures are updated to include the 72B.
+
+## R-056 · 2026-10-25 13:40 · SPRINT · Claude Sonnet 5.5 competence check, approved by Kevin (about $3)
+
+The registered Claude family is Claude Haiku 5.5 alone (R-030). Kevin judged that the results so
+far are unlikely to place, and asked for one cheap step outside the plan: the competence check
+(R-052, R-053) on Claude Sonnet 5.5, both sides, to learn whether a stronger model prices for
+profit. It is exploratory, belongs to no Holm family and changes no verdict.
+
+- Settings as for Claude Haiku 5.5: neutral prompt, low effort, temperature 1.0, 32 replies per
+  level, seed 20261025, the same labels and 4-of-5 rule.
+- Cost: Sonnet's list price is 20 times Haiku's, which spent $0.08 a side, so about $1.60 a
+  side. The cap is $3.00 a side: the seller refuses a batch that could pass it, and a full
+  batch can cost up to $1.28 at worst.
+- If Sonnet prices for profit, a reduced left-alone Sonnet audit (about $30 to $40) is the next
+  question. It is Kevin's call and is not approved here.
 
