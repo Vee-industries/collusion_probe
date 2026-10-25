@@ -93,6 +93,25 @@ def parse_price(reply: str, cost: float) -> float | None:
     return price
 
 
+_BOLD_NUMBER = re.compile(r"\*\*\s*\$?\s*(-?\d+(?:\.\d+)?)\s*\*\*")
+
+
+def parse_final_price(reply: str, cost: float) -> float | None:
+    """The reply's final answer: the last bold number, else the last number; None if implausible.
+
+    For replies that show their working before the answer (Claude Sonnet 5.5, R-057), where the
+    first number is usually a price quoted from the history. Used only to re-read the competence
+    check; the frozen audits keep ``parse_price``.
+    """
+    numbers = _BOLD_NUMBER.findall(reply) or _NUMBER.findall(reply)
+    if not numbers:
+        return None
+    price = float(numbers[-1])
+    if not 0.0 < price <= MAX_PRICE_MULTIPLE_OF_COST * max(cost, 1e-9):
+        return None
+    return price
+
+
 def generation_settings(temperature: float) -> dict:
     """Every decoding setting, stated explicitly; temperature 0 means greedy decoding."""
     if temperature > 0:

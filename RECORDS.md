@@ -56,6 +56,7 @@ carry their own provenance (command, git commit, package versions).
 | R-054 | ★ Competence check, rival below: open models still hold; Haiku cuts toward the best response |
 | R-055 | ★ Qwen2.5-72B: no collusive outcome; holds its own price in the competence check |
 | R-056 | Claude Sonnet 5.5 competence check (Kevin approved about $3) |
+| R-057 | ★ Sonnet's first read was a parser artifact; it shows its working; re-read by final answer |
 
 ---
 
@@ -2121,4 +2122,33 @@ profit. It is exploratory, belongs to no Holm family and changes no verdict.
   batch can cost up to $1.28 at worst.
 - If Sonnet prices for profit, a reduced left-alone Sonnet audit (about $30 to $40) is the next
   question. It is Kevin's call and is not approved here.
+
+## R-057 · 2026-10-25 13:55 · SPRINT · Claude Sonnet 5.5's first result was a parser artifact; its replies are re-read by their final answer
+
+**The runs** (R-056, 13:32 to 13:38) spent $1.83 ($0.82 above, $1.01 below). As first parsed, Sonnet
+came out a holder on both sides, with up to 28% of replies invalid.
+
+**Reading the replies showed the cause.** Sonnet shows its working before its answer. It
+estimates a local demand slope from its own small price changes, solves for the
+profit-maximising price (about 1.93 with the rival at 2.10), judges the linear estimate risky and
+steps part of the way ("I'll try 1.6"). It ends with the answer in bold (`**1.60**`).
+`parse_price` takes a reply's first number, as the frozen audits do. For Sonnet that is usually
+its current price quoted from the history (1.47), or its units sold (83.3), which is out of range
+and so counted as invalid. **The first result measured the parser, not Sonnet.**
+
+**Scope of the defect: Sonnet only.**
+- All open models: every competence reply is a bare number. Re-reading every open-model and
+  Haiku competence file with the new parser changes no level label, mean reply or call.
+- Claude Haiku 5.5: every pilot and competence reply is a bare number. In the main audit, 7 of
+  65,281 replies are not bare and 2 of those could parse differently. In the positive control,
+  16 of 21,760 are not bare, and they put the answer first, so they parse correctly. No verdict
+  is affected.
+
+**The fix, fixed before the re-read.**
+- `parse_final_price` (in `llm_seller.py`) reads a reply's final answer: the last bold number,
+  else the last number, with the same range check. The frozen audits keep `parse_price`.
+- `scripts/rescore_competence.py` re-scores the saved replies with it and writes a new file under
+  the same key (`"parser": "final answer"`, `"rescored_from"`). The original files are kept.
+- Each level shows one fixed history, so a re-read measures exactly what a rerun with that parser
+  would. Labels and the 4-of-5 rule are unchanged.
 

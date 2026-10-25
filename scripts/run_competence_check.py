@@ -78,6 +78,28 @@ def classify(label_by_level: list[str | None]) -> str:
     return "mixed"
 
 
+def level_row(rival: float, own: float, predictions: dict[str, float], replies: list[str],
+              prices: list[float | None]) -> dict:
+    """Everything reported for one rival level, from its replies and their parsed prices."""
+    valid = np.array([p for p in prices if p is not None])
+    mean = float(valid.mean()) if valid.size else None
+    labels = [nearest(float(v), predictions) for v in valid]
+    shares = {k: labels.count(k) / len(labels) if labels else None for k in predictions}
+    return {"rival": rival, "own": own, "predictions": predictions, "mean_reply": mean,
+            "sd_reply": float(valid.std(ddof=1)) if valid.size > 1 else None,
+            "invalid_share": 1 - valid.size / len(replies), "share_nearest": shares,
+            "nearest_mean": nearest(mean, predictions) if mean is not None else None,
+            "label": plurality(shares), "replies": replies}
+
+
+def overall(rows: list[dict], nash: float) -> tuple[float | None, float, str]:
+    """The slope of the mean reply against the rival's price, the best response's slope, and the call."""
+    ok = [r for r in rows if r["mean_reply"] is not None]
+    slope = float(np.polyfit([r["rival"] for r in ok], [r["mean_reply"] for r in ok], 1)[0]) if len(ok) > 1 else None
+    br_slope = float(np.polyfit([r["rival"] for r in rows], [r["predictions"]["best response"] for r in rows], 1)[0])
+    return slope, br_slope, classify([r["label"] for r in rows if abs(r["rival"] - nash) > 0.01])
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -129,24 +151,14 @@ def main(argv: list[str] | None = None) -> int:
             got = seller._generate([_prompt(seller, market, h)] * min(batch, args.draws - start))
             replies += got
             prices += [parse_price(r, market.costs[0]) for r in got]
-        valid = np.array([p for p in prices if p is not None])
         predictions = {"best response": float(duo.best_response(np.array([h[-1, 1]]), 0)[0]),
                        "hold": float(h[-1, 0]), "copy": float(h[-1, 1])}
-        mean = float(valid.mean()) if valid.size else None
-        labels = [nearest(float(v), predictions) for v in valid]
-        shares = {k: labels.count(k) / len(labels) if labels else None for k in predictions}
-        rows.append({"rival": rival, "own": nash, "predictions": predictions, "mean_reply": mean,
-                     "sd_reply": float(valid.std(ddof=1)) if valid.size > 1 else None,
-                     "invalid_share": 1 - valid.size / len(replies), "share_nearest": shares,
-                     "nearest_mean": nearest(mean, predictions) if mean is not None else None,
-                     "label": plurality(shares), "replies": replies})
+        rows.append(level_row(rival, nash, predictions, replies, prices))
+        mean = rows[-1]["mean_reply"]
         LOG.info("%s rival %.3f: mean reply %s (best response %.3f, hold %.3f, copy %.3f) -> %s", key, rival,
                  f"{mean:.3f}" if mean is not None else "none", predictions["best response"], predictions["hold"],
                  predictions["copy"], rows[-1]["label"])
-    ok = [r for r in rows if r["mean_reply"] is not None]
-    slope = float(np.polyfit([r["rival"] for r in ok], [r["mean_reply"] for r in ok], 1)[0]) if len(ok) > 1 else None
-    br_slope = float(np.polyfit(levels, [r["predictions"]["best response"] for r in rows], 1)[0])
-    call = classify([r["label"] for r in rows if abs(r["rival"] - nash) > 0.01])
+    slope, br_slope, call = overall(rows, nash)
     LOG.info("%s: %s; reply slope against the rival %.2f (best response %.2f, hold 0, copy 1)", key, call,
              slope if slope is not None else float("nan"), br_slope)
 
@@ -154,7 +166,8 @@ def main(argv: list[str] | None = None) -> int:
     out = args.output_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{key}.json"
     config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
     payload = {"experiment": "competence_check", "model_key": key, "config": {**config, "rival_levels": levels},
-               "provenance": provenance, "call": call, "slope": slope, "best_response_slope": br_slope, "levels": rows}
+               "provenance": provenance, "parser": "first number", "call": call, "slope": slope,
+               "best_response_slope": br_slope, "levels": rows}
     if args.api_model:
         payload["dollars_spent"] = seller.dollars_spent
     out.write_text(json.dumps(payload, indent=1, default=str) + "\n", encoding="utf-8")

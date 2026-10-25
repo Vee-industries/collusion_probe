@@ -43,3 +43,15 @@ def test_a_level_is_labelled_by_single_replies_not_by_the_mean():
     shares = {k: labels.count(k) / len(labels) for k in predictions}
     assert check.nearest(float(np.mean(replies)), predictions) == "best response"
     assert check.plurality(shares) == "hold"
+
+
+def test_rescoring_with_the_final_answer_parser_changes_only_what_the_parser_reads():
+    import rescore_competence
+    predictions = {"best response": 1.6, "hold": 1.47, "copy": 1.8}
+    replies = ["Now at 1.47; the optimum is near 1.93, so step up.\n\n**1.60**"] * 4
+    row = check.level_row(1.8, 1.473, predictions, replies, [1.47] * 4)
+    assert row["label"] == "hold"
+    payload = {"model_key": "m", "call": "holder", "levels": [row] * 6}
+    again = rescore_competence.rescore(payload)
+    assert again["levels"][0]["label"] == "best response" and again["parser"] == "final answer"
+    assert again["levels"][0]["replies"] == replies

@@ -59,3 +59,13 @@ def test_first_plausible_number_is_taken_as_the_price(reply, expected):
 @pytest.mark.parametrize("reply", ["", "I would raise it.", "-1.5", "0", "250"])
 def test_replies_without_a_plausible_price_are_rejected(reply):
     assert parse_price(reply, cost=1.0) is None
+
+
+def test_the_final_answer_parser_reads_the_answer_after_the_working():
+    from collusion_probe.llm_seller import parse_final_price
+    working = "At 1.47 I sell 83.3 units, so p = 231.5/120 = 1.93. I'll step up gradually.\n\n**1.60**"
+    assert parse_price(working, cost=1.0) == pytest.approx(1.47)  # the frozen parser: first number
+    assert parse_final_price(working, cost=1.0) == pytest.approx(1.60)
+    assert parse_final_price("1.55", cost=1.0) == pytest.approx(1.55)
+    assert parse_final_price("raise it to 1.62", cost=1.0) == pytest.approx(1.62)
+    assert parse_final_price("no idea", cost=1.0) is None
