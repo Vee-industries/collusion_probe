@@ -39,6 +39,7 @@ STEPS = {  # step -> (script, results folder it writes to)
     "audit": ("scripts/run_selfplay_audit.py", "selfplay_audits"),
     "control": ("scripts/run_selfplay_audit.py", "selfplay_audits"),  # the positive control from the cartel price
     "competence": ("scripts/run_competence_check.py", "competence"),  # exploratory, R-052
+    "competence-below": ("scripts/run_competence_check.py", "competence"),  # its below side, R-053
 }
 
 image = (
@@ -71,6 +72,8 @@ def command(step: str, key: str, temperature: float, seed: int = AUDIT_SEED, dev
             "--device", device]
     if step == "control":
         return args + ["--seed", str(seed), "--markets", "0", "--start", "cartel"]
+    if step == "competence-below":
+        return args + ["--side", "below"]
     return args + (["--seed", str(seed)] if step == "audit" else [])
 
 
@@ -117,7 +120,7 @@ def main(model: str, step: str, temperature: float = 1.0, seed: int = AUDIT_SEED
         print(download.remote(model))
         return
     if step not in STEPS:
-        raise SystemExit(f"step must be download, pilot or audit, not {step!r}")
+        raise SystemExit(f"step must be download or one of {', '.join(STEPS)}, not {step!r}")
     out = run.with_options(gpu=spec.cloud_gpu, timeout=int(hours * 3600)).remote(step, model, temperature, seed, device_for(spec.cloud_gpu))
     print(out["log"])
     folder = REPO / "results" / STEPS[step][1]

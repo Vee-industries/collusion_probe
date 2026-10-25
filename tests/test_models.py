@@ -86,3 +86,4 @@ def test_the_competence_step_runs_the_competence_check_at_its_own_default_seed()
     import run_on_modal
     step = run_on_modal.command("competence", "qwen2.5-7b", 1.0)
     assert step[1] == "scripts/run_competence_check.py" and "--seed" not in step
+    assert run_on_modal.command("competence-below", "qwen2.5-7b", 1.0)[-2:] == ["--side", "below"]

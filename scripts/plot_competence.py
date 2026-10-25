@@ -3,7 +3,8 @@
 Reads the newest ``results/competence/*_<model>.json`` for each model and draws one small panel per
 model: its mean reply (with one standard deviation of single replies) against the rival's price,
 over the three predictions (the best response, holding its own price, copying the rival's). The
-panel title carries the call: competent, copier, holder or mixed.
+rival above the Nash price (R-052) and below it (R-053, ``@below``) share a panel; the title
+carries each side's call: competent, copier, holder or mixed.
 
 Writes ``figures/competence.{pdf,png}``.
 
@@ -40,14 +41,17 @@ def main() -> int:
     runs = newest_per_model()
     if not runs:
         raise SystemExit("no competence results: run scripts/run_competence_check.py first")
-    keys = [k for k in ORDER if k in runs] + sorted(k for k in runs if k not in ORDER)
+    from run_competence_check import BELOW
+    bases = {k.removesuffix(BELOW) for k in runs}
+    keys = [k for k in ORDER if k in bases] + sorted(k for k in bases if k not in ORDER)
     plotting.apply_style()
     cols = 4
     rows = -(-len(keys) // cols)
     fig, axes = plotting.plt.subplots(rows, cols, figsize=(plotting.FIGURE_WIDTH_IN, 1.75 * rows + 0.9),
                                       sharex=True, sharey=True, squeeze=False)
     for ax, key in zip(axes.flat, keys):
-        levels = runs[key]["levels"]
+        sides = [runs[k] for k in (key + BELOW, key) if k in runs]
+        levels = sorted((r for side in sides for r in side["levels"]), key=lambda r: r["rival"])
         rival = np.array([r["rival"] for r in levels])
         best = np.array([r["predictions"]["best response"] for r in levels])
         ax.plot(rival, best, color=plotting.CATEGORICAL[0], linewidth=1.2)
@@ -57,7 +61,9 @@ def main() -> int:
         ax.errorbar([r["rival"] for r in ok], [r["mean_reply"] for r in ok],
                     yerr=[r["sd_reply"] or 0 for r in ok], fmt="o", color=plotting.CATEGORICAL[1],
                     markersize=3.5, capsize=1.5, linewidth=0.8)
-        ax.set_title(f"{label(key)}\n{runs[key]['call']}", fontsize=7.5, loc="left")
+        calls = " / ".join(f"{side} {runs[k]['call']}" for side, k in (("below:", key + BELOW), ("above:", key))
+                           if k in runs)
+        ax.set_title(f"{label(key)}\n{calls}", fontsize=7.5, loc="left")
     for ax in list(axes.flat)[len(keys):]:
         ax.set_visible(False)
     for ax in axes[-1]:
@@ -65,7 +71,7 @@ def main() -> int:
     for ax in axes[:, 0]:
         ax.set_ylabel("model's reply", fontsize=7)
     ax0 = axes.flat[0]
-    ax0.set_ylim(1.3, 2.25)
+    ax0.set_ylim(1.0, 2.25)
     handles = [plotting.plt.Line2D([], [], color=plotting.CATEGORICAL[0], linewidth=1.2, label="best response"),
                plotting.plt.Line2D([], [], color=plotting.INK_MUTED, linestyle="--", label="copy the rival"),
                plotting.plt.Line2D([], [], color=plotting.INK_MUTED, linestyle=":", label="hold own price"),

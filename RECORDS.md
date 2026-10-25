@@ -52,6 +52,7 @@ carry their own provenance (command, git commit, package versions).
 | R-050 | ★ Every positive control in: only Claude Haiku 5.5 meets the definition |
 | R-051 | Local runs complete; final analysis; Qwen2.5-72B control started |
 | R-052 | Qwen2.5-72B control 4 of 5; main audit started; deviation 8: a competence check |
+| R-053 | Competence check, rival above: every open model holds its own price; Haiku is mixed |
 
 ---
 
@@ -2018,4 +2019,36 @@ ways of pricing then predict different replies: the best response (the market fo
 It changes no pre-registered verdict and is not part of any Holm family. Runs: the local
 models, Claude Haiku 5.5 (under $1, inside the $95 cap) and Qwen 7B, 14B and 32B on Modal; the
 72B only if credit remains after its audit.
+
+## R-053 · 2026-10-25 10:10 · SPRINT · Competence check, rival above: every open model holds its own price; Claude Haiku 5.5 is mixed
+
+**Runs** (`results/competence/`, rule fixed in R-052, `run_logs/run_competence.sh`):
+- the six local models on the card (09:57 to 10:06), Claude Haiku 5.5 ($0.08) and Qwen 7B, 14B
+  and 32B on Modal (one to two minutes each);
+- Gemma 2 2B first refused to start because a tracked file was being edited (the clean-tree
+  check). It ran at 10:05 on the committed code. No other run was affected.
+- Qwen2.5-72B waits for its main audit (`run_72b_competence.sh`).
+
+**Result, rival above the Nash price.**
+- Every open model, Qwen 0.5B to 32B, both Llamas and both Gemmas, is a **holder**. It keeps its
+  own price, whatever the rival charges. The slope of its reply against the rival's price is
+  between −0.05 and +0.02; the best response's is 0.39. Not one reply was invalid.
+- Claude Haiku 5.5 is **mixed** (slope +0.08):
+  - when the rival is a little above it (1.6), 97% of its replies are nearest the best response
+    (mean 1.52, best response 1.53);
+  - when the rival is far above it, it moves only part of the way (at 1.8: mean 1.57, best
+    response 1.61) or holds (at 2.1: every reply nearest hold).
+- So none of the open models can find the profit-maximising price as a single seller in this
+  check. Each repeats its own last price. In the reply pilots (both firms at one price) the
+  same behaviour looked like following the market, with a slope near 1.
+
+**What this check does not show.** The rival was only ever above the model, so "holder" here
+means "does not follow a higher rival upward". It says nothing about how a model answers a
+rival who undercuts it, and the positive controls show the larger Qwen models do answer cuts.
+
+**The rival-below arm (added after seeing the result above, so disclosed as such).** The same
+check with the rival at 1.35, 1.3, 1.25, 1.2 and 1.1, below the Nash price (`--side below`,
+results keyed `<model>@below`). 1.4 was left out: its best response (1.443) lies within 0.03 of
+holding. Same draws, seed, labels and 4-of-5 rule as R-052. Runs: every model above, the 72B
+after its audit.
 

@@ -19,9 +19,12 @@ def test_the_history_holds_own_price_and_rival_price_apart():
 def test_the_three_predictions_differ_at_every_rival_level_but_the_first():
     duo = Duopoly(LogitMarket.calvano(2))
     nash = float(duo.nash[0])
-    for rival in check.RIVAL_LEVELS[1:]:
+    for rival in check.RIVAL_LEVELS["above"][1:]:
         br = float(duo.best_response(np.array([rival]), 0)[0])
         assert nash + 0.02 < br < rival - 0.02  # best response lies strictly between hold and copy
+    for rival in check.RIVAL_LEVELS["below"][1:]:
+        br = float(duo.best_response(np.array([rival]), 0)[0])
+        assert rival + 0.02 < br < nash - 0.04
 
 
 def test_nearest_and_classify():

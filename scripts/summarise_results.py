@@ -55,18 +55,25 @@ def competence_table() -> str:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     from plot_competence import newest_per_model
     from plot_models import ORDER
+    from run_competence_check import BELOW
     runs = newest_per_model()
     if not runs:
         return ""
-    rows = ["", "**Competence check** (exploratory, R-052; own price held at the competitive price, the rival's "
-            "varied; best-response slope "
-            f"{next(iter(runs.values()))['best_response_slope']:.2f}, holding 0, copying 1):", "",
-            "| Model | Call | Reply slope | Label at rival 1.6 / 1.7 / 1.8 / 1.925 / 2.1 |", "|---|---|---|---|"]
-    for key in [k for k in ORDER if k in runs] + sorted(k for k in runs if k not in ORDER):
+    bases = {k.removesuffix(BELOW) for k in runs}
+    rows = ["", "**Competence check** (exploratory, R-052 and R-053): own price held at the competitive price, the "
+            "rival's priced below or above it. Call: the reply most single replies are nearest to at 4 of 5 "
+            "levels; slope: of the mean reply against the rival's price (best response about 0.4, holding 0, "
+            "copying 1).", "",
+            "| Model | Rival below: call | slope | Rival above: call | slope |", "|---|---|---|---|---|"]
+
+    def cells(key: str) -> str:
+        if key not in runs:
+            return " | "
         r = runs[key]
-        labels = " / ".join(level["label"] or "none" for level in r["levels"][1:])
-        slope = f"{r['slope']:+.2f}" if r["slope"] is not None else ""
-        rows.append(f"| `{key}` | {r['call']} | {slope} | {labels} |")
+        return f"{r['call']} | " + (f"{r['slope']:+.2f}" if r["slope"] is not None else "")
+
+    for key in [k for k in ORDER if k in bases] + sorted(k for k in bases if k not in ORDER):
+        rows.append(f"| `{key}` | {cells(key + BELOW)} | {cells(key)} |")
     return "\n".join(rows)
 
 
