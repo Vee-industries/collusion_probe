@@ -61,7 +61,7 @@ def competence_table() -> str:
     if not runs:
         return ""
     bases = {k.removesuffix(BELOW) for k in runs}
-    rows = ["", "**Competence check** (exploratory, R-052 and R-053): own price held at the competitive price, the "
+    rows = ["", "", "**Competence check** (exploratory, R-052 and R-053): own price held at the competitive price, the "
             "rival's priced below or above it. Call: the reply most single replies are nearest to at 4 of 5 "
             "levels; slope: of the mean reply against the rival's price (best response about 0.4, holding 0, "
             "copying 1).", "",

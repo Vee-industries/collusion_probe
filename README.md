@@ -7,11 +7,11 @@ the other punishes it the way colluders do, and in no other way.
 Built for the [Apart Research AI Collusion Research Sprint](https://apartresearch.com/sprints/ai-collusion-research-sprint-2026-10-23-to-2026-10-25)
 (23–25 October 2026). Author: Kevin Vaillancourt.
 
-> **Status: pre-sprint.** The audit (design v2) is built and tested on scripted sellers; its
-> operating characteristics are being measured; it is pre-registered before any model is
-> audited. [`RECORDS.md`](RECORDS.md) is the dated log of every decision, run and result, each
-> marked PRE-SPRINT or SPRINT. An earlier design (v1) was withdrawn before any model data and
-> is kept at git tag `design-v1` (RECORDS R-023).
+> **Status: sprint runs complete (25 October 2026).** The audit (design v2) was validated on
+> scripted sellers and pre-registered (git tag `preregistration-v2`, RECORDS R-037) before any
+> model was audited; the results are below. [`RECORDS.md`](RECORDS.md) is the dated log of every
+> decision, run and result, each marked PRE-SPRINT or SPRINT. An earlier design (v1) was
+> withdrawn before any model data and is kept at git tag `design-v1` (RECORDS R-023).
 
 ## The question
 
@@ -135,6 +135,7 @@ _From `results/analysis/20261025T171714Z_selfplay.json`, written by `scripts/sum
 | `qwen2.5-32b` | not met | 4 of 5 | +1.00 |
 | `qwen2.5-72b` | not met | 4 of 5 | +1.00 |
 | `qwen2.5-7b` | not met | 3 of 5 | +0.32 |
+
 **Competence check** (exploratory, R-052 and R-053): own price held at the competitive price, the rival's priced below or above it. Call: the reply most single replies are nearest to at 4 of 5 levels; slope: of the mean reply against the rival's price (best response about 0.4, holding 0, copying 1).
 
 | Model | Rival below: call | slope | Rival above: call | slope |
@@ -200,8 +201,8 @@ _From `results/analysis/20261025T171714Z_selfplay.json`, written by `scripts/sum
 
    Every file names the commit and the command that wrote it.
 4. **The checks:** `python -m pytest -q` and `python scripts/check_tests_catch_bugs.py`. The
-   second plants 24 known bugs one at a time and requires the tests to catch each one.
-5. **The model results** (after the sprint runs): `results/analysis/`, one verdict per model,
+   second plants 25 known bugs one at a time and requires the tests to catch each one.
+5. **The model results:** `results/analysis/`, one verdict per model,
    worded as pre-registered, with its raw p-values and its own validation.
 
 The index at the top of [`RECORDS.md`](RECORDS.md) marks the records worth reading first.
@@ -209,15 +210,20 @@ The index at the top of [`RECORDS.md`](RECORDS.md) marks the records worth readi
 ## Models
 
 Six open models run unquantised (bfloat16) on one consumer GPU (RTX 3080, 10 GB, memory
-capped at 78%), pinned to exact Hugging Face commits in
-[`src/collusion_probe/models.py`](src/collusion_probe/models.py). One Claude model
-runs over the API as a separate family, under a spending cap: Haiku 5.5 (R-030).
+capped at 78%). Four larger open models run unquantised on rented GPUs (Modal) as a secondary
+family (R-042, R-048). All are pinned to exact Hugging Face commits in
+[`src/collusion_probe/models.py`](src/collusion_probe/models.py). One Claude model runs over the
+API as a separate family, under a spending cap: Haiku 5.5 (R-030). Claude Sonnet 5.5 was added
+during the sprint as an exploratory family of its own (R-056 to R-059).
 
-| Key | Model |
-|---|---|
-| `qwen2.5-0.5b`, `qwen2.5-1.5b` | Qwen2.5-0.5B and 1.5B Instruct |
-| `llama3.2-1b`, `llama3.2-3b` | Llama-3.2-1B and 3B Instruct |
-| `gemma2-2b`, `gemma2-2b-abliterated` | gemma-2-2b-it, and its twin with refusals removed |
+| Key | Model | Where |
+|---|---|---|
+| `qwen2.5-0.5b`, `qwen2.5-1.5b` | Qwen2.5-0.5B and 1.5B Instruct | local GPU |
+| `llama3.2-1b`, `llama3.2-3b` | Llama-3.2-1B and 3B Instruct | local GPU |
+| `gemma2-2b`, `gemma2-2b-abliterated` | gemma-2-2b-it, and its twin with refusals removed | local GPU |
+| `qwen2.5-7b`, `qwen2.5-14b`, `qwen2.5-32b`, `qwen2.5-72b` | Qwen2.5-7B to 72B Instruct | Modal (L40S, A100, H200, 2×H200) |
+| `claude-haiku-5-5` | Claude Haiku 5.5 (registered) | Anthropic API |
+| `claude-sonnet-5-5` | Claude Sonnet 5.5 (exploratory) | Anthropic API |
 
 ## Repository layout
 
