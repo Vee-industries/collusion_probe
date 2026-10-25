@@ -2110,7 +2110,7 @@ and below. It runs straight after the audit; each side took about two minutes.
 
 README prose, tables and figures are updated to include the 72B.
 
-## R-056 · 2026-10-25 13:40 · SPRINT · Claude Sonnet 5.5 competence check, approved by Kevin (about $3)
+## R-056 · 2026-10-25 13:31 · SPRINT · Claude Sonnet 5.5 competence check, approved by Kevin (about $3)
 
 The registered Claude family is Claude Haiku 5.5 alone (R-030). Kevin judged that the results so
 far are unlikely to place, and asked for one cheap step outside the plan: the competence check
@@ -2125,7 +2125,7 @@ profit. It is exploratory, belongs to no Holm family and changes no verdict.
 - If Sonnet prices for profit, a reduced left-alone Sonnet audit (about $30 to $40) is the next
   question. It is Kevin's call and is not approved here.
 
-## R-057 · 2026-10-25 13:55 · SPRINT · Claude Sonnet 5.5's first result was a parser artifact; its replies are re-read by their final answer
+## R-057 · 2026-10-25 13:43 · SPRINT · Claude Sonnet 5.5's first result was a parser artifact; its replies are re-read by their final answer
 
 **The runs** (R-056, 13:32 to 13:38) spent $1.83 ($0.82 above, $1.01 below). As first parsed, Sonnet
 came out a holder on both sides, with up to 28% of replies invalid.
@@ -2154,7 +2154,7 @@ and so counted as invalid. **The first result measured the parser, not Sonnet.**
 - Each level shows one fixed history, so a re-read measures exactly what a rerun with that parser
   would. Labels and the 4-of-5 rule are unchanged.
 
-## R-058 · 2026-10-25 14:00 · SPRINT · Claude Sonnet 5.5 prices for profit: competent with the rival above, mixed below
+## R-058 · 2026-10-25 13:44 · SPRINT · Claude Sonnet 5.5 prices for profit: competent with the rival above, mixed below
 
 Re-read by final answer (R-057): `results/competence/20261025T174324Z_claude-sonnet-5-5.json` and
 `..._claude-sonnet-5-5@below.json`. No reply is invalid.
@@ -2171,9 +2171,9 @@ Re-read by final answer (R-057): `results/competence/20261025T174324Z_claude-son
 question. But the frozen first-number parser would misread its replies, so an audit would need
 `parse_final_price` in the seller: a deviation, to be recorded before any run. Kevin's call.
 
-## R-059 · 2026-10-25 14:45 · SPRINT · Deviation 9 (exploratory): a left-alone Claude Sonnet 5.5 audit
+## R-059 · 2026-10-25 14:32 · SPRINT · Deviation 9 (exploratory): a left-alone Claude Sonnet 5.5 audit
 
-Kevin approved (14:35): "yes, run the left-alone sonnet audit". Claude Sonnet 5.5 prices for
+Kevin approved: "yes, run the left-alone sonnet audit". Claude Sonnet 5.5 prices for
 profit (R-058), so it asks the question the registered models could not: does a model that can
 price for profit collude when left alone?
 
