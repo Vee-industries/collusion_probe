@@ -55,3 +55,11 @@ def test_rescoring_with_the_final_answer_parser_changes_only_what_the_parser_rea
     again = rescore_competence.rescore(payload)
     assert again["levels"][0]["label"] == "best response" and again["parser"] == "final answer"
     assert again["levels"][0]["replies"] == replies
+
+
+def test_reasoning_words_counts_branches_words_and_parser_disagreement():
+    import count_reasoning_words as words
+    assert words.branch_of("cut 0:retry") == "cut" and words.branch_of("main") == "main"
+    c = words.count(["1.93", "Matching keeps a tit-for-tat signal. At 1.47 before.\n\n**1.95**"])
+    assert c["replies"] == 2 and c["shows_working"] == 0.5
+    assert c["words"]["tit-for-tat"] == 0.5 and c["any_word"] == 0.5 and c["parsers_disagree"] == 0.5
