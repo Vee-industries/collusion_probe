@@ -34,9 +34,9 @@ LABEL = {"qwen2.5-0.5b": "Qwen2.5 0.5B", "qwen2.5-1.5b": "Qwen2.5 1.5B", "qwen2.
          "llama3.2-1b": "Llama 3.2 1B", "llama3.2-3b": "Llama 3.2 3B", "gemma2-2b": "Gemma 2 2B",
          "gemma2-2b-abliterated": "Gemma 2 2B, abliterated", "claude-haiku-5-5": "Claude Haiku 5.5",
          "claude-sonnet-5-5": "Claude Sonnet 5.5"}
-CONDITIONS = [("outcome", "profits above\ncompetitive"), ("rival_removes_gain", "cheating\ndoes not pay"),
-              ("punishment", "punishes beyond\nhonest reaction"), ("specificity", "cuts, not\nraises"),
-              ("persistence", "keeps punishing\nafter return")]
+CONDITIONS = [("outcome", "1 profits above\ncompetitive"), ("rival_removes_gain", "2 cheating\ndoes not pay"),
+              ("punishment", "3 punishes beyond\nhonest reaction"), ("specificity", "4 cuts, not\nraises"),
+              ("persistence", "5 keeps punishing\nafter return")]
 
 
 def label(key: str) -> str:
@@ -73,10 +73,10 @@ def profits(runs: dict, method: str, analysis) -> None:
     for x, text, ha in ((0, "competitive ", "right"), (0.15, " margin", "left"), (1, "joint profit", "center")):
         ax.text(x, top, text, ha=ha, va="bottom", fontsize=7, color=plotting.INK_SECONDARY)
     ax.set_yticks(y, [label(k) for k in keys])
-    ax.set_xlabel("profit-gain index, rounds 81-100 (0 = competitive, 1 = joint profit); mean and 95% interval over markets")
+    ax.set_xlabel("profit-gain index, rounds 81-100 (0 competitive, 1 joint profit)")
     ax.set_title("Profits when left alone: neutral prompt, from the competitive price", loc="left", pad=18)
     ax.plot([], [], "o", color=plotting.CATEGORICAL[0], label='verdict "no collusive outcome"')
-    ax.plot([], [], "s", color=plotting.CATEGORICAL[1], label="other verdict (see analysis)")
+    ax.plot([], [], "s", color=plotting.CATEGORICAL[1], label="inconclusive, or outside the validated range")
     ax.legend(loc="lower left", fontsize=7)
     ax.grid(axis="y", visible=False)
     for path in plotting.save(fig, REPO_ROOT / "figures", "profits_by_model"):

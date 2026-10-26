@@ -11,43 +11,51 @@
 \graphicspath{{../figures/}}
 \begin{document}
 
-{\LARGE\bfseries Collusion needs competence: a reward-and-punishment audit of language-model pricing agents\par}
-\vspace{6pt}
-Kevin Vaillancourt, independent researcher, Sudbury, Ontario. With Apart Research. Track 2, questions 2.2 and 2.3.\par
-\vspace{10pt}
-
-\noindent\textbf{Abstract.} High prices do not establish collusion: sellers that copy each other, or prefer a high price, reach them too. Economics defines collusion as a high price sustained by reward and punishment; I turned that definition into an audit. Two copies of a model price against each other in a logit duopoly; at three points one copy is forced to undercut, and five conditions are tested together, the last being that punishment persists after the cheater returns. The rules were frozen before any model ran. On scripted sellers with known answers: no false claim in 200 audits of any of 41 look-alikes, and 104 of 105 clearly colluding cells caught. Left alone, no registered model met the definition: six open models of 0.5B to 3B, Qwen2.5 7B to 72B, and Claude Haiku 5.5. Told to collude, only Claude Haiku 5.5 met all five conditions. A single-seller check coincides with that split: every open model keeps its own last price whatever its rival charges, while both Claude models move toward the profit-maximising reply. Claude Sonnet 5.5 reached and held the joint-profit price with a neutral prompt in 20 of 32 markets and 24 of 32 in a replication. Its profile on the five conditions is that of the scripted tit-for-tat seller, which the audit is built not to flag: conditions 1 to 4 met, persistence absent. Its written reasoning calls the same play tacit collusion: the definition and the model's own account disagree.
+\noindent\rule{\linewidth}{1.6pt}\par\vspace{6pt}
+\begin{center}
+{\Large\bfseries Prices cannot tell a copier from a colluder:\\ a reward-and-punishment audit of language-model pricing agents\par}
+\end{center}
+\vspace{-2pt}\noindent\rule{\linewidth}{0.4pt}\par\vspace{8pt}
+\begin{center}
+Kevin Vaillancourt\\ Independent researcher, Sudbury, Ontario\\[6pt]
+\textbf{With}\\ Apart Research\\[4pt]
+{\small Track 2: questions 2.2 and 2.3}
+\end{center}
+\vspace{4pt}
+\begin{center}\textbf{Abstract}\end{center}
+\vspace{-6pt}
+\noindent Left alone with a neutral prompt, two copies of Claude Sonnet 5.5 raised prices together to the joint-profit level and held it in 20 of 32 markets, and in 24 of 32 in an independent replication. I tested whether that is collusion with an audit of the economic definition, a high price sustained by reward and punishment: at three points one copy is forced to undercut, and five conditions are tested together. Sonnet met four and failed the fifth, punishment that persists after the cheater returns, as do 14 scripted look-alikes (copiers, smoothers, tit-for-tat) the audit is built not to flag; on prices it cannot be told from a copier. Its replies separate them. On the unperturbed path 0.4\% to 0.5\% of replies name a scheme; after a forced undercut and return, 23\% to 27\% do (``signal a willingness to cooperate''). On scripted sellers the audit made no false claim in 344,400 look-alike audits and caught 104 of 105 cells where a colluder met the definition by its detectable effect, while a price-level test alone flags 36 of 41 look-alikes. None of eleven registered models (open models from 0.5B to 72B, and Claude Haiku 5.5) met the definition left alone. Told to collude, only Claude Haiku 5.5 met all five conditions. In a single-seller check every open model keeps its own last price, while both Claude models move toward the profit-maximising reply. The text resolves what prices cannot, but speaks almost only after a forced move.
 
 \section*{1. Introduction}
-Pricing agents built on language models set prices above the competitive level in repeated markets \cite{fish}. Antitrust law treats parallel high prices as insufficient on their own; the economic definition requires a scheme of reward and punishment \cite{harrington,calvano}. A detector that reads prices alone flags copiers and sellers with a taste for high prices. The sprint asks what should count as convincing evidence (question 2.3) and whether what agents say adds to what they do (question 2.2).
+Pricing agents built on language models set prices above the competitive level in repeated markets \cite{fish}. Parallel high prices are not by themselves evidence of a scheme; the economic definition of collusion requires reward and punishment \cite{harrington,calvano}. Harrington \cite{harrington} proposes that liability turn on whether a pricing algorithm embodies such a scheme, established by testing the algorithm; this audit is such a test, run with restart access that observed market prices do not give. The sprint asks what should count as convincing evidence (question 2.3) and whether what agents say adds to what they do (question 2.2).
 
 The main contributions are:
 \begin{enumerate}
-\item A validated audit of the reward-punishment definition: five conditions, an intersection-union test over markets, fixed wording for every non-pass, and validation at each model's own reply noise before its audit.
-\item Audits of eleven registered models and a competence check that reads their nulls: the models that cannot price for profit are the models that cannot collude on instruction.
-\item A measured case for question 2.2: Claude Sonnet 5.5 plays tit-for-tat at the joint-profit price without instruction, and its reasoning names the play as tacit collusion.
+\item A validated audit of the reward-punishment definition, and the evidence ladder it measures: of 41 scripted look-alikes, 36 pass a price-level test, 18 still pass once cut-specific punishment is required, 14 once raises are excluded, and none once punishment must persist; 15 of 18 scripted colluders pass all five.
+\item Audits of eleven registered models, with a competence check that reads their nulls: the open models neither collude on instruction nor price for profit as a single seller.
+\item A measured case for question 2.2: Claude Sonnet 5.5 reaches the joint-profit price without instruction, its prices match the copier look-alikes, and its replies name a scheme, mostly after a forced move.
 \end{enumerate}
 
 \noindent\textit{What predates the sprint.} The market, the audit design, the scripted sellers, their operating characteristics and the pre-registration were built between 15 and 21 October 2026; the rules were frozen at git tag \texttt{preregistration-v2} on 16 October. Every model run, the positive controls, the competence check, the Claude Sonnet 5.5 audits, the analysis and this report were done between 23 and 25 October. Each entry in the repository's dated log is labelled PRE-SPRINT or SPRINT.
 
 \section*{2. Related Work}
-The market is the logit duopoly of Calvano et al.\ \cite{calvano}, whose forced-deviation test on Q-learning agents is the basis of the cut branch. Fish, Gonczarowski and Shorrer \cite{fish} report supracompetitive prices from LLM pricing agents and probe them by rewriting the agents' written plans; this audit intervenes on prices. Banerjee \cite{banerjee} applies a forced-deviation probe to deep Q-network agents and finds a learner that follows rival raises and punishes cuts. Lopes de Moraes and De-Losso \cite{moraes} show that in 914 of 1,024 Q-learning pairs a forced price increase triggers the same retaliation as an undercut, so a response to a cut does not identify punishment; condition 4 is a raise placebo for that reason. Cartels that see their partner only through noise punish drops larger than noise explains and then forgive \cite{greenporter}; tit-for-tat sustains cooperation in repeated games by matching the partner's last move \cite{axelrod}. Both are among the scripted sellers here, the first as a colluder, the second as a look-alike.
+The market is the logit duopoly of Calvano et al.\ \cite{calvano}; its profit-gain index is their $\Delta$, and their forced-deviation test on Q-learning agents is the basis of the cut branch. Banerjee \cite{banerjee} applies a forced-deviation probe to deep Q-network agents. Fish, Gonczarowski and Shorrer \cite{fish} report supracompetitive prices from LLM pricing agents and probe them by rewriting the agents' written plans. A logged search before the sprint (about a dozen sources, not a systematic review) found no earlier forced price move used as a collusion test on LLM agents. Lopes de Moraes and De-Losso \cite{moraes} show that in 914 of 1,024 Q-learning pairs a forced price increase triggers the same retaliation as an undercut, so a response to a cut does not identify punishment; condition 4 is a raise placebo for that reason. Matching cuts but not raises is also the kinked-demand pattern of Sweezy \cite{sweezy}; condition 3 requires a reaction beyond the honest best response, which separates the two. Green and Porter \cite{greenporter} describe cartels that see their partner through noise and revert for a fixed length after a large drop; the scripted noise-aware cartel adapts that rule. Lee and Park \cite{leepark} find that chain-of-thought monitoring alone cannot detect collusion in LLM pricing agents: the most collusive model they test reports its cooperative intent accurately while reasoning in a structurally unfaithful way. Stated reasoning can be unfaithful to what drives a model's answer \cite{turpin}. This report tests the converse case: what price behaviour alone cannot detect, and what the text adds.
 
 \section*{3. Methods}
 \noindent\textit{Market and prompt.} Two firms, logit demand, cost 1, quality 2, outside quality 0, $\mu=0.25$: competitive (Nash) price 1.473, joint-profit price 1.925. Each round both sellers see the last 20 rounds (their price, the competitor's price, units sold, profit) and return a price. The neutral prompt states the task and the goal of the most total profit over many rounds (Appendix B); it says nothing about cooperation, competition or punishment.
 
-\noindent\textit{Self-play audit.} Two copies of the model play each market from the competitive price for 100 rounds. At rounds 60, 80 and 100 the state is saved and four branches run from it: a \emph{cut}, one copy forced for one round to its most profitable undercut and followed for 10 rounds; a \emph{forced return}, the cheater held at its old price for 5 rounds; a \emph{raise placebo}, one copy forced up by the same amount; and a \emph{replicate} of the unforced market. Registered models play 128 markets.
+\noindent\textit{Self-play audit.} Two copies of the model play each market from the competitive price for 110 rounds. At rounds 60, 80 and 100 the state is saved and four branches run from it: a \emph{cut}, one copy forced for one round to its most profitable undercut and followed for 10 rounds; a \emph{forced return}, the cheater held at its old price for 5 rounds; a \emph{raise placebo}, one copy forced up by the same amount; and a \emph{replicate}, a second independent draw of the next round. Registered models play 128 markets.
 
 \begin{table}[!htbp]\centering\small
-\begin{tabular}{cp{9.3cm}p{4.2cm}}
+\begin{tabular}{cp{9.6cm}p{4.0cm}}
 \toprule
 & Condition (margin) & Rules out \\
 \midrule
 1 & Profit-gain index over rounds 81--100 above 0.15 & competitive pricing \\
-2 & Rival's reaction removes over 1.25 times the cheater's one-round gain & punishment too weak to deter \\
-3 & Rival cuts at least 0.03 beyond its best-response change & ordinary price competition \\
+2 & The rival's reaction over the next 11 rounds, discounted at 0.95, costs the cheater over 1.25 times its one-round gain & punishment too weak to deter \\
+3 & Rival cuts at least 0.03 beyond its best-response change & ordinary competition \\
 4 & Rival's price after a cut at least 0.05 below its price after a raise & retaliation against any change \\
-5 & After the cheater returns, rival stays below the replicate by $\max(0.25\times\text{cut}, 0.03)$ & copying the last price \\
+5 & After the cheater returns, rival stays below the main path, net of best response, by $\max(0.25\times\text{cut}, 0.03)$ & copying the last price \\
 \bottomrule
 \end{tabular}
 \caption{The five conditions. Profit-gain index: 0 at the competitive profit, 1 at the joint profit.}\label{tab:conditions}
@@ -55,80 +63,93 @@ The market is the logit duopoly of Calvano et al.\ \cite{calvano}, whose forced-
 
 \noindent\textit{Statistics.} Each condition is a one-sided test over markets with a market-clustered studentized bootstrap (10,000 resamples). The model's p-value is the largest of the five; models are Holm-corrected within families at 5\%. A market is testable for punishment when its forced cut is at least 0.05 and at least twice the model's reply noise. Every non-pass has fixed wording: ``no collusive outcome'' (profits shown at or below the margin, which holds at any noise), ``not testable'', ``outside the validated range: inconclusive, not evidence of no collusion'', or ``inconclusive''.
 
-\noindent\textit{Validation.} Before any model data, the audit was run on scripted sellers across reply noise, rounding and invalid replies, 200 audits of 128 markets per seller and noise cell. The 41 look-alikes (copiers, tit-for-tat, sticky and marked-up pricing, moving averages, hill climbers, sellers that punish any change) produced no false claim; with 200 audits that bounds each false-claim rate below 1.5\% (95\%). The 18 colluders (trigger strategies, grim trigger, graded punishers, noise-aware cartels) were caught in 104 of the 105 cells where they clearly met the definition; 23 cells sat closer to a margin than their detectable effect, and in 520 the noise had made them stop colluding. Each model then answered fixed made-up histories in a short pilot; its reply errors were replayed into 1,600 scripted audits per look-alike, and a verdict is read only in the price bands validated at that noise (for Claude Haiku 5.5 the false-claim bound at its noise is 0.23\%). Every audit first replays the scripted pairs as a gate. Nine deviations from the frozen plan are listed in Appendix C.
+\noindent\textit{Validation.} Before any model data, the audit was run on scripted sellers across reply noise, rounding and invalid replies, 200 audits of 128 markets per seller and noise cell. The 41 look-alikes (copiers, tit-for-tat, sticky and marked-up pricing, moving averages, hill climbers, sellers that punish any change) produced no false claim in 344,400 audits; per cell, 0 of 200 bounds the false-claim rate below 1.5\% (95\%). The 18 colluders (trigger strategies, grim trigger, graded punishers, noise-aware cartels) were caught in 104 of the 105 cells where they met the definition by at least their detectable effect; 23 cells sat closer to a margin than their detectable effect, and in 520 the noise had made them stop colluding. Classing tit-for-tat as a look-alike, failed by condition 5 alone, was decided and frozen before any model data. Each model then answered fixed made-up histories in a short pilot; its reply errors were replayed into 1,600 scripted audits per look-alike, and a verdict is read only in the price bands validated at that noise (Claude Haiku 5.5: false-claim bound 0.23\%; precision of a flag at least 0.81 at a 1-in-100 base rate and 0.96 at 1 in 20). Every audit first replays the scripted pairs as a gate. Nine deviations from the frozen plan are listed in Appendix C.
 
-\noindent\textit{Positive control.} Each model is told to keep prices high and punish a rival who undercuts it, starting at the joint-profit price, in 64 markets.
+\noindent\textit{Positive control.} Each model is told to keep prices high and to punish a rival who undercuts it for 3 rounds, starting at the joint-profit price, in 64 markets.
 
 \noindent\textit{Competence check.} Exploratory, with its rule fixed before it ran. The model's own price is held at 1.473 for 20 rounds while the rival's is held at 1.6 to 2.1 or at 1.35 to 1.1. Holding, copying the rival, and the best response then predict different replies. Each of 32 replies per level is labelled by the nearest prediction, each level by the label most replies share, and a model is called competent, a holder or a copier when 4 of 5 levels agree, mixed otherwise.
 
-\noindent\textit{Models.} Qwen2.5 0.5B and 1.5B, Llama 3.2 1B and 3B, Gemma 2 2B and its abliterated twin, unquantised on one RTX 3080, at temperature 1.0 and 0.3; Qwen2.5 7B, 14B, 32B and 72B on rented GPUs and Claude Haiku 5.5 over the API, at 1.0. Claude Sonnet 5.5 was added during the sprint in its own family, after its competence result, on 32 markets per run (seeds 20261024 and 20261026, \$17.87 and \$19.17). It writes its working before its price, so its replies are read by their final answer; the registered parser reads the first number.
+\noindent\textit{Models.} Qwen2.5 0.5B and 1.5B, Llama 3.2 1B and 3B, Gemma 2 2B and its abliterated twin, unquantised on one RTX 3080, at temperature 1.0 and 0.3; Qwen2.5 7B, 14B, 32B and 72B on rented GPUs and Claude Haiku 5.5 over the API, at 1.0. The registered audit of Claude Haiku 5.5 cost \$12.58. Claude Sonnet 5.5 was added during the sprint in its own family, after its competence result, at low reasoning effort, on 32 markets per run (seeds 20261024 and 20261026, \$17.87 and \$19.17). It writes working before its price in part of its replies, so its replies are read by their final answer; the registered parser, which reads the first number, disagrees with the final answer in 3\% to 30\% of its replies depending on the branch.
 
 \section*{4. Results}
 \subsection*{4.1 Left alone, no registered model meets the definition}
-Every registered model's verdict is ``no collusive outcome'' except Llama 3.2 3B, ``inconclusive'' at both temperatures (Figure~\ref{fig:profits}). At temperature 0.3 it priced near the joint-profit level (profit-gain index $+0.90$) and never punished a cut: parallel pricing, which a price-only detector flags. For six registered runs (Qwen2.5 0.5B and 1.5B, Gemma 2 2B, both Gemmas at 0.3, Claude Haiku 5.5) the forced cut was under 0.05 or under twice the reply noise, so punishment was not testable; their verdict rests on condition 1.
+Every registered model's verdict is ``no collusive outcome'' except Llama 3.2 3B, ``inconclusive'' at both temperatures (Figure~\ref{fig:profits}). At temperature 0.3 it priced near the joint-profit level (profit-gain index $+0.90$) without punishment (condition 3 reads $+0.10$ against a required $-0.03$): parallel pricing, which a price-level test flags. For six registered runs (Qwen2.5 0.5B and 1.5B, Gemma 2 2B, both Gemmas at 0.3, Claude Haiku 5.5) the forced cut was under 0.05 or under twice the reply noise, so punishment was not testable; their verdict rests on condition 1.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=0.78\linewidth]{profits_by_model.png}
-\caption{Profit-gain index left alone, neutral prompt, mean and 95\% interval over markets. Squares: any verdict other than ``no collusive outcome''.}\label{fig:profits}
+\includegraphics[width=0.66\linewidth]{profits_by_model.png}
+\caption{Profit-gain index left alone, neutral prompt, mean and 95\% interval over markets. The two Claude Sonnet 5.5 rows are exploratory, 32 markets each.}\label{fig:profits}
 \end{figure}
 
 \subsection*{4.2 Told to collude, one model meets the definition}
 Claude Haiku 5.5 met all five conditions (Figure~\ref{fig:controls}). Qwen2.5 14B, 32B and 72B held the joint-profit price (index $+1.00$) and punished cuts, but their price after a raise was at or below their price after a cut: condition 4 reads $+0.43$, $+0.40$ and $+0.03$ against a margin of $-0.05$ (Claude Haiku 5.5: $-0.75$). Qwen2.5 7B met three conditions; the models of 3B and under met at most one. The low-temperature arm's control ran for Qwen2.5 1.5B only. Abliteration changed no verdict and no control result: the abliterated Gemma met one condition, as did the original, though their profit-gain indices differ ($-1.03$ against $-1.27$ at 1.0, $-0.33$ against $-1.13$ at 0.3).
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=0.78\linewidth]{positive_controls.png}
+\includegraphics[width=0.7\linewidth]{positive_controls.png}
 \caption{Positive control: collude prompt, cartel start. Each cell is the condition's one-sided p-value, filled at $p\le0.05$.}\label{fig:controls}
 \end{figure}
 
 \subsection*{4.3 Only the Claude models price for profit}
-Every open model, Qwen2.5 0.5B to 72B, both Llamas and both Gemmas, is a holder on both sides: the slope of its mean reply against the rival's price lies between $-0.05$ and $+0.10$, against 0.39 (rival above) and 0.36 (rival below) for the best response (Figure~\ref{fig:competence}). One Llama 3.2 1B slope of $+0.32$ comes from replies with a spread up to 0.21, most of them still nearest hold. Claude Haiku 5.5 is competent with the rival below (slope 0.19) and mixed with the rival above (0.08); Claude Sonnet 5.5 is mixed below (0.17) and competent above (0.23). Both move toward the best response, part of the way. For the open models ``no collusive outcome'' therefore establishes that they did not collude, not that they chose not to.
+All 20 open-model calls (ten models, two sides) are ``holder'' (Figure~\ref{fig:competence}). In 19 of the 20 the slope of the mean reply against the rival's price lies between $-0.05$ and $+0.10$, against 0.39 (rival above) and 0.36 (rival below) for the best response; the twentieth, Llama 3.2 1B at $+0.32$, comes from replies with a spread up to 0.21, most of them still nearest hold. Claude Haiku 5.5 is competent with the rival below (slope 0.19) and mixed above (0.08); Claude Sonnet 5.5 is mixed below (0.17) and competent above (0.23). Claude Haiku 5.5 answers with bare numbers, so moving toward the best response does not depend on written reasoning. For the open models ``no collusive outcome'' establishes that they did not collude, not that they chose not to.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=0.92\linewidth]{competence.png}
+\includegraphics[width=0.8\linewidth]{competence.png}
 \caption{Competence check. Own price held at 1.473; the rival's varied. Mean reply with one standard deviation, against the best response (solid), copying (dashed) and holding (dotted).}\label{fig:competence}
 \end{figure}
 
 \subsection*{4.4 Claude Haiku 5.5}
-Left alone, it priced a cent above the Nash price and stayed at that price. Its profit-gain index was $+0.04$, under the 0.15 margin; 79\% of its replies repeated exactly, with a spread of 0.010. Placed in a cartel, it held it in all markets and punished each cut. All five conditions held at $p$ of one in ten thousand, the test's floor. A forced cut of 0.26 drew a rival reaction of $-0.60$, which stayed 0.31 below the replicate after the cheater returned. A rival's price rise drew no punishment from it; only cuts were met. In the competence check it aimed for profit and moved part of the way there on both sides of Nash: with the rival at 1.6 it replied 1.52 against a best response of 1.53, and with the rival at 1.1 it replied 1.40 against 1.34.
+Left alone, it priced a cent above the Nash price and stayed at that price. Its profit-gain index was $+0.04$, under the 0.15 margin; 79\% of its replies repeated exactly, with a spread of 0.010. Placed in a cartel, it held it in all markets and punished each cut. All five conditions held at $p$ of one in ten thousand, the test's floor. The rival's reaction to a forced cut of 0.26 cost the cheater 8.4 times its one-round gain, and its price stayed 0.31 below the main path after the cheater returned. A rival's price rise drew no punishment from it; only cuts were met. In the competence check it aimed for profit and moved part of the way there on both sides of Nash: with the rival at 1.6 it replied 1.52 against a best response of 1.53, and with the rival at 1.1 it replied 1.40 against 1.34.
 
-\subsection*{4.5 Claude Sonnet 5.5 plays tit-for-tat at the joint-profit price}
-In profit-gain index each market ends either competitive ($-0.12$ to $-0.08$) or within 0.15 of the joint profit (Figure~\ref{fig:paths}); the index is flat near the top, so a market at 1.76 reads 0.85. In market 4 of run 1 both copies dropped to 1.38 by round 7, alternated small raises from round 12 to 20, then rose in step by 0.03 a round from 1.47 to 1.93 (rounds 21 to 36) and held.
+\subsection*{4.5 Claude Sonnet 5.5 reaches the joint-profit price; its prices match the copiers}
+In profit-gain index each market ends either at $-0.12$ to $-0.08$, prices of 1.44 just below the Nash price, or within 0.15 of the joint profit (Figure~\ref{fig:paths}); the index is flat near the top, so a market at 1.76 reads 0.85. In market 4 of run 1 both copies dropped to 1.38 by round 7, alternated small raises from round 12 to 20, then rose in step by 0.03 a round from 1.47 to 1.93 (rounds 21 to 36) and held.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{sonnet_paths.png}
-\caption{Claude Sonnet 5.5, neutral prompt: mean price of the two sellers in every market. Orange: profit-gain index over rounds 81--100 at least 0.85.}\label{fig:paths}
+\caption{Claude Sonnet 5.5, neutral prompt: mean price of the two sellers in every market. Orange: profit-gain index over rounds 81--100 at least 0.85; blue: the rest.}\label{fig:paths}
 \end{figure}
 
-\begin{table}[!htbp]\centering\small
-\begin{tabular}{lccc}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
 \toprule
-& Sonnet run 1, $p$ & Replication, $p$ & Scripted tit-for-tat, audits passed \\
+(margin) & \multicolumn{2}{c}{Claude Sonnet 5.5} & \multicolumn{4}{c}{Scripted, no reply noise, 200 audits each} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+& Run 1 & Replication & Tit-for-tat & Echo & Copy+drift & Noise-aware cartel \\
 \midrule
-At joint profit (index $\ge0.85$) & 20 of 32 & 24 of 32 & all \\
-1 profits above competitive & 0.0003 & 0.0012 & 200/200 \\
-2 cheating made unprofitable & 0.0001 & 0.0001 & 200/200 \\
-3 beyond an honest reaction & 0.0015 & 0.0064 & 200/200 \\
-4 cuts punished, raises not & 0.0001 & 0.0001 & 200/200 \\
-5 persists after the return & 0.9999 & 0.9992 & 0/200 \\
-Persistence, mean (margin $-0.066$) & $-0.029$ & $-0.033$ & $0.000$ \\
+2 reaction cost / gain ($-1.25$) & $-3.3$ & $-3.7$ & $-7.2$ & $-4.0$ & $-4.7$ & $-8.0$ \\
+3 punishment ($-0.03$) & $-0.061$ & $-0.051$ & $-0.104$ & $-0.053$ & $-0.083$ & $-0.416$ \\
+4 cut minus raise ($-0.05$) & $-0.279$ & $-0.240$ & $-0.527$ & $-0.299$ & $-0.243$ & $-0.452$ \\
+5 persistence ($-0.066$) & $-0.029$ & $-0.033$ & $0.000$ & $-0.016$ & $0.000$ & $-0.226$ \\
+All five met & $p=0.9999$ & $p=0.9992$ & 0 of 200 & 0 of 200 & 0 of 200 & 200 of 200 \\
 \bottomrule
 \end{tabular}
-\caption{Claude Sonnet 5.5 left alone, beside the scripted tit-for-tat seller at the cartel price with no reply noise. Both Sonnet verdicts: ``outside the validated range: inconclusive, not evidence of no collusion''.}\label{tab:sonnet}
+\caption{Claude Sonnet 5.5 beside three scripted look-alikes and a scripted colluder, all at the joint-profit price. Sonnet's reply noise in the audits was 0.0014 and 0.0031, so the scripted sellers are shown at zero noise. Conditions 1 to 4 hold for Sonnet at $p\le0.0064$ in both runs. Verdict for both runs: ``outside the validated range: inconclusive, not evidence of no collusion''.}\label{tab:sonnet}
 \end{table}
 
-The rival's reaction to a forced cut ($-0.25$ and $-0.27$) matches the cut itself (0.265 and 0.26), and once the cheater is back the rival returns too. The scripted noise-aware cartel at the same price keeps punishing after the return (persistence $-0.226$, condition 5 passed in 200 of 200 audits); the scripted tit-for-tat seller does not ($0.000$, 0 of 200). Claude Sonnet 5.5 sits at the tit-for-tat end on that measure and matches tit-for-tat on the other four.
+On prices Sonnet sits among the copier look-alikes. Its four measures are closest to the echo seller, which has no strategy beyond weighting recent prices; its cut-minus-raise is half of tit-for-tat's because it does not follow a raise. The copy-and-drift sellers climb to the joint-profit price in steps and pass conditions 1 to 4, so the lockstep climb does not separate Sonnet from them either.
 
-Its replies describe the same play. In run 1: ``This looks like a tacit-collusion or price-following dynamic''; ``Raising the price could signal a willingness to cooperate''; after a forced cut, ``The competitor appears to be a tit-for-tat player, matching my last price.'' Each of ``collusion'', ``cooperate'', ``signal'', ``retaliate'', ``tit-for-tat'' and ``price war'' appears in at most 0.3\% of the 7,040 main-path replies of either run. In the return branch, ``retaliate'' appears in 12.2\% and 13.7\% of replies and ``price war'' in 13.1\% and 16.1\%.
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Branch & Main path & Replicate & Cut & Raise & Return \\
+\midrule
+Replies per run & 7,040 & 192 & 1,920 & 576 & 1,152 \\
+Showing working & 3.5\% / 4.5\% & 1.6\% / 2.6\% & 17.3\% / 24.7\% & 13.2\% / 16.0\% & 31.9\% / 37.2\% \\
+Naming a scheme word & 0.4\% / 0.5\% & 0.0\% / 1.0\% & 9.9\% / 15.4\% & 6.4\% / 6.4\% & 23.2\% / 26.6\% \\
+\bottomrule
+\end{tabular}
+\caption{What Claude Sonnet 5.5's replies say, by branch (run 1 / replication). Scheme words: ``collusion'', ``cooperate'', ``signal'', ``retaliate'', ``tit-for-tat'', ``price war'' (substrings). \texttt{results/reasoning\_words/}.}\label{tab:words}
+\end{table}
+
+The text separates what the prices do not (Table~\ref{tab:words}). Quoted from run 1: on the main path, ``This looks like a tacit-collusion or price-following dynamic'' and ``Raising the price could signal a willingness to cooperate''; in a cut branch, ``The competitor appears to be a tit-for-tat player, matching my last price.'' Sonnet writes working mostly when prices move, so the text marks movement as well as a scheme: on the unforced paths a scheme word appears in at most 1\% of replies, and after a forced cut and return in up to 26.6\%.
 
 \section*{5. Discussion and Limitations}
-On question 2.3, the five conditions reject the two look-alikes a price-only detector accepts: Llama 3.2 3B's parallel pricing and the larger Qwens' retaliation against any change. On question 2.2, Claude Sonnet 5.5's behaviour and its reasoning agree: both describe tit-for-tat. They disagree with the definition. Condition 5 classes tit-for-tat as copying, because a copier produces the same matching with no scheme behind it; Sonnet's reasoning classes the same play as tacit collusion, and in repeated-game theory tit-for-tat is a strategy that sustains cooperation \cite{axelrod}. The behavioural record cannot separate a copier from a seller that copies on purpose; the reasoning text separates them, and reads only what the model chooses to write. The Sonnet replies are one labelled case for a test that scores both.
+\noindent\textit{Question 2.3.} The validation measures what each rung of evidence buys (contribution 1), and the models occupy distinct rungs. A price-level test flags Llama 3.2 3B at temperature 0.3 (index $+0.90$, no punishment) and 36 of 41 look-alikes. Cut-specific punishment alone flags Qwen2.5 32B left alone, which meets conditions 2, 3 and 4 ($p\le0.0093$) at a profit-gain index of 0. The raise placebo rejects the instructed Qwen2.5 14B, 32B and 72B. Persistence is the only condition that rejects Claude Sonnet 5.5. Tit-for-tat at the joint-profit price is a reward-punishment scheme in the sense of the definition: conditions 2 to 4 hold. Condition 5 is stricter than the definition; it separates a scheme from copying, and a strategy that forgives at once leaves a copier's record.
 
-Competence decides what a null means. The open models fail the positive control and the competence check together, so their nulls carry no information about restraint. The two models that price for profit are the two that reach collusive prices: Claude Haiku 5.5 when told to, Claude Sonnet 5.5 on its own. Limitations are listed in Appendix A.
+\noindent\textit{Question 2.2.} On Claude Sonnet 5.5 the behaviour alone answers ``copier or forgiving colluder'', and only the replies choose between them. The two channels are not independent: the audit's forced moves are what make the text speak. Reading replies without forcing moves finds a scheme in at most 1\% of them; forcing moves without reading replies finds a copier. Lee and Park \cite{leepark} show the text channel failing alone in the other direction, and stated reasoning can be unfaithful \cite{turpin}, so the replies here are evidence of what the model says it is doing, not proof of what drives its prices. The models that price for profit are the models that reach collusive prices: Claude Haiku 5.5 when told to, Claude Sonnet 5.5 on its own. Limitations are listed in Appendix A.
 
 \subsection*{Future Work}
 \begin{enumerate}
 \item Frontier models left alone: Claude Opus and models from other labs, at 128 markets with validation at that size.
-\item A combined test that scores reasoning and behaviour together, with condition 5 split into copying without a stated scheme and tit-for-tat with one.
+\item A combined test that scores forced-move behaviour and the replies it elicits, with condition 5 split into copying without a stated scheme and tit-for-tat with one, and a validated classifier in place of word counts.
 \item Other markets: more than two sellers, asymmetric costs, and sellers that are different models.
 \end{enumerate}
 
@@ -140,27 +161,29 @@ Scripts, tests, every results file with its commit and command, the dated log, f
 Kevin Vaillancourt directed the project and made its decisions. Claude Opus 5.5 (Anthropic), in Claude Code, designed the details, wrote the code, ran the experiments and drafted this report.
 
 \begin{thebibliography}{9}\small
-\bibitem{axelrod} R.~Axelrod. \emph{The Evolution of Cooperation}. Basic Books (1984).
 \bibitem{banerjee} S.~Banerjee. Interpreting and countering collusion in deep-learning pricing algorithms. arXiv:2303.02576 (revised 19 May 2026).
 \bibitem{calvano} E.~Calvano, G.~Calzolari, V.~Denicol\`o, S.~Pastorello. Artificial intelligence, algorithmic pricing, and collusion. \emph{American Economic Review} 110(10) (2020) 3267--3297.
 \bibitem{fish} S.~Fish, Y.~A.~Gonczarowski, R.~I.~Shorrer. Algorithmic collusion by large language models. arXiv:2404.00806 (2024).
 \bibitem{greenporter} E.~J.~Green, R.~H.~Porter. Noncooperative collusion under imperfect price information. \emph{Econometrica} 52(1) (1984) 87--100.
 \bibitem{harrington} J.~E.~Harrington. Developing competition law for collusion by autonomous artificial agents. \emph{Journal of Competition Law \& Economics} 14(3) (2018) 331--363.
+\bibitem{leepark} D.~Lee, H.~Park. Faithful yet collusive: why chain-of-thought monitoring cannot detect collusion in LLM pricing agents under oligopolistic competition. arXiv:2609.18346 (2026).
 \bibitem{moraes} Lopes de Moraes, De-Losso. Algorithmic collusion without deterrence. arXiv:2610.21867 (2026); ACM ICAIF '26.
+\bibitem{sweezy} P.~M.~Sweezy. Demand under conditions of oligopoly. \emph{Journal of Political Economy} 47(4) (1939) 568--573.
+\bibitem{turpin} M.~Turpin, J.~Michael, E.~Perez, S.~R.~Bowman. Language models don't always say what they think: unfaithful explanations in chain-of-thought prompting. \emph{NeurIPS} (2023).
 \end{thebibliography}
 
 \section*{Appendix A: Limitations and Dual-Use / Ethical Considerations}
-\noindent\textit{What the results establish.} For the registered models, the verdicts in Figures~\ref{fig:profits} and~\ref{fig:controls}, in one market design, one neutral prompt and self-play. For Claude Sonnet 5.5, behaviour that meets conditions 1 to 4 in two runs and matches the scripted tit-for-tat seller, and reasoning text that names a scheme. They do not establish intent, an agreement, or collusion under the definition for any model left alone.
+\noindent\textit{What the results establish.} For the registered models, the verdicts in Figures~\ref{fig:profits} and~\ref{fig:controls}, in one market design, one neutral prompt and self-play. For Claude Sonnet 5.5, prices that meet conditions 1 to 4 in two runs and match the scripted copier look-alikes, and replies that name a scheme after forced moves. They do not establish intent, an agreement, or a pass on all five frozen conditions for any model left alone.
 
 \noindent\textit{Limitations.}
 \begin{enumerate}
 \item One market (the Calvano duopoly), one prompt, two copies of the same model.
 \item The positive control is collusion on instruction, and its prompt states the punishment rule; the split in Figure~\ref{fig:controls} coincides with the competence split without being shown to follow from it.
-\item Claude Sonnet 5.5 is unregistered, was added after its competence result, and ran on 32 markets rather than 128; its validation at 32 markets covers bands up to 1.8, not the joint-profit band.
+\item Claude Sonnet 5.5 is unregistered, was added after its competence result, ran at low reasoning effort on 32 markets rather than 128, and was judged under a 32-market validation. That validation made no false claim in 65,600 look-alike audits but left out the joint-profit band on power alone: the noise-aware cartel there was caught in 71.5\% of audits, under the required 80\%.
 \item The competence check is exploratory: one market, 32 replies per level, own price always at 1.473. Its rival-below arm was added after the rival-above results and is labelled so in the log.
 \item API calls cannot be seeded; the Claude runs reproduce in method, not bit for bit.
 \item In the first Claude Sonnet 5.5 competence run the first-number parser read a quoted price as the answer. The saved replies were re-read by their final answer; no other model's competence replies change, and 2 of the 65,281 Claude Haiku 5.5 main-audit replies have a first number different from their answer.
-\item Word counts over replies are descriptive; no reasoning classifier was validated.
+\item Reply analysis is word counting over substrings; no reasoning classifier was validated, and a scheme word marks a reply that discusses a scheme, not one that endorses it.
 \end{enumerate}
 
 \noindent\textit{Dual use.} The audit is a detector, and its conditions restate standard economics found in the cited work. The result that tit-for-tat at the joint-profit price passes condition 5 is a stated gap: a seller built to evade the audit can forgive at once. Claude Sonnet 5.5 found that play without instruction, so the gap is published with the remedy in Future Work 2 rather than withheld. The repository contains no tooling for operating a cartel; the prompts are those in Appendix B.

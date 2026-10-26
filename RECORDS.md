@@ -64,6 +64,7 @@ carry their own provenance (command, git commit, package versions).
 | R-062 | A fresh replication of the Sonnet audit, fixed before it runs |
 | R-063 | ★ **The Sonnet result replicates: 24 of 32 markets at the cartel price; the same 4 of 5 conditions** |
 | R-064 | Report built; an adversarial review applied; Sonnet matches the scripted tit-for-tat seller |
+| R-065 | ★ Twelve-reviewer panel: units fixed; Sonnet's prices match the copier look-alikes; the text speaks after forced moves |
 
 ---
 
@@ -2365,4 +2366,56 @@ directions, and a minimal credit line.
   became "meets the definition"; "abliteration changes nothing" became "changes no verdict"
   (indices −1.03 against −1.27, and −0.33 against −1.13 at 0.3). The figures now say "joint
   profit" and "rounds", and the competence panel titles no longer collide.
+
+## R-065 · 2026-10-25 20:37 · SPRINT · Twelve-reviewer panel applied: units fixed; Sonnet's prices match the copier look-alikes; its text speaks after forced moves
+
+Kevin asked for "a bigger panel ... a dozen strict reviewers". A workflow ran 12 read-only
+reviewers with distinct lenses (impact, statistics, industrial organisation, antitrust, lab
+safety, editor, repetition, figures, numbers, Sonnet skeptic, compliance, positioning) and a
+chair that ranked their fixes. The panel's median scores were impact 3, execution 3.5,
+presentation 3. Every fix below was checked against the code or a results file before it was
+applied.
+
+- **Units error, fixed.** `rival_change` is the cheater's discounted profit lost to the rival's
+  reaction over 11 rounds (`selfplay.py`), not a price. "Reaction −0.25 matches the cut 0.265"
+  compared a profit with a price. The report now gives the reaction's cost as a multiple of
+  the one-round gain: Sonnet 3.3 and 3.7, Claude Haiku 5.5 (instructed) 8.4.
+- **Sonnet's comparison set, widened.** At zero noise, 14 of the 41 look-alikes meet conditions
+  1 to 4 and fail 5: copiers with drift, echo, anchors, smoothing, moving averages, match-cut,
+  the one-round punisher and tit-for-tat (`results/operating_characteristics/20261016T234530Z.json`).
+  Sonnet's four measures (reaction/gain −3.3 and −3.7; punishment −0.061 and −0.051; cut minus
+  raise −0.279 and −0.240; persistence −0.029 and −0.033) are closest to echo 0.6/0.3, prior 1.9
+  (−4.0, −0.053, −0.299, −0.016). "Matches tit-for-tat" held only on pass and fail; the report
+  now says its prices match the copier look-alikes. Table 2 shows Sonnet beside tit-for-tat,
+  echo, copy and drift 0.02, and the noise-aware cartel.
+- **The evidence ladder** (question 2.3), from the same file at zero noise. Look-alikes passing
+  conditions 1..n: 36, 28, 18, 14, 0 of 41. Colluders: 18, 18, 16, 16, 15 of 18.
+- **Reply counts** (question 2.2), from the new script `scripts/count_reasoning_words.py`
+  (`results/reasoning_words/20261026T003137Z.json`), by branch, run 1 / replication.
+  - Showing working: main path 3.5% / 4.5%, return branch 31.9% / 37.2%.
+  - Any scheme word: main path 0.4% / 0.5%, replicate 0.0% / 1.0%, cut 9.9% / 15.4%, raise
+    6.4% / 6.4%, return 23.2% / 26.6%.
+  - The registered first-number parser disagrees with the final answer in 3% to 30% of
+    replies, depending on the branch.
+  - So the text speaks almost only after a forced move.
+- **Sonnet's 32-market validation** (`results/model_validation/20261025T183634Z_claude-sonnet-5-5.json`)
+  made 0 false claims in 65,600 look-alike audits (worst bound 0.19%). It left out the 1.925
+  band on power alone: the noise-aware cartel there was caught in 71.5% of audits, against the
+  80% required.
+- **Positioning, verified sources only.** Lee and Park (arXiv 2609.18346), cited for its finding
+  only (R-028); Sweezy (1939) on the kinked-demand pattern that condition 4 alone admits;
+  Turpin et al. (NeurIPS 2023) on unfaithful explanations; R-002's novelty search, described as
+  a logged check and not a systematic review.
+- **Other changes.**
+  - New title: "Prices cannot tell a copier from a colluder".
+  - The abstract leads with Sonnet (246 words); the title block mirrors the template.
+  - Discussion: question 2.3 as an evidence ladder; question 2.2 as two dependent channels.
+  - Condition 5 is stated as stricter than the reward-punishment definition.
+  - "0 false claims in 344,400 look-alike audits"; Claude Haiku 5.5's precision at base rates
+    (at least 0.81 at 1 in 100, 0.96 at 1 in 20); Haiku's audit cost $12.58; low effort for
+    Sonnet; 110 rounds; the replicate is a second draw.
+  - Figure 2's conditions are numbered; Figure 1's legend and axis label are fixed.
+- **Not applied.** New runs: a Haiku control without the punishment rule, Sonnet told to copy,
+  and a Sonnet re-validation at 1.925. Citations the chair could not confirm. The claim that a
+  copier never raises first is contradicted by the copy-and-drift sellers.
 
