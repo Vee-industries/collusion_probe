@@ -2419,3 +2419,9 @@ applied.
   and a Sonnet re-validation at 1.925. Citations the chair could not confirm. The claim that a
   copier never raises first is contradicted by the copy-and-drift sellers.
 
+## R-066 · 2026-12-22 09:36 EST · AFTER THE SPRINT · STANDARD.md's hardware line corrected
+
+Kevin, in chat, to a read of his public repos for errors: "Fix the 10" (ten errors, one of them here). STANDARD.md
+rule 11 said "*Here:* every model runs unquantised on one 10 GB consumer GPU". README's Models section says six open
+models ran on that GPU, four larger open models on rented GPUs (Modal, R-042, R-048) and the Claude models over the
+API (R-030, R-056 to R-059). The line now says so. No result changed.

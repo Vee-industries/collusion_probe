@@ -75,7 +75,8 @@ hidden steps.
 Where the question allows, the work uses open-weight models on hardware an individual can own,
 so anyone can rerun it without a budget or an API account.
 
-*Here:* every model runs unquantised on one 10 GB consumer GPU.
+*Here:* the six local open models run unquantised on one 10 GB consumer GPU. The four larger open models ran on
+rented GPUs (Modal), and the Claude models over the API.
 
 ## 12. Show the work, not the clutter
 
