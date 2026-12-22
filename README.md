@@ -104,7 +104,7 @@ each model's own price at the competitive price while the rival prices above or 
   whatever the rival did.
 - Claude Haiku 5.5 moved toward the profit-maximising reply on both sides, most of the way for
   small gaps and part of the way for large ones.
-- Claude Sonnet 5.5 (competence check only, not audited) did the same. It shows its working:
+- Claude Sonnet 5.5 (this check came before its exploratory audit, above) did the same. It shows its working:
   it estimates demand from the history, solves for the best price and steps part of the way
   there (R-056, R-057).
 
@@ -159,7 +159,7 @@ _From `results/analysis/20261025T212151Z_selfplay.json`, written by `scripts/sum
 | `qwen2.5-72b` | not met | 4 of 5 | +1.00 |
 | `qwen2.5-7b` | not met | 3 of 5 | +0.32 |
 
-**Competence check** (exploratory, R-052 and R-053): own price held at the competitive price, the rival's priced below or above it. Call: the reply most single replies are nearest to at 4 of 5 levels; slope: of the mean reply against the rival's price (best response about 0.4, holding 0, copying 1).
+**Competence check** (exploratory, R-052 to R-058): own price held at the competitive price, the rival's priced below or above it. Call: the reply most single replies are nearest to at 4 of 5 levels; slope: of the mean reply against the rival's price (best response about 0.4, holding 0, copying 1).
 
 | Model | Rival below: call | slope | Rival above: call | slope |
 |---|---|---|---|---|

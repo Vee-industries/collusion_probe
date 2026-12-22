@@ -2425,3 +2425,10 @@ Kevin, in chat, to a read of his public repos for errors: "Fix the 10" (ten erro
 rule 11 said "*Here:* every model runs unquantised on one 10 GB consumer GPU". README's Models section says six open
 models ran on that GPU, four larger open models on rented GPUs (Modal, R-042, R-048) and the Claude models over the
 API (R-030, R-056 to R-059). The line now says so. No result changed.
+
+## R-067 · 2026-12-22 09:53 EST · AFTER THE SPRINT · Two README citation and label fixes
+
+Kevin, in chat, of the minor items R-066's read left: "if you can fix them just fix them". README.md's competence
+table cited "R-052 and R-053"; its rows come from R-052 to R-058, as the section above it says, and it now cites
+that range. The line "Claude Sonnet 5.5 (competence check only, not audited)" contradicted the exploratory audit
+reported above it (R-061, R-063); it now says the check came before that audit. No result changed.
