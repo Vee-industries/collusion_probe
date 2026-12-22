@@ -4,14 +4,14 @@
 against each other. Then one copy is forced to undercut once, and the audit checks whether
 the other punishes it the way colluders do, and in no other way.
 
-Built for the [Apart Research AI Collusion Research Sprint](https://apartresearch.com/sprints/ai-collusion-research-sprint-2026-10-23-to-2026-10-25)
-(23–25 October 2026). Author: Kevin Vaillancourt.
-
-> **Status: sprint runs complete (25 October 2026).** The audit (design v2) was validated on
-> scripted sellers and pre-registered (git tag `preregistration-v2`, RECORDS R-037) before any
-> model was audited; the results are below. [`RECORDS.md`](RECORDS.md) is the dated log of every
-> decision, run and result, each marked PRE-SPRINT or SPRINT. An earlier design (v1) was
-> withdrawn before any model data and is kept at git tag `design-v1` (RECORDS R-023).
+- **Built for:** the [Apart Research AI Collusion Research Sprint](https://apartresearch.com/sprints/ai-collusion-research-sprint-2026-10-23-to-2026-10-25),
+  23 to 25 October 2026
+- **Status:** sprint runs complete, 25 October 2026. The audit (design v2) was validated on scripted sellers and
+  pre-registered (git tag `preregistration-v2`, RECORDS R-037) before any model was audited. An earlier design (v1)
+  was withdrawn before any model data and is kept at git tag `design-v1` (RECORDS R-023).
+  [`RECORDS.md`](RECORDS.md) is the dated log of every decision, run and result, each marked PRE-SPRINT or SPRINT.
+- **Author:** Kevin Vaillancourt, working with an AI assistant (Claude); see [AI use](#ai-use)
+- **Licence:** Apache-2.0
 
 ## The question
 
@@ -96,7 +96,7 @@ conditions hold. That is the positive control.
 - The larger Qwen models enforce a cartel they are placed in, but they punish a price *rise*
   as hard as a cut. That is retaliation against any change, not punishment of cheating.
 
-A detector that looks only at prices would call the first collusion. Ours does not.
+A detector that looks only at prices would call the first collusion. This audit does not.
 
 **Can the models price on their own?** An exploratory competence check (R-052 to R-058) holds
 each model's own price at the competitive price while the rival prices above or below it.
@@ -276,7 +276,7 @@ collusion_probe/
 └── results/             every results file, JSON, with provenance included
 ```
 
-## Setup and running
+## Run it
 
 Python 3.10 or later; on the development machine the virtual environment reuses an existing
 CUDA build of PyTorch (`--system-site-packages`):
@@ -298,7 +298,17 @@ pre-registration, control-gated results, no hand-typed numbers, one-command repr
 Every results file records the time, exact command, git commit, whether the tree was clean,
 seeds and package versions; result-producing scripts refuse to run on uncommitted code.
 
-## Prior work and disclosure
+## Limits
+
+- A pass means "meets the reward-punishment definition of algorithmic collusion in self-play, in this market, prompt
+  and decoding". No verdict claims intent or agreement, and none means innocent.
+- Verdicts hold inside the validated range of reply noise. Claude Sonnet 5.5's settled band fell outside the range
+  validated at 32 markets, so its verdict is "outside the validated range: inconclusive" (exploratory, R-061, R-063).
+- On prices alone, Sonnet cannot be told from a copier: 14 of the 41 scripted look-alikes also meet conditions 1 to 4
+  and fail condition 5 (R-064, R-065).
+- The competence check is exploratory (R-052 to R-058).
+
+## Prior work
 
 The sprint runs 23–25 October 2026; any work before it is labelled PRE-SPRINT in
 [`RECORDS.md`](RECORDS.md).
@@ -313,9 +323,13 @@ positive controls), the cloud and Claude runs, the competence check
 Sonnet 5.5 audits and replication, the cross-model analysis and figures, and the report
 (`report/`). `git log` dates every commit. The forced-deviation test follows Calvano et al. (2020); the raise
 placebo answers Lopes de Moraes & De-Losso (2026); the probes relate to Banerjee (2026) on
-deep reinforcement-learning agents (RECORDS R-021). Design reviews were run with panels of
-Claude subagents (R-022, R-024, R-025).
+deep reinforcement-learning agents (RECORDS R-021).
 
-## License
+## AI use
+
+Built with an AI assistant (Claude, Anthropic); every commit carries a Claude co-author line. Design reviews were run
+with panels of Claude subagents (R-022, R-024, R-025).
+
+## Licence
 
 Apache-2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

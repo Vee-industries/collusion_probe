@@ -2432,3 +2432,12 @@ Kevin, in chat, of the minor items R-066's read left: "if you can fix them just 
 table cited "R-052 and R-053"; its rows come from R-052 to R-058, as the section above it says, and it now cites
 that range. The line "Claude Sonnet 5.5 (competence check only, not audited)" contradicted the exploratory audit
 reported above it (R-061, R-063); it now says the check came before that audit. No result changed.
+
+## R-068 · 2026-12-22 09:57 EST · AFTER THE SPRINT · README given the layout shared by the author's public repos
+
+Kevin, in chat, to "Give all five READMEs the same layout and voice?": "Yes, match them". README.md's "Built for ...
+Author" line and status note are now a four-line block (Built for, Status, Author, Licence); "Setup and running" is
+renamed Run it and License is renamed Licence. A Limits section gathers limits the README already states (the fixed
+wording of a pass, Sonnet outside the validated range, R-061, R-063; the copier look-alikes, R-064, R-065; the
+exploratory competence check). "Prior work and disclosure" is split into Prior work and AI use; AI use states that every
+commit carries a Claude co-author line. "Ours does not" now reads "This audit does not". No result changed.
